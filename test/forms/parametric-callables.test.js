@@ -4,6 +4,80 @@ import { compileLykn } from "../../packages/browser/compiler.js";
 
 const identity = "(func (identity A) :args (:A value) :returns :A :body value)";
 
+const forwardingRelay = `(func (relay A B) :args (:A x (:function (:A) :B) f) :returns :B :body (f x))`;
+const forwardingSequence = `(func (seq X A B)
+    :args ((:function (:X) :A) start (:function (:A) :B) finish)
+    :returns (:function (:X) :B)
+    :body (fn (:X x) (relay (start x) finish)))`;
+const forwardingOption = `(type (Option T) (Some :T value) None)
+    (func (>>= A B) :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+      :returns (:Option :B) :body (match option
+        ((Option:Some value) (next value)) (Option:None Option:None)))
+    (func (>=> X A B) :args ((:function (:X) (:Option :A)) first
+      (:function (:A) (:Option :B)) next) :returns (:function (:X) (:Option :B))
+      :body (fn (:X x) (>>= (first x) next)))`;
+Deno.test("nested calls preserve stable lexical callback evidence", () => {
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals((0, eval)(compile(`${forwardingRelay} ${forwardingSequence}
+      (bind (:function (:number) :number) plus (fn (:number n) (+ n 1)))
+      (bind finish (cell 0)) (reset! finish 1)
+      (bind saved (seq plus plus)) (saved 4)`)), 6);
+    assertEquals((0, eval)(compile(`${forwardingOption}
+      (bind (:function (:number) (:Option :number)) f (fn (:number n) (Option:Some n)))
+      (bind (:function (:number) (:Option :string)) g (fn (:number n) (Option:Some (String n))))
+      (bind saved (>=> f g))
+      (array (match (saved 0) ((Option:Some value) value) (Option:None "none")))`)), ["0"]);
+    const error = assertThrows(() => compile(`${forwardingRelay} ${forwardingSequence}
+      (bind (:function (:number) :number) plus (fn (:number n) (+ n 1)))
+      (seq plus (fn (:string s) s))`), Error, "parametric type");
+    assertMatch(error.message, /conflict|incompatible/);
+  }
+});
+
+Deno.test("forwarded callbacks retain source call order", () => {
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals((0, eval)(compile(`${forwardingRelay} ${forwardingSequence}
+      (bind events #a())
+      (bind (:function (:number) :number) first (fn (:number n) (do (events:push "first") (+ n 1))))
+      (bind (:function (:number) :number) second (fn (:number n) (do (events:push "second") (+ n 1))))
+      (bind saved (seq first second))
+      (bind a (saved 4)) (bind b (saved 1))
+      (array a b (events:join ","))`)), [6, 3, "first,second,first,second"]);
+  }
+});
+
+Deno.test("forwarded callbacks do not retain abstract values across effects", () => {
+  for (const compile of [lykn, compileLykn]) {
+    // A compatible callback can still mutate an alias of the held value.
+    const unsafe = assertThrows(() => compile(`
+      (func (unsafe A B) :args (:A held (:function (:B) :B) change :B input)
+        :returns :A :body (do (change input) held))
+      (bind packet (obj :n 1))
+      (unsafe packet (fn (:number n) (+ n 1)) 4)`), Error, "parametric type");
+    assertMatch(unsafe.message, /rigid result|opaque|mutable|checked type/);
+  }
+});
+
+Deno.test("forwarded callbacks reject writes", () => {
+  for (const compile of [lykn, compileLykn]) {
+    const write = assertThrows(() => compile(`
+      (func (rewrite A) :args ((:function (:A) :A) first (:function (:A) :A) next)
+        :returns (:function (:A) :A)
+        :body (fn (:A x) (do (set! next first) (next x))))`), Error, "parametric type");
+    assertMatch(write.message, /unsupported operation|mutable|shadowed operation/);
+  }
+});
+
+Deno.test("forwarded callbacks respect lexical shadows", () => {
+  for (const compile of [lykn, compileLykn]) {
+    // The local shadow supplies its own signature, never the outer one.
+    const shadow = assertThrows(() => compile(`${forwardingRelay} ${forwardingSequence}
+      (bind (:function (:number) :number) plus (fn (:number n) (+ n 1)))
+      (let (plus "bad") (seq plus plus))`), Error, "parametric type");
+    assertMatch(shadow.message, /conflict|incompatible|proved type/);
+  }
+});
+
 Deno.test("exact text callbacks require proved scalar parts", () => {
   const check = "(bind (:function (:number) :number) check (fn (:number n) n))";
   for (const compile of [lykn, compileLykn]) {

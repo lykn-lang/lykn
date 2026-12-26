@@ -5199,8 +5199,21 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
           }
         }
       } else if (!preservePayloads) {
+        // A checked local call can invalidate payload evidence without changing
+        // an independently proved, unwritten lexical function binding. Keep
+        // only those signatures when clearing the local environment.
+        const parameterFact = (name, fact) => Array.isArray(fact?.inputs) &&
+          rigidFunction?.params.some((parameter) => parameter.name === name && parameter.expected === fact);
+        const localCall = head?.type === "atom" && head.binding !== "ref" &&
+          parameterFact(head.value, env.get(head.value));
+        const stable = localCall && env !== valueFacts
+          ? [...env].filter(([name, fact]) => parameterFact(name, fact))
+          : [];
         clearValueFacts();
-        if (env !== valueFacts) env.clear();
+        if (env !== valueFacts) {
+          env.clear();
+          for (const [name, fact] of stable) env.set(name, fact);
+        }
       }
     }
   }
