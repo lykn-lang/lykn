@@ -18,3 +18,16 @@ source modules, native CLI and browser. Document which contexts
 deliberately accept a literal and why. Keep syntax metadata out of
 emitted programs. S03 owns the corpus refresh and S04 the Book and
 guides. Retain the original S01 observations as baseline.
+
+## Additional baseline evidence
+
+The [independent baseline](artifacts/lead-baseline.md) records 175
+observations. The [role matrix](artifacts/reader-intent-design.md) separates syntax
+grouping from ordinary data. The lead reproduced the same failure for
+all four quote-family prefixes. For example, `'Ready` in the clause
+declared both `quote` and `Ready`. Include those synthetic containers
+in the same check. Preserve actual macro operations, ordinary quoted
+data and explicit lists headed by quote. Check that the required
+parentheses after #a and #o cannot be supplied by a second prefix.
+[Assignment clarification 01](cc-prompt-iteration01.md) records this
+scope extension during the initial implementation before candidate review.
