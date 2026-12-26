@@ -81,16 +81,16 @@ Deno.test("callback conflicts retain the binder and both evidence origins", () =
   }
 });
 
-Deno.test("callback arithmetic only proves bounded addition and subtraction", () => {
+Deno.test("callback arithmetic proves bounded addition, subtraction and nonzero literal multiplication", () => {
   for (const compile of [lykn, compileLykn]) {
-    for (const op of ["+", "-"]) {
+    for (const [expression, expected] of [["(+ n 1)", 7], ["(- n 1)", 5], ["(* n 1)", 6]]) {
       const program = `${declarations}
-        (bind (:Result :number :string) answer (map-result source (fn (:number n) (${op} n 1))))
+        (bind (:Result :number :string) answer (map-result source (fn (:number n) ${expression})))
         (bind :number value (match answer ((Result:Ok n) n) ((Result:Err e) 0)))
         value`;
-      assertEquals((0, eval)(compile(program)), op === "+" ? 7 : 5);
+      assertEquals((0, eval)(compile(program)), expected);
     }
-    for (const expression of ["(/ 0 0)", "(* n 1)", "(+ n n)", '(if true n "bad")', '(cond (true n) (:else "bad"))']) {
+    for (const expression of ["(/ 0 0)", "(* n 0)", "(+ n n)", '(if true n "bad")', '(cond (true n) (:else "bad"))']) {
       assertThrows(() => compile(`${declarations}
         (bind (:Result :number :string) answer (map-result source (fn (:number n) ${expression})))`), Error, "parametric type");
     }
