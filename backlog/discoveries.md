@@ -3434,3 +3434,35 @@ trial reproduced D-2612-SOME separately. Both remain open.
   compare ordinary pairs, computed keys and nested expression roles.
 - **Guess** · medium. **Kind** · bug. **Status** · open. Retain the
   original compiler diagnostics as a separate baseline.
+
+### D-2612-LBDG — local ordinary ADT as a generic payload
+
+- **Where** · Native release ac262de0 and Arc22 ecebfc3f.
+- **How found** · Guide-only author and lead replay in
+  [S04](../project03-language-evolution/arc22-required-constructors/slice04-teaching-and-acceptance/slice-plan.md).
+  A local Parcel has a Box case with a numeric mass. A generic Pocket
+  has a Packed case with one field of type T. Passing a typed Parcel
+  binding to Packed fails to establish Pocket.T even with a complete
+  `(:Pocket :Parcel)` result annotation. Both revisions point to 5:48.
+  An inline Box fails too on the candidate. The diagnostic suggests
+  supplying a typed binding even when both bindings have one. See
+  old-applied.lykn, applied.lykn and direct.lykn in the S04 lead evidence.
+- **Guess** · medium for composition. **Kind** · gap. **Status** · open.
+  Compare the supported local payload profiles and diagnostic on both
+  compilers. Keep this example separate from D-2612-IBDG, which involves
+  an imported owner and a declared ordinary field. Test distinct owners
+  with equal constructor names before extending either check.
+
+### D-2612-QTAG — chained access through a qualified singleton
+
+- **Where** · Native ac262de0 and d0ef1e3d.
+- **How found** · Lead replay of the [Arc22 example](../project03-language-evolution/arc22-required-constructors/closing-report.md).
+  With `(type Flag :constructors (Ready))`, checking
+  `(console:log Flag:Ready:tag)` succeeds and running it emits a
+  reference to an undefined Flag. The old positional declaration on
+  release gives the same runtime error. Binding `Flag:Ready` first
+  and reading `ready:tag` prints Ready. See arc-chain.lykn,
+  old-chain.lykn and arc-example.lykn in the S04 lead evidence.
+- **Guess** · medium. **Kind** · gap. **Status** · open. Determine the
+  intended rule for owner-qualified chains, including imported owners,
+  with explicit binding and ordinary property chains as controls.

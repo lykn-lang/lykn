@@ -2,7 +2,9 @@
 
 [Plan](arc-plan.md)
 
-LC-02 awaits [required constructor lists](../arc22-required-constructors/ledger.md).
+LC-02 can use [required constructor lists](../arc22-required-constructors/closing-report.md)
+on local d0ef1e3d after the [Arc22 handoff](../arc22-required-constructors/slice04-teaching-and-acceptance/artifacts/composition-handoff.md).
+Owner selection and its proof remain open.
 The LC-01 revision [landed on release/0.6.x](release-ac262de0.md)
 with six green hosted jobs. LC-02 through LC-04 remain open.
 

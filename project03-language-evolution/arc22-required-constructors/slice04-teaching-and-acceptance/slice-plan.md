@@ -22,3 +22,6 @@ their own small type, parameterised type and nested payload, retaining
 first attempts and any necessary revisions. CDC reviews the result.
 The lead verifies committed source and Book revisions locally.
 Use ecebfc3f as the compiler base after the verified S03 test follow-up.
+
+[Local result](closing-report.md) · [Independent review](cdc-verification.md)
+· [Retrospective](cdc-retrospective.md) · [Correction 01](cc-prompt-iteration01.md)

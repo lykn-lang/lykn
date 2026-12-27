@@ -1,14 +1,18 @@
 ---
 project: project03-language-evolution
 arc: arc22-required-constructors
-status: active
-version: "1.4"
+status: complete
+version: "1.5"
 planned-release: "0.6.0"
 ---
 
 # Required constructor lists
 
 [Language evolution](../project-plan.md) · [Acceptance](ledger.md) · [Impact survey](artifacts/impact.md)
+
+[Accepted locally](closing-report.md) on 2026-12-26 at compiler d0ef1e3d
+and Book 5618abd. [Retrospective](retrospective.md) · [Handoff](slice04-teaching-and-acceptance/artifacts/composition-handoff.md).
+No promotion or publication.
 
 ## Decision · 2026-12-26
 
@@ -82,7 +86,8 @@ at `494b1cba` on 2026-12-26. [S02 accepted locally](slice02-modules-and-generati
 at `2400fa8b`. [Duncan's review](artifacts/source-review.md) settled
 type-first fields and opened S02b before S03. [S02b accepted locally](slice02b-reader-intent/closing-report.md)
 at `4f0a55e1`. [S03 accepted locally](slice03-tooling-and-consumers/closing-report.md)
-at `97cf6271`. Continue with S04. Keep the separate duplicate-name defect in the discovery register.
+at `97cf6271` with follow-up ecebfc3f. [S04](slice04-teaching-and-acceptance/closing-report.md)
+completed the local checks. The duplicate-name defect remains separate.
 
 [Arc21 S01](../arc21-lexical-composition/release-ac262de0.md) landed at
 `ac262de0` with green CI. On 2026-12-26 Duncan authorised Arc22 **S01

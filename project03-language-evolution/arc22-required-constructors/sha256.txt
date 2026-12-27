@@ -1,0 +1,6 @@
+6bc50a7eca98821f993fa447fc432c90d7fa30774e3e2269b63df86ebe3de5d1  slice01-declaration-grammar/artifacts/declaration-grammar.tar.gz
+9b91c8e2ad8727cd3b6e4162bb2c85b11b91f133e18c1d0fb1b9fbb312781534  slice02-modules-and-generation/artifacts/modules.tar.gz
+c875a9ce34f79a98f22fbf3cecf5438959694ec19f4771a3099aaa8b6ac649b0  slice02b-reader-intent/artifacts/reader-baseline.tar.gz
+7561165cac40762779c51892ddeac29ebc6664bd429ea7a1da396f8cc231acb0  slice02b-reader-intent/artifacts/reader-evidence.tar.gz
+9bcec1555fc10cf64d9f56a3652cbe9b04abdb436c837503309e7ad152c81ba6  slice03-tooling-and-consumers/artifacts/tooling-evidence.tar.gz
+671045ef8a2f8d4d90d404b41cc50d909979c00bdf37afcc827f47512d190fc6  slice04-teaching-and-acceptance/artifacts/teaching-evidence.tar.gz

@@ -1,8 +1,8 @@
 # Project21 acceptance ledger
 
-2026-12-26. [Project03 Arc22](../project03-language-evolution/arc22-required-constructors/ledger.md)
-precedes the next Arc02 owner trial. No composition criterion closes
-from the syntax decision alone.
+2026-12-26. [Project03 Arc22](../project03-language-evolution/arc22-required-constructors/closing-report.md)
+delivered the grammar locally for the next [Arc02 owner trial](../project03-language-evolution/arc22-required-constructors/slice04-teaching-and-acceptance/artifacts/composition-handoff.md).
+No composition criterion closes from the declaration work.
 
 [Plan](project-plan.md) · [Design](artifacts/design.md) · [Existing observations](artifacts/inventory.md).
 FP-01 verified on the task branch. The preflight includes known failures. Keep the pinned

@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-26. [Arc22](arc22-required-constructors/closing-report.md)
+verified locally through RC-06 at d0ef1e3d and Book 5618abd. This
+includes S02b reader intent and S04 teaching. The [handoff](arc22-required-constructors/slice04-teaching-and-acceptance/artifacts/composition-handoff.md)
+returns owner selection to LC-02. No promotion or publication.
+
 2026-12-26. [S03](arc22-required-constructors/slice03-tooling-and-consumers/closing-report.md)
 accepted locally at 97cf6271. The diagnostic repair is d7b8da60.
 The fence isolation follow-up passed at ecebfc3f. RC-05 and RC-06 remain
