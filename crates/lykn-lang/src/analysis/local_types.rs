@@ -1446,8 +1446,8 @@ mod tests {
 
     #[test]
     fn owner_and_case_handles_are_scoped_to_their_analyzed_unit() {
-        let source = "(type Packet (Packed :number size))\n\
-                      (type Other (OtherCase :string value))\n\
+        let source = "(type Packet :constructors ((Packed :number size)))\n\
+                      (type Other :constructors ((OtherCase :string value)))\n\
                       (bind Alias Packet)\n\
                       (bind :Alias item (Packed 41))";
         let first_forms = classified(source);
@@ -1567,8 +1567,9 @@ mod tests {
                 .is_none()
         );
 
-        let failed_attempt_forms =
-            classified("(type Packet (Packed :number size)) (type Packet Other)");
+        let failed_attempt_forms = classified(
+            "(type Packet :constructors ((Packed :number size))) (type Packet :constructors (Other))",
+        );
         let (failed_attempt, diagnostics) = prepare(&failed_attempt_forms);
         assert!(!diagnostics.is_empty());
         assert!(failed_attempt.test_owner(1).is_none());
@@ -1611,7 +1612,7 @@ mod tests {
 
     #[test]
     fn type_and_case_names_have_separate_local_keys() {
-        let forms = classified("(type Packet (Packet :number value))");
+        let forms = classified("(type Packet :constructors ((Packet :number value)))");
         let (local, diagnostics) = prepare(&forms);
         assert!(diagnostics.is_empty());
         crate::analysis::analyze(forms.clone())
@@ -1624,7 +1625,8 @@ mod tests {
 
     #[test]
     fn duplicate_normalized_owner_and_case_keys_point_at_later_names() {
-        let owner_forms = classified("(type Packet First) (type Packet Second)");
+        let owner_forms =
+            classified("(type Packet :constructors (First)) (type Packet :constructors (Second))");
         let (owners, owner_diagnostics) = prepare(&owner_forms);
         assert_eq!(owner_diagnostics.len(), 1);
         assert!(owner_diagnostics[0].message.contains("owner key"));
@@ -1634,13 +1636,15 @@ mod tests {
         );
         assert!(owners.test_owner(1).is_none());
 
-        let case_forms = classified("(type Packet Red-blue RedBlue)");
+        let case_forms = classified("(type Packet :constructors (Red-blue RedBlue))");
         let (cases, case_diagnostics) = prepare(&case_forms);
         assert_eq!(case_diagnostics.len(), 1);
         assert!(case_diagnostics[0].message.contains("case key"));
         assert!(cases.test_owner(0).is_none());
 
-        let normalized_owner_forms = classified("(type lower-case First) (type lowerCase Second)");
+        let normalized_owner_forms = classified(
+            "(type lower-case :constructors (First)) (type lowerCase :constructors (Second))",
+        );
         let (normalized_owners, normalized_diagnostics) = prepare(&normalized_owner_forms);
         assert_eq!(normalized_diagnostics.len(), 1);
         assert_eq!(
@@ -1649,7 +1653,9 @@ mod tests {
         );
         assert!(normalized_owners.test_owner(1).is_none());
 
-        let combined_forms = classified("(type Packet One) (type Packet Red-blue RedBlue)");
+        let combined_forms = classified(
+            "(type Packet :constructors (One)) (type Packet :constructors (Red-blue RedBlue))",
+        );
         let (_, combined_diagnostics) = prepare(&combined_forms);
         assert_eq!(combined_diagnostics.len(), 2);
         assert_eq!(
@@ -1661,7 +1667,8 @@ mod tests {
 
     #[test]
     fn equal_short_cases_have_typed_owners_but_keep_flat_registry_rejection() {
-        let forms = classified("(type First Shared) (type Second Shared)");
+        let forms =
+            classified("(type First :constructors (Shared)) (type Second :constructors (Shared))");
         let (local, diagnostics) = prepare(&forms);
         assert!(diagnostics.is_empty());
         let first_case = local.test_case(0, 0).expect("first owner case");
@@ -1681,7 +1688,7 @@ mod tests {
 
     #[test]
     fn owner_relative_case_lookup_keeps_absence_and_unit_identity() {
-        let source = "(type Packet (Packed :number size))\n\
+        let source = "(type Packet :constructors ((Packed :number size)))\n\
                       (bind packet-alias Packet)\n\
                       (bind :packet-alias selected (Packed 41))";
         let first = crate::analysis::analyze(classified(source)).expect("first unit analyzes");
@@ -1740,9 +1747,10 @@ mod tests {
         // The compatibility registry deliberately retains its old flat view.
         assert_eq!(first.type_registry().local_case("Packed"), Some(packed));
 
-        let aliased_spelling =
-            crate::analysis::analyze(classified("(type Packet (Pack-ed :number size))"))
-                .expect("hyphenated source case analyzes");
+        let aliased_spelling = crate::analysis::analyze(classified(
+            "(type Packet :constructors ((Pack-ed :number size)))",
+        ))
+        .expect("hyphenated source case analyzes");
         let aliased_owner = aliased_spelling
             .local_types
             .test_owner(0)

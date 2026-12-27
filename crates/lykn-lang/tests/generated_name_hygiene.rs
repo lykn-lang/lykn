@@ -199,7 +199,7 @@ fn shared_early_producers_preserve_opposing_source_values_and_effects() {
     );
     assert_eq!(run(&effect_js, ""), "10 1\n");
 
-    let match_source = "(type Maybe (Some :number value)) (bind target__gensym0 (Some 7)) (console:log (match target__gensym0 ((Some result) result)))";
+    let match_source = "(type Maybe :constructors ((Some :number value))) (bind target__gensym0 (Some 7)) (console:log (match target__gensym0 ((Some result) result)))";
     for strip in [false, true] {
         let (_, match_js) = compile_strip(match_source, strip);
         eprintln!(

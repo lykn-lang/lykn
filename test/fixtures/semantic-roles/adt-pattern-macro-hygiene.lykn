@@ -3,7 +3,7 @@
 (bind patternField__gensym1 91)
 (macro read-fields () `(array patternField__gensym0 patternField__gensym1))
 (macro patternField__private () `42)
-(type Option (Some :any value) None)
+(type Option :constructors ((Some :any value) None))
 
 (match (Option:Some 5)
   ((Option:Some payload) (trace:push (array (read-fields) payload (patternField__private))))

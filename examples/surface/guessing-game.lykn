@@ -15,7 +15,7 @@
 ;; Run from the repository root: lykn run examples/surface/guessing-game.lykn
 (import "@lykn/consl" consl)
 
-(type GuessStatus TooHigh TooLow Correct)
+(type GuessStatus :constructors (TooHigh TooLow Correct))
 
 (func classify-guess
   :args (:number answer :number guess)

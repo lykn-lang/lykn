@@ -138,7 +138,7 @@
 (same (match-tail 0) 42)
 (same (match-tail 7) 43)
 (same (match-effects:join ",") "zero,zero-cleanup,check:42,other,other-cleanup,check:43")
-(type TailOption (TailSome :number value) TailNone)
+(type TailOption :constructors ((TailSome :number value) TailNone))
 (func if-let-tail :args () :returns :number :body
   (if-let ((TailOption:TailSome value) (TailOption:TailSome 42)) (try value (finally 99)) 0))
 (same (if-let-tail) 42)

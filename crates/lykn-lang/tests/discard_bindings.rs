@@ -462,7 +462,7 @@ fn fn_lambda_genfn_and_schema_property_roles_keep_underscore_meaning() {
     }
 
     let schema = compile(
-        "(type Box (Box :number _)) (bind box-value (Box 7)) (console:log box-value:_)",
+        "(type Box :constructors ((Box :number _))) (bind box-value (Box 7)) (console:log box-value:_)",
         false,
     );
     let output = run(&schema, "globalThis._ = 99;", "console.log(_);");

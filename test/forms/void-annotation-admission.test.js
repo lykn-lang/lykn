@@ -30,7 +30,7 @@ Deno.test("public value annotation roles reject :void after their shapes parse",
     "(bind first 1 :void second foreign)",
     "(func outer :args () :body (bind :void value foreign))",
     "(func outer :args () :body (let (:void value foreign) value))",
-    "(type Result (Some :void value) None)",
+    "(type Result :constructors ((Some :void value) None))",
     "(func takes :args (:void value) :body value)",
     "(genfunc values :args () :yields :void :body (yield 1))",
     "(genfn () :yields :void (yield 1))",
@@ -48,7 +48,7 @@ Deno.test("public value annotation roles reject :void after their shapes parse",
 
 Deno.test("public return void, :Void types, kernel void, properties, and ignored macro syntax remain valid", () => {
   const source = [
-    "(type Void (VoidValue :number value) Empty)",
+    "(type Void :constructors ((VoidValue :number value) Empty))",
     "(func accepts :args (:Void value) :body value)",
     "(func completes :args () :returns :void :body (return 42))",
     "(bind ignored (void 0))",

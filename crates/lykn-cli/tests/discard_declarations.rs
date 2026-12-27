@@ -791,7 +791,7 @@ fn constructor_discard_fields_remain_typed_data() {
     let source = write_source(
         temp.path(),
         "schema.lykn",
-        "(export (type Sample (Sample :number _)))\n",
+        "(export (type Sample :constructors ((Sample :number _))))\n",
     );
     let output = temp.path().join("schema.js");
     let compiled = compile_file(temp.path(), &source, &output, false);

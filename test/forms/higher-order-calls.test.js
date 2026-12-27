@@ -101,7 +101,7 @@ Deno.test("callback mutation cannot preserve an aliased payload fact", () => {
   const source = Deno.readTextFileSync(example);
   const declarations = source.slice(0, source.indexOf(";; Try"));
   const program = `${declarations}
-    (type (Box T) (Boxed :T value))
+    (type (Box T) :constructors ((Boxed :T value)))
     (bind (:Box :number) box (Box:Boxed 17))
     (bind (:Result :number :string) input (Result:Ok 1))
     (map-result input (fn (:number n) (do (set! box:value "bad") 42)))
@@ -130,7 +130,7 @@ Deno.test("nested callback types and stored monomorphic instances retain proof",
   const source = Deno.readTextFileSync(example);
   const declarations = source.slice(0, source.indexOf(";; Try"));
   const program = `${declarations}
-    (type (Parcel T) (Wrap :T item))
+    (type (Parcel T) :constructors ((Wrap :T item)))
     (func (copy Q) :args (:Q item) :returns :Q :body item)
     (bind (:function (:number) :number) saved copy)
     (bind (:Result (:Parcel :number) :string) source (Result:Ok (Parcel:Wrap 8)))
@@ -161,7 +161,7 @@ Deno.test("threaded calls enforce the same expected result as direct calls", () 
 });
 
 Deno.test("opaque callbacks invalidate held abstract facts along normal paths", () => {
-  const prefix = "(type (Parcel T) (Wrap :T value))";
+  const prefix = "(type (Parcel T) :constructors ((Wrap :T value)))";
   const signature = "(func (tap A B) :args (:A held (:function (:B) :B) visit :B value) :returns :A :body ";
   for (const compile of [lykn, compileLykn]) {
     for (const body of [

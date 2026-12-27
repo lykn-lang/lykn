@@ -608,7 +608,7 @@ mod tests {
     #[test]
     fn native_flat_case_matches_use_admitted_unit_cases_and_prelude_cases() {
         let local = analyze_source(
-            "(type Packet (Box :number value) Empty)\n\
+            "(type Packet :constructors ((Box :number value) Empty))\n\
              (match packet ((Box value) value) (Empty 0))",
         )
         .expect("local fielded flat match analyzes");
@@ -620,7 +620,7 @@ mod tests {
         assert!(prelude.type_registry().local_case("Some").is_none());
 
         let shadowed_prelude = analyze_source(
-            "(type Option (Some :number value) (None))\n\
+            "(type Option :constructors ((Some :number value) (None)))\n\
              (match option ((Some value) value) (None 0))",
         )
         .expect("local prelude shadow uses its unit-owned cases");
@@ -641,8 +641,8 @@ mod tests {
     #[test]
     fn native_mixed_root_patterns_keep_the_existing_diagnostic() {
         let failure = analyze_source(
-            "(type First (One))\n\
-             (type Second (Two))\n\
+            "(type First :constructors ((One)))\n\
+             (type Second :constructors ((Two)))\n\
              (match value ((One) 1) ((Two) 2))",
         )
         .expect_err("different local owners in one root match are rejected");
@@ -657,7 +657,7 @@ mod tests {
     fn open_generic_fallback_reachability_does_not_assume_owner_membership() {
         let open = analyze_strict_source(
             "(import \"./foreign.js\" (receive))\n\
-             (type (Receipt T) (Issued :T value) Pending)\n\
+             (type (Receipt T) :constructors ((Issued :T value) Pending))\n\
              (match (receive)\n\
                ((Receipt:Issued value) \"issued\")\n\
                (Receipt:Pending \"pending\")\n\
@@ -675,7 +675,7 @@ mod tests {
 
         let redundant = analyze_strict_source(
             "(import \"./foreign.js\" (receive))\n\
-             (type (Receipt T) (Issued :T value) Pending)\n\
+             (type (Receipt T) :constructors ((Issued :T value) Pending))\n\
              (match (receive)\n\
                ((Receipt:Issued value) \"issued\")\n\
                ((Receipt:Issued value) \"duplicate\")\n\
@@ -698,7 +698,7 @@ mod tests {
         );
 
         let closed = analyze_strict_source(
-            "(type (Receipt T) (Issued :T value) Pending)\n\
+            "(type (Receipt T) :constructors ((Issued :T value) Pending))\n\
              (bind held (Receipt:Issued 7))\n\
              (match held\n\
                ((Receipt:Issued value) \"issued\")\n\
@@ -1243,7 +1243,7 @@ mod tests {
     #[test]
     fn nested_structural_prior_rows_do_not_hide_constructor_fallback() {
         let unit = analyze_source(
-            "(type Envelope (Entry :object headers :object payload) End)\n\
+            "(type Envelope :constructors ((Entry :object headers :object payload) End))\n\
              (match envelope\n\
                ((Entry _ (obj :kind kind)) kind)\n\
                ((Entry _ _) :fallback)\n\
@@ -1299,7 +1299,7 @@ mod tests {
     #[test]
     fn unrestricted_constructor_fields_still_hide_current_structural_row() {
         let unit = analyze_source(
-            "(type Envelope (Entry :object headers :object payload) End)\n\
+            "(type Envelope :constructors ((Entry :object headers :object payload) End))\n\
              (match envelope\n\
                ((Entry _ _) :fallback)\n\
                ((Entry _ (obj :kind value)) value)\n\

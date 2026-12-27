@@ -3,7 +3,7 @@ import { lykn } from "lang/mod.js";
 import { compileLykn } from "../../packages/browser/compiler.js";
 
 const prefix = `
-  (type (Parcel T) (Wrap :T item))
+  (type (Parcel T) :constructors ((Wrap :T item)))
   (func (identity T) :args (:T value) :returns :T :body value)
   (func (apply A B) :args (:A value (:function (:A) :B) callback) :returns :B :body (callback value))
   (bind (:Parcel :number) packet (Parcel:Wrap 8))`;
@@ -11,7 +11,7 @@ const prefix = `
 // Keep the mutable producer control so a direct-write diagnostic cannot hide
 // a failure to track the earlier argument across the later effect.
 function writableParcel(compiler) {
-  return (source) => compiler(`(type Control Ready)\n${source}`, {
+  return (source) => compiler(`(type Control :constructors (Ready))\n${source}`, {
     adtProducerProfile: "frozen-outer-v2",
     adtProducerOwner: "Control",
   });

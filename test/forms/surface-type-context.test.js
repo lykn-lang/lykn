@@ -25,7 +25,7 @@ Deno.test("private expansion entries retain fallback names and full inspection",
   const emptyImports = prepareImportedExpansion(read(source), null, {});
   assertEquals(Boolean(emptyImports.typeContext.parametricTypes), true);
   assertThrows(
-    () => prepareImportedExpansion(read(`(type Name (Case))`), null, {
+    () => prepareImportedExpansion(read(`(type Name :constructors ((Case)))`), null, {
       aliases: [["Name", "Name"]],
     }),
     Error,
@@ -103,14 +103,14 @@ Deno.test("cold prelude metadata selects named fields without runtime bindings",
 
 Deno.test("successful and late-failing declarations cannot leak pattern metadata", async () => {
   const coldBaseline = lykn(identitySource);
-  const successful = lykn(`(type B1Envelope (B1State :string value))`);
+  const successful = lykn(`(type B1Envelope :constructors ((B1State :string value)))`);
   assertEquals(successful.includes("function B1State"), true);
   const afterSuccess = lykn(identitySource);
   await assertOutput(coldBaseline, "decoy\n", "lykn-b1-cold-baseline-");
   await assertOutput(afterSuccess, "decoy\n", "lykn-b1-after-success-");
 
   assertThrows(
-    () => lykn(`(type B1Envelope (B1State :string value)) (not 1 2)`),
+    () => lykn(`(type B1Envelope :constructors ((B1State :string value))) (not 1 2)`),
     Error,
     "not requires exactly 1 argument",
   );
@@ -126,7 +126,7 @@ Deno.test("a late Pass-2 failure cannot leak the type it already emitted", async
   `;
   const coldBaseline = lykn(source);
   assertThrows(
-    () => lykn(`(type B1Failure (B1LateFailure :string value)) (not 1 2)`),
+    () => lykn(`(type B1Failure :constructors ((B1LateFailure :string value))) (not 1 2)`),
     Error,
     "not requires exactly 1 argument",
   );
@@ -140,9 +140,9 @@ Deno.test("successful and failed nested compiles preserve the outer metadata", a
   const hadPrevious = macroEnv.has(macroName);
   const previous = macroEnv.get(macroName);
   const callback = () => {
-    lykn(`(type B1Inner (B1State :string inner))`);
+    lykn(`(type B1Inner :constructors ((B1State :string inner)))`);
     try {
-      lykn(`(type B1Inner (B1State :string inner)) (not 1 2)`);
+      lykn(`(type B1Inner :constructors ((B1State :string inner))) (not 1 2)`);
     } catch (error) {
       if (!(error instanceof Error) || !error.message.includes("not requires")) {
         throw error;
@@ -153,7 +153,7 @@ Deno.test("successful and failed nested compiles preserve the outer metadata", a
   macroEnv.set(macroName, callback);
   try {
     const generated = lykn(`
-      (type B1Outer (B1State :string outer))
+      (type B1Outer :constructors ((B1State :string outer)))
       (${macroName})
       (console:log
         (match (obj :tag "B1State" :outer "outer marker" :inner "inner marker")
@@ -167,7 +167,7 @@ Deno.test("successful and failed nested compiles preserve the outer metadata", a
 });
 
 Deno.test("public expandExpr isolates metadata and preserves binding Sets", async () => {
-  lykn(`(type B1Envelope (B1State :string value))`);
+  lykn(`(type B1Envelope :constructors ((B1State :string value)))`);
   const matchForm = read(identitySource)[0];
   const expanded = expandExpr(matchForm);
   await assertOutput(compile(expanded), "decoy\n", "lykn-b1-expand-expr-");
@@ -196,7 +196,7 @@ Deno.test("public expandExpr isolates metadata and preserves binding Sets", asyn
 
 Deno.test("browser compile-to-ESM keeps each compilation type context private", async () => {
   const before = compileLykn(identitySource);
-  compileLykn(`(type B1Envelope (B1State :string value))`);
+  compileLykn(`(type B1Envelope :constructors ((B1State :string value)))`);
   const after = compileLykn(identitySource);
   await assertOutput(before, "decoy\n", "lykn-b1-browser-before-");
   await assertOutput(after, "decoy\n", "lykn-b1-browser-after-");
@@ -204,9 +204,9 @@ Deno.test("browser compile-to-ESM keeps each compilation type context private", 
 
 Deno.test("qualified construction selects private owner namespaces in public and browser output", async () => {
   const source = `
-    (type FirstPresence (Missing) (Text :string value))
-    (type SecondPresence (Text :string value))
-    (type DataRecord (Record :number __proto__))
+    (type FirstPresence :constructors ((Missing) (Text :string value)))
+    (type SecondPresence :constructors ((Text :string value)))
+    (type DataRecord :constructors ((Record :number __proto__)))
     (bind missing FirstPresence:Missing)
     (bind first (FirstPresence:Text "first"))
     (bind second (SecondPresence:Text "second"))
@@ -226,7 +226,7 @@ Deno.test("qualified construction selects private owner namespaces in public and
 
   const macroSource = (macroName) => `
     (macro ${macroName} (annotation)
-      \`(type Box (Text ,annotation value) Missing))
+      \`(type Box :constructors ((Text ,annotation value) Missing)))
     (${macroName} :string)
     (bind owner Box)
     (bind val (owner:Text "macro owner"))
@@ -237,37 +237,37 @@ Deno.test("qualified construction selects private owner namespaces in public and
 });
 
 Deno.test("qualified value reads reject missing cases on an authentic private owner", () => {
-  const source = `(type Presence (Available)) (bind missing Presence:Missing)`;
+  const source = `(type Presence :constructors ((Available))) (bind missing Presence:Missing)`;
   assertThrows(() => lykn(source), Error, "unknown case 'Missing' for type 'Presence'");
   assertThrows(() => compileLykn(source), Error, "unknown case 'Missing' for type 'Presence'");
 });
 
 Deno.test("activated namespaces reject runtime binding collisions and leave inactive output flat", () => {
   const collision = `
-    (type Label (Text :string value))
+    (type Label :constructors ((Text :string value)))
     (bind qualified (Label:Text "first"))
     (bind Label (obj :Text 0))
   `;
   assertThrows(() => lykn(collision), Error, "qualified ADT owner 'Label' conflicts");
   assertThrows(() => compileLykn(collision), Error, "qualified ADT owner 'Label' conflicts");
 
-  const reservedPayload = `(type Broken (Text :string tag)) (bind value (Broken:Text "x"))`;
+  const reservedPayload = `(type Broken :constructors ((Text :string tag))) (bind value (Broken:Text "x"))`;
   assertThrows(() => lykn(reservedPayload), Error,
     "type 'Broken' case 'Text' reserves field name 'tag'");
   assertThrows(() => compileLykn(reservedPayload), Error,
     "type 'Broken' case 'Text' reserves field name 'tag'");
 
-  const inactive = lykn(`(type LegacyOwner (LegacyCase :string value))`);
+  const inactive = lykn(`(type LegacyOwner :constructors ((LegacyCase :string value)))`);
   assertEquals(inactive.includes("function LegacyCase(value)"), true);
   assertEquals(inactive.includes("const LegacyOwner ="), false);
-  const lax = lykn(`(type LaxOwner (LaxCase :string value))`, { strict: false });
+  const lax = lykn(`(type LaxOwner :constructors ((LaxCase :string value)))`, { strict: false });
   assertEquals(lax.includes("function LaxCase(value)"), true);
   assertEquals(lax.includes("const LaxOwner ="), false);
 });
 
 Deno.test("an admitted source declaration selects its named field in whole and browser output", async () => {
   const source = `
-    (type B1Envelope (B1State :string value))
+    (type B1Envelope :constructors ((B1State :string value)))
     (console:log
       (match (obj :tag "B1State" :decoy "decoy" :value "value")
         ((B1State picked) picked)))
@@ -285,7 +285,7 @@ Deno.test("an admitted source declaration selects its named field in whole and b
 
 Deno.test("if-let and when-let share the admitted flat field projection", async () => {
   const generated = lykn(`
-    (type B1Envelope (B1State :string value))
+    (type B1Envelope :constructors ((B1State :string value)))
     (console:log
       (if-let ((B1State picked)
               (obj :tag "B1State" :decoy "decoy" :value "if-let value"))
@@ -301,7 +301,7 @@ Deno.test("if-let and when-let share the admitted flat field projection", async 
 Deno.test("macro-emitted declarations reach the same admitted public field consumer", async () => {
   const source = `
     (macro b1-make-public-envelope (annotation)
-      \`(type B1MacroEnvelope (B1MacroState ,annotation value)))
+      \`(type B1MacroEnvelope :constructors ((B1MacroState ,annotation value))))
     (b1-make-public-envelope :string)
     (console:log
       (match (obj :tag "B1MacroState" :decoy "decoy" :value "macro value")
@@ -314,7 +314,7 @@ Deno.test("macro-emitted declarations reach the same admitted public field consu
 Deno.test("root inline type exports resolve owner requests on both sides and retain flat cases", async () => {
   const source = `
     (bind :B1ExportedOwner before (B1ExportedCase 41))
-    (export (type B1ExportedOwner (B1ExportedCase :number value)))
+    (export (type B1ExportedOwner :constructors ((B1ExportedCase :number value))))
     (bind :B1ExportedOwner after (B1ExportedCase 42))
     (console:log
       (match (obj :tag "B1ExportedCase" :decoy "decoy" :value "export value")
@@ -335,7 +335,7 @@ Deno.test("root inline type exports resolve owner requests on both sides and ret
   assertEquals(ownerRequests[1].resolution, ownerRequests[0].resolution);
 
   const activeSource = `
-    (type B1Outcome (B1Accepted :number count) (B1Rejected))
+    (type B1Outcome :constructors ((B1Accepted :number count) (B1Rejected)))
     (exports B1Accepted B1Rejected)
     (bind selected (B1Outcome:B1Accepted 7))
   `;
@@ -345,7 +345,7 @@ Deno.test("root inline type exports resolve owner requests on both sides and ret
 
   const macroSource = `
     (macro b1-export-outcome-cases () \`(exports B1Accepted B1Rejected))
-    (type B1Outcome (B1Accepted :number count) (B1Rejected))
+    (type B1Outcome :constructors ((B1Accepted :number count) (B1Rejected)))
     (b1-export-outcome-cases)
     (bind selected (B1Outcome:B1Accepted 7))
   `;
@@ -362,14 +362,14 @@ Deno.test("root inline type exports resolve owner requests on both sides and ret
   }
 
   const legacy = lykn(`
-    (type B1Legacy (B1LegacyCase :number count))
+    (type B1Legacy :constructors ((B1LegacyCase :number count)))
     (exports B1LegacyCase)
   `);
   assertEquals(legacy.includes("function B1LegacyCase(count)"), true);
   assertEquals(legacy.includes("export {B1LegacyCase};"), true);
 
   const inline = lykn(`
-    (export (type B1Inline (B1InlineCase :number count)))
+    (export (type B1Inline :constructors ((B1InlineCase :number count))))
     (exports B1InlineCase)
     (bind selected (B1Inline:B1InlineCase 7))
   `);
@@ -377,7 +377,7 @@ Deno.test("root inline type exports resolve owner requests on both sides and ret
   assertEquals(inline.includes("export {B1InlineCase};"), true);
 
   const sameOwnerCase = lykn(`
-    (type Box (Box :number value))
+    (type Box :constructors ((Box :number value)))
     (bind useBox (Box:Box 1))
     (exports Box)
   `);
@@ -391,8 +391,8 @@ Deno.test("root inline type exports resolve owner requests on both sides and ret
   assertEquals(sameOwnerConsumer.stderr, "");
 
   const namespaceAsCase = lykn(`
-    (type First Second)
-    (type Second Third)
+    (type First :constructors (Second))
+    (type Second :constructors (Third))
     (bind a First:Second)
     (bind b Second:Third)
     (exports Second)
@@ -407,8 +407,8 @@ Deno.test("root inline type exports resolve owner requests on both sides and ret
   assertEquals(namespaceConsumer.stderr, "");
 
   const dormantSurvivor = lykn(`
-    (type First Common)
-    (type Second Common)
+    (type First :constructors (Common))
+    (type Second :constructors (Common))
     (bind a First:Common)
     (exports Common)
   `);
@@ -422,7 +422,7 @@ Deno.test("root inline type exports resolve owner requests on both sides and ret
   assertEquals(survivorConsumer.stderr, "");
 
   const ordinarySource = `
-    (type B1Label (B1Text :string value))
+    (type B1Label :constructors ((B1Text :string value)))
     (func B1Text :args (:string value) :returns :string :body value)
     (exports B1Text)
     (console:log (B1Label:B1Text "qualified"))
@@ -453,7 +453,7 @@ Deno.test("root inline type exports resolve owner requests on both sides and ret
 
   const importedSource = `
     (import "./ordinary.mjs" (B1Text))
-    (type B1Label (B1Text :string value))
+    (type B1Label :constructors ((B1Text :string value)))
     (exports B1Text)
     (bind selected (B1Label:B1Text "qualified"))
   `;
@@ -481,7 +481,7 @@ Deno.test("root inline type exports resolve owner requests on both sides and ret
   }
 
   assertThrows(() => lykn(`
-    (type B1Outcome (B1Accepted :number count))
+    (type B1Outcome :constructors ((B1Accepted :number count)))
     (func B1Nested () (bind B1Accepted 1))
     (func B1-Accepted () 2)
     (exports B1Accepted)
@@ -489,7 +489,7 @@ Deno.test("root inline type exports resolve owner requests on both sides and ret
   `), Error, expected);
 
   const aliasExport = lykn(`
-    (type B1Outcome (B1Accepted :number count))
+    (type B1Outcome :constructors ((B1Accepted :number count)))
     (bind B1OutcomeAlias B1Outcome)
     (exports B1OutcomeAlias)
     (bind selected (B1OutcomeAlias:B1Accepted 7))
@@ -498,7 +498,7 @@ Deno.test("root inline type exports resolve owner requests on both sides and ret
   assertEquals(aliasExport.includes("const B1OutcomeAlias = B1Outcome;"), true);
 
   const aliasWithoutTrigger = lykn(`
-    (type B1Outcome (B1Accepted :number count))
+    (type B1Outcome :constructors ((B1Accepted :number count)))
     (bind B1OutcomeAlias B1Outcome)
     (exports B1OutcomeAlias)
   `);
@@ -513,7 +513,7 @@ Deno.test("macro-produced whole inline exports preserve their actual type owner"
   const previous = macroEnv.get(macroName);
   const source = `
     (macro b1-make-whole-export (annotation)
-      \`(export (type B1MacroExportOwner (B1MacroExportCase ,annotation value))))
+      \`(export (type B1MacroExportOwner :constructors ((B1MacroExportCase ,annotation value)))))
     (bind :B1MacroExportOwner before (B1MacroExportCase 41))
     (b1-make-whole-export :number)
     (bind :B1MacroExportOwner after (B1MacroExportCase 42))
@@ -542,7 +542,7 @@ Deno.test("macro-produced whole inline exports preserve their actual type owner"
 
 Deno.test("direct and grouped source aliases retain ordered owner requests", () => {
   const source = `
-    (type B1AliasOwner (B1AliasCase :number value))
+    (type B1AliasOwner :constructors ((B1AliasCase :number value)))
     (bind B1DirectAlias B1AliasOwner)
     (bind :B1DirectAlias directValue (B1AliasCase 41))
     (bind B1GroupedAlias B1AliasOwner
@@ -577,7 +577,7 @@ Deno.test("macro-expanded source alias values are observed once at their incomin
   });
   try {
     const source = `
-      (type B1AliasOwner (B1AliasCase :number value))
+      (type B1AliasOwner :constructors ((B1AliasCase :number value)))
       (bind B1MacroAlias (${macroName}))
       (bind :B1MacroAlias macroValue (B1AliasCase 41))
       (bind B1GroupMacroAlias (${macroName})
@@ -625,7 +625,7 @@ Deno.test("singleton macro arrays use the scoped-let forwarded item only", async
   });
   try {
     const source = `
-      (type B1ArrayOwner (B1ArrayCase :number value))
+      (type B1ArrayOwner :constructors ((B1ArrayCase :number value)))
       (func run :args () :body
         (bind directAlias (${macroName}))
         (bind :directAlias directCheck (read-value))
@@ -655,7 +655,7 @@ Deno.test("singleton macro arrays use the scoped-let forwarded item only", async
       return [{ type: "atom", value: "undefined" }];
     });
     const runtimeSource = `
-      (type B1ArrayOwner (B1ArrayCase :number value))
+      (type B1ArrayOwner :constructors ((B1ArrayCase :number value)))
       (func run :args () :body
         (bind directAlias (${macroName}))
         (console:log directAlias))
@@ -671,17 +671,17 @@ Deno.test("singleton macro arrays use the scoped-let forwarded item only", async
 
 Deno.test("alias RHS values distinguish builtin annotations from exact owner reads", () => {
   const source = `
-    (type number (NumberCase))
+    (type number :constructors ((NumberCase)))
     (bind numberAlias number)
     (bind :number typedNumber 41)
     (bind :numberAlias numberChecked (NumberCase 42))
-    (type undefined (UndefinedCase))
+    (type undefined :constructors ((UndefinedCase)))
     (bind undefinedAlias undefined)
     (bind :undefinedAlias undefinedChecked (UndefinedCase 43))
-    (type NaN (NanCase))
+    (type NaN :constructors ((NanCase)))
     (bind nanAlias NaN)
     (bind :nanAlias nanChecked (NanCase 44))
-    (type Infinity (InfinityCase))
+    (type Infinity :constructors ((InfinityCase)))
     (bind infinityAlias Infinity)
     (bind :infinityAlias infinityChecked (InfinityCase 45))
     (bind :number checked 42)
@@ -709,19 +709,19 @@ Deno.test("alias RHS values distinguish builtin annotations from exact owner rea
 
 Deno.test("literal and contextual special atoms remain ordinary alias barriers", () => {
   const source = `
-    (type true (TrueCase))
+    (type true :constructors ((TrueCase)))
     (bind trueAlias true)
     (bind :trueAlias afterTrue (read-value))
-    (type false (FalseCase))
+    (type false :constructors ((FalseCase)))
     (bind falseAlias false)
     (bind :falseAlias afterFalse (read-value))
-    (type null (NullCase))
+    (type null :constructors ((NullCase)))
     (bind nullAlias null)
     (bind :nullAlias afterNull (read-value))
-    (type this (ThisCase))
+    (type this :constructors ((ThisCase)))
     (bind thisAlias this)
     (bind :thisAlias afterThis (read-value))
-    (type super (SuperCase))
+    (type super :constructors ((SuperCase)))
     (bind superAlias super)
     (bind :superAlias afterSuper (read-value))
   `;
@@ -740,7 +740,7 @@ Deno.test("literal and contextual special atoms remain ordinary alias barriers",
 
 Deno.test("actual nested case consumers capture the selected owned case", () => {
   const source = `
-    (type B1NestedOwner (B1NestedCase :number value))
+    (type B1NestedOwner :constructors ((B1NestedCase :number value)))
     (bind :B1NestedOwner checked (B1NestedCase 41))
     (console:log
       (match (obj :tag "Container" :payload (obj :tag "B1NestedCase" :decoy 0 :value 42))
@@ -769,7 +769,7 @@ Deno.test("actual nested case consumers capture the selected owned case", () => 
 
 Deno.test("scoped let captures each owner request before its sequential binder", () => {
   const source = `
-    (type B1LetOwner (B1LetCase :number value))
+    (type B1LetOwner :constructors ((B1LetCase :number value)))
     (bind B1LetAlias B1LetOwner)
     (let (copied B1LetAlias
           B1LetAlias 0
@@ -793,7 +793,7 @@ Deno.test("field discovery does not consult a later macro declaration or re-eval
   const macroName = "b1-late-public-envelope";
   const hadPrevious = macroEnv.has(macroName);
   const previous = macroEnv.get(macroName);
-  const declaration = read("(type B1LateEnvelope (B1LateState :string value))")[0];
+  const declaration = read("(type B1LateEnvelope :constructors ((B1LateState :string value)))")[0];
   let evaluations = 0;
   macroEnv.set(macroName, () => {
     evaluations += 1;
@@ -870,8 +870,8 @@ Deno.test("owned case handles retain their declaration occurrence and reject for
 
 Deno.test("prepared source owners expose only their exact owned public cases", () => {
   const source = `
-    (type Label (Missing) (Text :string value) (Text-case :string value))
-    (type Author (Text :string label) (Name :string name))
+    (type Label :constructors ((Missing) (Text :string value) (Text-case :string value)))
+    (type Author :constructors ((Text :string label) (Name :string name)))
     (bind case-owner Label)
     (bind lowercase-owner case-owner)
     (bind author-owner Author)
@@ -1031,7 +1031,7 @@ Deno.test("prepared fragment captures caller bindings as barriers and keeps resu
 
 Deno.test("prepared whole units retain authentic callable occurrence and slot facts", () => {
   const source = `
-    (type B1CallableOwner (B1CallableCase :number value))
+    (type B1CallableOwner :constructors ((B1CallableCase :number value)))
     (func B1Self :args (:B1CallableOwner value) :returns :B1Self :body value)
     (func B1Multi
       (:args (:B1CallableOwner left) :returns :B1CallableOwner :body left)
@@ -1070,7 +1070,7 @@ Deno.test("prepared whole units retain authentic callable occurrence and slot fa
 Deno.test("a caller-bound export spelling stays on the ordinary fragment route", () => {
   const form = read(`
     (block
-      (export (type B1BoundExportOwner B1BoundExportCase))
+      (export (type B1BoundExportOwner :constructors (B1BoundExportCase)))
       (bind :B1BoundExportOwner after (B1BoundExportCase)))
   `)[0];
   const expanded = expandExpr(form, new Set(["export"]));
@@ -1084,7 +1084,7 @@ Deno.test("a caller-bound export spelling stays on the ordinary fragment route",
 });
 
 Deno.test("strict Source validates direct qualified owner calls after expansion", async () => {
-  const owner = `(type Label Absent (Text-case :string value))`;
+  const owner = `(type Label :constructors (Absent (Text-case :string value)))`;
   assertThrows(
     () => lykn(`${owner} (bind missing (Label:Missing "x"))`),
     Error,
@@ -1126,7 +1126,7 @@ Deno.test("strict Source validates direct qualified owner calls after expansion"
   assertEquals(valid.includes("caseOwner.TextCase"), true);
   assertEquals(valid.includes("number.TextCase"), true);
 
-  const spreadOwner = `(type Pair (Both :number left :number right))`;
+  const spreadOwner = `(type Pair :constructors ((Both :number left :number right)))`;
   const macroSpread = lykn(`
     ${spreadOwner}
     (macro s11-d03-expand-spread (items)
@@ -1177,7 +1177,7 @@ Deno.test("strict Source validates direct qualified owner calls after expansion"
   );
 
   const ordinary = `
-    (type Label (Text :string value))
+    (type Label :constructors ((Text :string value)))
     (func ordinary-member :args (:object Label) :returns :any
       :body (Label:Missing 37))
     (bind receiver (obj :Missing (fn (:number n) (+ n 5))))
@@ -1195,8 +1195,8 @@ Deno.test("strict Source validates direct qualified owner calls after expansion"
   const macroName = "s11-d03-scope-expansion";
   assertThrows(
     () => lykn(`
-      (type Label Absent (Text-case :string value))
-      (type Author (Name :string value))
+      (type Label :constructors (Absent (Text-case :string value)))
+      (type Author :constructors ((Name :string value)))
       (bind case-owner Label)
       (macro ${macroName} (value) \`(case-owner:Text-case ,value))
       (func via-label :args () :returns :any :body (${macroName} "ok"))

@@ -1337,8 +1337,8 @@ mod tests {
     #[test]
     fn public_adt_declarations_keep_private_types_and_brand_private() {
         let read = crate::reader::read(
-            "(type Metadata (Code :string code))\n\
-             (type Label (Stamped :Metadata metadata))\n\
+            "(type Metadata :constructors ((Code :string code)))\n\
+             (type Label :constructors ((Stamped :Metadata metadata)))\n\
              (exports (type Label))",
         )
         .expect("fixture reads");
@@ -1363,8 +1363,8 @@ mod tests {
     #[test]
     fn active_private_owners_have_nominal_readonly_payloads_without_exports() {
         let source = r#"
-          (type Metadata (Code :string code))
-          (type Label (Stamped :Metadata metadata))
+          (type Metadata :constructors ((Code :string code)))
+          (type Label :constructors ((Stamped :Metadata metadata)))
           (bind sample (Metadata:Code "x"))
           (exports (type Label))
         "#;
@@ -1398,7 +1398,7 @@ mod tests {
             1
         );
 
-        let flat = analyzed("(type Metadata (Code :string code))");
+        let flat = analyzed("(type Metadata :constructors ((Code :string code)))");
         let flat_dts = emit_dts_module(&flat, "flat.lykn").0;
         assert_eq!(
             flat_dts,
@@ -1447,7 +1447,7 @@ mod tests {
     #[test]
     fn module_bind_dts_projects_captured_owner_names_for_each_pair() {
         let unit = analyzed(
-            "(type Packet (Packed :number size))\n\
+            "(type Packet :constructors ((Packed :number size)))\n\
              (bind Alias Packet)\n\
              (bind :Alias direct (Packed 41))\n\
              (bind first 1 :Alias grouped (Packed 42))\n\
@@ -1494,8 +1494,8 @@ mod tests {
                 current_module_id: "barrel".into(),
                 units: vec![
                     ClosureUnit {
-                        source: "(type (Receipt T) (Issued :T value) Pending) \
-                            (type (Pair L R) (Both :L left :R right)) \
+                        source: "(type (Receipt T) :constructors ((Issued :T value) Pending)) \
+                            (type (Pair L R) :constructors ((Both :L left :R right))) \
                             (exports (type Receipt) (type Pair))"
                             .into(),
                         options: options("a"),
@@ -1515,7 +1515,7 @@ mod tests {
             .build_closure(&ClosureInputs {
                 current_module_id: "other".into(),
                 units: vec![ClosureUnit {
-                    source: "(type (Receipt T) (Issued :T value) Pending) (exports (type Receipt))"
+                    source: "(type (Receipt T) :constructors ((Issued :T value) Pending)) (exports (type Receipt))"
                         .into(),
                     options: options("other"),
                     imports: vec![],
@@ -1643,7 +1643,7 @@ mod tests {
     #[test]
     fn ordinary_root_function_suppresses_same_named_adt_case_overload() {
         let unit = analyzed(
-            "(type Label (Text :string value))\n\
+            "(type Label :constructors ((Text :string value)))\n\
              (func Text :args (:string input) :returns :string :body input)\n\
              (exports Text)",
         );

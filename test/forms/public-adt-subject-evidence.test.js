@@ -54,7 +54,7 @@ async function execute(compiler, source) {
   }
 }
 
-const macroAndOwnerSource = `(type First (Item :number value) Stopped)
+const macroAndOwnerSource = `(type First :constructors ((Item :number value) Stopped))
 (macro make-item (value) \`(First:Item ,value))
 (bind selected (make-item 7) alias selected)
 (bind reported (match alias
@@ -64,15 +64,15 @@ const macroAndOwnerSource = `(type First (Item :number value) Stopped)
   ((First:Item value) reported)
   (First:Stopped 0)))`;
 
-const macroWrongOwnerSource = `(type First (Item :number value) Stopped)
-(type Second (Item :number value) Stopped)
+const macroWrongOwnerSource = `(type First :constructors ((Item :number value) Stopped))
+(type Second :constructors ((Item :number value) Stopped))
 (macro make-item (value) \`(First:Item ,value))
 (bind selected (make-item 7))
 (console:log (match selected
   ((Second:Item value) value)
   (_ 99)))`;
 
-const familyAndEffectsSource = `(type Choice (Alpha :string value) (Beta :string value) (Gamma :string value))
+const familyAndEffectsSource = `(type Choice :constructors ((Alpha :string value) (Beta :string value) (Gamma :string value)))
 (bind chosen (Choice:Alpha "before") alias chosen)
 (console:log (Reflect:set alias "value" "after"))
 (console:log (match chosen
@@ -85,31 +85,31 @@ const familyAndEffectsSource = `(type Choice (Alpha :string value) (Beta :string
   ((Choice:Beta value) value)
   ((Choice:Gamma value) value)))`;
 
-const escapedSource = `(type Choice (Alpha :number value) (Beta :number value))
+const escapedSource = `(type Choice :constructors ((Alpha :number value) (Beta :number value)))
 (func publish :args (:any item) :returns :any :body item)
 (bind selected (Choice:Alpha 17))
 (publish selected)
 (console:log (match selected ((Choice:Alpha value) value)))`;
 
-const escapedOpenJoinSource = `(type Choice (Alpha :number value) (Beta :number value))
+const escapedOpenJoinSource = `(type Choice :constructors ((Alpha :number value) (Beta :number value)))
 (func publish :args (:any item) :returns :any :body item)
 (bind left (Choice:Alpha 17))
 (bind joined (if true left null) forwarded joined)
 (publish forwarded)
 (console:log (match left ((Choice:Alpha value) value)))`;
 
-const escapedShadowDoesNotExpireOuterSource = `(type Choice (Alpha :number value) (Beta :number value))
+const escapedShadowDoesNotExpireOuterSource = `(type Choice :constructors ((Alpha :number value) (Beta :number value)))
 (func publish :args (:any item) :returns :any :body item)
 (bind left (Choice:Alpha 17))
 (bind joined (if true (let (left (Choice:Alpha 29)) left) null) forwarded joined)
 (publish forwarded)
 (console:log (match left ((Choice:Alpha value) value)))`;
 
-const effectGuardSource = `(type R (A :number value) B)
+const effectGuardSource = `(type R :constructors ((A :number value) B))
 (bind x (R:A 1))
 (console:log (match x ((R:A n) :when (> n 0) n) (R:B 0)))`;
 
-const directAnySource = `(type Choice (Alpha :number value) (Beta :number value))
+const directAnySource = `(type Choice :constructors ((Alpha :number value) (Beta :number value)))
 (func inspect :args (:any item) :returns :number :body
   (match item ((Choice:Alpha value) value)))
 (try
@@ -130,13 +130,13 @@ Deno.test("Public and browser keep macro-produced ADT provenance local to the re
 });
 
 Deno.test("Public checks every sibling across joins and protects the payload through an alias", async () => {
-  const incompleteFamily = `(type Choice (Alpha :number value) (Beta :number value) (Gamma :number value))
+  const incompleteFamily = `(type Choice :constructors ((Alpha :number value) (Beta :number value) (Gamma :number value)))
 (bind chosen (Choice:Alpha 1))
 (console:log (match chosen ((Choice:Alpha value) value)))`;
-  const incompleteJoin = `(type Choice (Alpha :number value) (Beta :number value) (Gamma :number value))
+  const incompleteJoin = `(type Choice :constructors ((Alpha :number value) (Beta :number value) (Gamma :number value)))
 (bind chosen (? true (Choice:Alpha 1) (Choice:Beta 2)))
 (console:log (match chosen ((Choice:Alpha value) value)))`;
-  const guardedCase = `(type Choice (Alpha :number value) (Beta :number value))
+  const guardedCase = `(type Choice :constructors ((Alpha :number value) (Beta :number value)))
 (bind chosen (Choice:Alpha 1))
 (console:log (match chosen ((Choice:Alpha value) :when true value) ((Choice:Beta value) value)))`;
 
@@ -155,15 +155,15 @@ Deno.test("Public checks every sibling across joins and protects the payload thr
 });
 
 Deno.test("Public tracks safe singleton aliases and drops evidence after a value escape", async () => {
-  const missingSingletonSibling = `(type Toggle On Off)
+  const missingSingletonSibling = `(type Toggle :constructors (On Off))
 (bind first Toggle:On alias first)
 (console:log (match alias (Toggle:On "on")))`;
-  const wrongOwnerWithFallback = `(type Choice (Alpha :number value) (Beta :number value))
-(type Other (Alpha :number value) (Beta :number value))
+  const wrongOwnerWithFallback = `(type Choice :constructors ((Alpha :number value) (Beta :number value)))
+(type Other :constructors ((Alpha :number value) (Beta :number value)))
 (bind selected (Choice:Alpha 17))
 (console:log (match selected ((Other:Alpha value) value) (_ 99)))`;
-  const shadowedOwnerCannotRebrandOrigin = `(type Ring (Full :number value) Empty)
-(type Other (Full :number value) Empty)
+  const shadowedOwnerCannotRebrandOrigin = `(type Ring :constructors ((Full :number value) Empty))
+(type Other :constructors ((Full :number value) Empty))
 (bind selected (Ring:Full 23))
 (let (Ring Other)
   (console:log (match selected ((Ring:Full value) value) (_ 17))))`;
@@ -179,11 +179,11 @@ Deno.test("Public tracks safe singleton aliases and drops evidence after a value
 });
 
 Deno.test("an inner same-name let shadow preserves the outer subject evidence", async () => {
-  const innerShadow = `(type Ring (Full :number value) Empty)
+  const innerShadow = `(type Ring :constructors ((Full :number value) Empty))
 (bind selected (Ring:Full 23))
 (let (selected (obj :tag "Full" :value 99))
   (console:log (match selected ((Ring:Full value) value) (_ 99))))`;
-  const outerStillKnown = `(type Ring (Full :number value) Empty)
+  const outerStillKnown = `(type Ring :constructors ((Full :number value) Empty))
 (bind selected (Ring:Full 23))
 (let (selected (obj :tag "Full" :value 99))
   (console:log (match selected ((Ring:Full value) value) (_ 99))))
@@ -202,21 +202,21 @@ Deno.test("direct :any remains a separate Public control with runtime unmatched-
 });
 
 Deno.test("Public keeps capture, grouped mutation, branch, and guarded-owner boundaries", async () => {
-  const uninvokedCapture = `(type Choice (Alpha :number value) (Beta :number value))
+  const uninvokedCapture = `(type Choice :constructors ((Alpha :number value) (Beta :number value)))
 (bind value (Choice:Alpha 17) alias value)
 (func hold :args () :body value)
 (console:log (match alias ((Choice:Alpha n) n)))`;
-  const groupedMutation = `(type Reading (Value :number amount) Missing)
+  const groupedMutation = `(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 17))
 (bind stored (obj :value null))
 (multi-set! ((stored:value (if true x null))))
 (console:log (match x ((Reading:Value n) n)))`;
-  const correlatedJoin = `(type Reading (Value :number amount) Missing)
+  const correlatedJoin = `(type Reading :constructors ((Value :number amount) Missing))
 (func send :args (:any input) :body input)
 (bind x (Reading:Value 17) joined (if false (do (send x) (Reading:Value 29)) x))
 (console:log (match joined ((Reading:Value n) n)))`;
-  const guardedWrongOwner = `(type R (A :number value) B)
-(type Other (A :number value) B)
+  const guardedWrongOwner = `(type R :constructors ((A :number value) B))
+(type Other :constructors ((A :number value) B))
 (bind x (R:A 1))
 (console:log (match x ((Other:A n) :when true n) (_ 0)))`;
 
@@ -229,8 +229,8 @@ Deno.test("Public keeps capture, grouped mutation, branch, and guarded-owner bou
 });
 
 Deno.test("abrupt let, do, and block tails do not erase retained owner evidence", () => {
-  const retainedLetAbruptTail = `(type Reading (Value :number amount) Missing)
-(type Other Missing)
+  const retainedLetAbruptTail = `(type Reading :constructors ((Value :number amount) Missing))
+(type Other :constructors (Missing))
 (bind value
   (if true
     (Reading:Value 17)
@@ -238,28 +238,28 @@ Deno.test("abrupt let, do, and block tails do not erase retained owner evidence"
       (throw (new Error "abort"))
       Other:Missing)))
 (console:log (match value ((Reading:Value n) n)))`;
-  const deadDoTail = `(type Reading (Value :number amount) Missing)
-(type Other Missing)
+  const deadDoTail = `(type Reading :constructors ((Value :number amount) Missing))
+(type Other :constructors (Missing))
 (bind value (if true (Reading:Value 17) (do (throw (new Error "abort")) Other:Missing)))
 (console:log (match value ((Reading:Value n) n)))`;
-  const deadBlockTail = `(type Reading (Value :number amount) Missing)
-(type Other Missing)
+  const deadBlockTail = `(type Reading :constructors ((Value :number amount) Missing))
+(type Other :constructors (Missing))
 (bind value (if true (Reading:Value 17) (block (throw (new Error "abort")) Other:Missing)))
 (console:log (match value ((Reading:Value n) n)))`;
-  const deadSameOwnerTail = `(type Reading (Value :number amount) Missing)
+  const deadSameOwnerTail = `(type Reading :constructors ((Value :number amount) Missing))
 (bind value (if true (Reading:Value 17)
   (let (stopped 0) (throw (new Error "abort")) Reading:Missing)))
 (console:log (match value ((Reading:Value n) n)))`;
-  const liveForeignTail = `(type Reading (Value :number amount) Missing)
-(type Other Missing)
+  const liveForeignTail = `(type Reading :constructors ((Value :number amount) Missing))
+(type Other :constructors (Missing))
 (bind value (if true (Reading:Value 17) (let (stopped 0) Other:Missing)))
 (console:log (match value ((Reading:Value n) n)))`;
-  const liveUnknownTail = `(type Reading (Value :number amount) Missing)
-(type Other Missing)
+  const liveUnknownTail = `(type Reading :constructors ((Value :number amount) Missing))
+(type Other :constructors (Missing))
 (bind value (if true (Reading:Value 17) (let (stopped 0) (unknown))))
 (console:log (match value ((Reading:Value n) n)))`;
-  const onlyThrowBody = `(type Reading (Value :number amount) Missing)
-(type Other Missing)
+  const onlyThrowBody = `(type Reading :constructors ((Value :number amount) Missing))
+(type Other :constructors (Missing))
 (bind value (if true (Reading:Value 17)
   (let (stopped 0) (throw (new Error "abort")))))
 (console:log (match value ((Reading:Value n) n)))`;

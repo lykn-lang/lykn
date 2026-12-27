@@ -6608,7 +6608,7 @@ mod tests {
 
     #[test]
     fn test_stored_slot_match_lexical_evidence() {
-        let prefix = "(type (Parcel T) (Wrap :T item)) \
+        let prefix = "(type (Parcel T) :constructors ((Wrap :T item))) \
             (bind (:Parcel :string) packet (Parcel:Wrap \"tea\")) \
             (bind :number offset 2) \
             (bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
@@ -6637,7 +6637,7 @@ mod tests {
                 assert!(analyze(&source).is_ok(), "{source}");
             }
             let source = format!(
-                "(type (Parcel T) (Wrap :T item)) (bind (:Parcel :number) packet (Parcel:Wrap 40)) \
+                "(type (Parcel T) :constructors ((Wrap :T item))) (bind (:Parcel :number) packet (Parcel:Wrap 40)) \
                  (bind (:function (:number) :number) step (fn (:number n) (+ n 2))) \
                  (bind answer (? {condition} 42 (match packet ((Parcel:Wrap value) (step value)))))"
             );
@@ -6647,7 +6647,7 @@ mod tests {
 
     #[test]
     fn test_match_payload_does_not_inherit_finite_capture() {
-        let prefix = "(type (Parcel T) (Wrap :T item)) (bind offset 2)";
+        let prefix = "(type (Parcel T) :constructors ((Wrap :T item))) (bind offset 2)";
         let closure = "(bind (:function (:number) :number) plus (fn (:number n) (+ n offset)))";
         for ty in [":number", ":string"] {
             let value = if ty == ":number" { "40" } else { "\"tea\"" };
@@ -6674,7 +6674,7 @@ mod tests {
 
     #[test]
     fn test_stored_slot_inline_match_subject() {
-        let prefix = "(type (Parcel T) (Wrap :T item)) \
+        let prefix = "(type (Parcel T) :constructors ((Wrap :T item))) \
             (bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
         for prelude in [
             "",
@@ -6709,8 +6709,9 @@ mod tests {
                     format!("{generic} {prefix} (bind n (? true 42 {value})) (console:log n)");
                 assert!(analyze(&source).is_ok(), "{source}");
             }
-            let source =
-                format!("(type (Box T) (Pack :T value)) {prefix} (bind n (? true 42 Box))");
+            let source = format!(
+                "(type (Box T) :constructors ((Pack :T value))) {prefix} (bind n (? true 42 Box))"
+            );
             assert!(analyze(&source).is_ok(), "{source}");
         }
         assert!(analyze(&format!("{slot} (quote (step \"tea\")) (console:log 42)")).is_ok());
@@ -6791,7 +6792,7 @@ mod tests {
     fn open_generic_matches_require_an_unguarded_fallback() {
         let prelude = r#"
           (import "./foreign.js" (issue))
-          (type (Receipt T) (Issued :T value) Pending)
+          (type (Receipt T) :constructors ((Issued :T value) Pending))
           (bind value (issue true "foreign"))
           (bind alias value)
           (bind copied (obj :tag "Issued" :value "foreign"))
@@ -6832,7 +6833,9 @@ mod tests {
             "(let (response (JSON:parse \"{}\")) (console:log (match response ((Receipt:Issued _) \"issued\") (Receipt:Pending \"pending\"))))",
             "(func read :args (:any response) :body (console:log (match response ((Receipt:Issued _) \"issued\") (Receipt:Pending \"pending\"))))",
         ] {
-            let source = format!("(type (Receipt T) (Issued :T value) Pending) {expression}");
+            let source = format!(
+                "(type (Receipt T) :constructors ((Issued :T value) Pending)) {expression}"
+            );
             let failure = analyze(&source).expect_err(&source);
             assert!(
                 failure.to_string().contains("unguarded fallback"),
@@ -6842,7 +6845,7 @@ mod tests {
 
         let explicit_any = analyze(
             r#"
-          (type (Receipt T) (Issued :T value) Pending)
+          (type (Receipt T) :constructors ((Issued :T value) Pending))
           (func read :args (:any value) :body
             (match value ((Receipt:Issued text) text) (Receipt:Pending "pending")))
         "#,
@@ -6857,7 +6860,7 @@ mod tests {
     }
 
     const RESULT_HELPERS: &str = r#"
-        (type (Result T E) (Ok :T value) (Err :E error))
+        (type (Result T E) :constructors ((Ok :T value) (Err :E error)))
         (func (map-error A E F)
           :args ((:Result :A :E) result (:function (:E) :F) convert)
           :returns (:Result :A :F)
@@ -6910,7 +6913,7 @@ mod tests {
         for source in [
             "(bind (:Result :number :string) r (Result:Err \"bad\")) (map-result r (fn (:string x) x))",
             "(bind (:Result :number :string) r (Result:Ok 1)) (map-error r (fn (:number x) x))",
-            "(type (Other T E) (Ok :T value) (Err :E error)) (bind (:Result :number :string) r (Result:Err \"bad\")) (and-then-result r (fn (:number x) (Other:Ok x)))",
+            "(type (Other T E) :constructors ((Ok :T value) (Err :E error))) (bind (:Result :number :string) r (Result:Err \"bad\")) (and-then-result r (fn (:number x) (Other:Ok x)))",
             "(bind (:Result :number :string) r (Result:Err \"bad\")) (and-then-result r (fn (:number x) (bind (:Result :number :number) next (Result:Ok x)) next))",
             "(bind (:Result :number :string) r (Result:Err \"bad\")) (fold-result r (fn (:number x) x) (fn (:string x) x))",
         ] {
@@ -7126,7 +7129,7 @@ mod tests {
     fn higher_order_cond_guards_invalidate_fallthrough_and_selected_bodies() {
         let analyze = analyze_mutable;
         let setup = r#"
-            (type (Parcel T) (Wrap :T item))
+            (type (Parcel T) :constructors ((Wrap :T item)))
             (func (apply A B) :args (:A start (:function (:A) :B) callback)
               :returns :B :body (callback start))
             (bind (:Parcel :number) packet (Parcel:Wrap 8))
@@ -7216,7 +7219,7 @@ mod tests {
         analyze(&format!("{capture} (bind first (capture 0)) (console:log 1) (bind second (capture false)) (first) (second)"))
             .expect("scalar capture survives unrelated effects");
         for body in [
-            "(type (Parcel T) (Wrap :T value)) (bind (:Parcel :number) packet (Parcel:Wrap 8)) (bind alias packet) (capture alias)",
+            "(type (Parcel T) :constructors ((Wrap :T value))) (bind (:Parcel :number) packet (Parcel:Wrap 8)) (bind alias packet) (capture alias)",
             "(func (bad A) :args (:A value) :returns (:function () :A) :body (fn () (let (value 1) value)))",
             "(func (bad A B) :args (:A value :B other) :returns (:function () :A) :body (fn () other))",
             "(func adder :args (:number by) :returns (:function (:number) :number) :body (fn (:number n) (+ n by))) (adder 2)",
@@ -7228,7 +7231,7 @@ mod tests {
     #[test]
     fn returned_closure_rigid_lowering_restores_nominal_guards() {
         let unit = analyze(r#"
-          (type A (Wrap :number value))
+          (type A :constructors ((Wrap :number value)))
           (func (keep A) :args (:A fallback) :returns (:function (:A) :A) :body (fn (:A item) fallback))
           (func inspect :args (:A item) :returns :number :body 1)
           (bind once (keep 42)) (once 3)
@@ -7280,7 +7283,7 @@ mod tests {
     #[test]
     fn higher_order_nested_nominal_callback_and_normal_joins() {
         analyze(&format!(
-            "{RESULT_HELPERS} (type (Parcel T) (Wrap :T item)) (bind (:Result (:Parcel :number) :string) r (Result:Ok (Parcel:Wrap 8))) (bind (:Result :number :string) out (map-result r (fn ((:Parcel :number) p) (match p ((Parcel:Wrap n) n)))))"
+            "{RESULT_HELPERS} (type (Parcel T) :constructors ((Wrap :T item))) (bind (:Result (:Parcel :number) :string) r (Result:Ok (Parcel:Wrap 8))) (bind (:Result :number :string) out (map-result r (fn ((:Parcel :number) p) (match p ((Parcel:Wrap n) n)))))"
         )).expect("a typed callback may match its nested nominal input");
         for body in ["(if true \"warm\" 99)", "(cond (true \"warm\") (:else 99))"] {
             analyze(&format!(
@@ -7308,7 +7311,7 @@ mod tests {
             "(do (visit value) (if true held held))",
         ] {
             let source = format!(
-                "(type (Parcel T) (Wrap :T value)) \
+                "(type (Parcel T) :constructors ((Wrap :T value))) \
                  (func (tap A B) :args (:A held (:function (:B) :B) visit :B value) :returns :A :body {body}) \
                  (bind (:Parcel :number) packet (Parcel:Wrap 8)) (bind alias packet) \
                  (bind (:Parcel :number) stale (tap packet (fn (:number n) (do (set! alias:value \"changed\") n)) 1))"
@@ -7406,7 +7409,7 @@ mod tests {
 
     #[test]
     fn rank_one_context_and_repeated_parameters() {
-        let option = "(type (Option T) (Some :T value) None)";
+        let option = "(type (Option T) :constructors ((Some :T value) None))";
         let empty = "(func (empty A) :args () :returns (:Option :A) :body Option:None)";
         analyze(&format!(
             "{option} {empty} (bind (:Option :number) ready (empty))"
@@ -7435,7 +7438,7 @@ mod tests {
         );
         assert!(
             analyze(
-                "(type (Option T) (Some :T value) None)
+                "(type (Option T) :constructors ((Some :T value) None))
             (func (first A B) :args (:A x :B y) :returns :A :body x)
             (bind (:Option :number) box (Option:Some 17))
             (bind (:Option :number) wrong (first box (do (set! box:value \"bad\") 1)))"
@@ -7446,7 +7449,7 @@ mod tests {
 
     #[test]
     fn constructor_and_callable_mismatch_diagnostic_wording() {
-        let old = analyze("(type (Option T) (Some :T value) None) (bind (:Option :number) bad (Option:Some \"x\"))")
+        let old = analyze("(type (Option T) :constructors ((Some :T value) None)) (bind (:Option :number) bad (Option:Some \"x\"))")
             .expect_err("incompatible constructor payload");
         assert!(
             old.to_string()
@@ -7486,7 +7489,7 @@ mod tests {
                 && result.contains(":number"),
             "{result}"
         );
-        let missing = analyze("(type (Option T) (Some :T value) None) (func (empty A) :args () :returns (:Option :A) :body Option:None) (bind waiting (empty))").expect_err("missing type evidence").to_string();
+        let missing = analyze("(type (Option T) :constructors ((Some :T value) None)) (func (empty A) :args () :returns (:Option :A) :body Option:None) (bind waiting (empty))").expect_err("missing type evidence").to_string();
         assert!(
             missing.contains("cannot infer type parameter `A` of `empty`")
                 && missing.contains("typed bind"),
@@ -7523,17 +7526,17 @@ mod tests {
         source: &str,
     ) -> Result<super::super::AnalyzedUnit, super::super::AnalysisFailure> {
         analyze_with_frozen_owner(
-            &format!("{source} (type MutableControlMarker MarkerCase)"),
+            &format!("{source} (type MutableControlMarker :constructors (MarkerCase))"),
             "MutableControlMarker",
         )
     }
 
-    const OPTION: &str = "(type (Option T) (Some :T value) None)\n";
-    const RESULT: &str = "(type (Result T E) (Ok :T value) (Err :E error))\n";
+    const OPTION: &str = "(type (Option T) :constructors ((Some :T value) None))\n";
+    const RESULT: &str = "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n";
 
     #[test]
     fn test_recursive_match_sibling_bodies_do_not_invalidate_each_other() {
-        let source = "(type (List T) Nil (Cons :T head (:List :T) tail))\n\
+        let source = "(type (List T) :constructors (Nil (Cons :T head (:List :T) tail)))\n\
             (func use-number :args (:number value) :returns :number :body value)\n\
             (bind (:List :number) tail (List:Cons 2 List:Nil))\n\
             (bind (:List :number) values (List:Cons 1 tail))\n\
@@ -7549,8 +7552,8 @@ mod tests {
     #[test]
     fn test_match_effects_reach_fallthrough_and_outer_aliases() {
         let analyze = analyze_mutable;
-        let prelude = "(type (Option T) (Some :T value) None)\n\
-            (type (Crate T) (Packed (:Option :T) child))\n\
+        let prelude = "(type (Option T) :constructors ((Some :T value) None))\n\
+            (type (Crate T) :constructors ((Packed (:Option :T) child)))\n\
             (func change-child :args (:any child) :returns :boolean :body\n\
               (Reflect:set child \"value\" \"changed\") false)\n\
             (func read-option :args ((:Option :number) item) :returns :number :body 0)\n\
@@ -7698,7 +7701,7 @@ mod tests {
     #[test]
     fn test_type_application_rejects_monomorphic_owner_without_generic_graph() {
         let failure = analyze(
-            "(type Reading (Sample :number value))\n\
+            "(type Reading :constructors ((Sample :number value)))\n\
              (bind (:Reading :number) sample (Reading:Sample 42))",
         )
         .expect_err("applications are validated even without any generic declarations");
@@ -7712,8 +7715,8 @@ mod tests {
     #[test]
     fn test_callable_return_and_parameter_contexts_check_both_adt_families() {
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
-             (type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
+             (type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func none :args () :returns (:Option :number) :body Option:None)\n\
              (func ok :args () :returns (:Result :number :string) :body (Result:Ok 42))\n\
              (func accept-option :args ((:Option :number) value) :body (console:log value:tag))\n\
@@ -7734,7 +7737,7 @@ mod tests {
     #[test]
     fn test_callable_parameter_context_reaches_direct_call_inside_ordinary_expression() {
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (func f :args ((:Option :number) value) :body value)\n\
              (console:log (get (f Option:None) \"tag\"))",
         )
@@ -7744,7 +7747,7 @@ mod tests {
     #[test]
     fn test_question_conditional_reports_payload_conflict_before_generic_evidence() {
         let failure = analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind (:Option :string) value (? (Boolean 1) Option:None (Option:Some 42)))",
         )
         .expect_err("both reachable branches must agree with the applied bind context");
@@ -7759,14 +7762,14 @@ mod tests {
     #[test]
     fn test_callable_return_context_checks_join_and_abrupt_alternative() {
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (func make :args () :returns (:Option :number) :body\n\
                (if true (Option:Some 42) (throw (new Error \"stop\"))))",
         )
         .expect("return contexts check normal exits and ignore abrupt alternatives");
 
         let failure = analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (func make :args () :returns (:Option :number) :body\n\
              (if flag (Option:Some 42) (return (Option:Some \"wrong\"))))",
         )
@@ -7778,17 +7781,17 @@ mod tests {
     fn test_callable_contexts_reject_wrong_payloads_and_do_not_infer_call_results() {
         let analyze = analyze_mutable;
         for source in [
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (func wrong :args () :returns (:Option :number) :body (Option:Some \"wrong\"))",
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (func accept :args ((:Option :number) value) :body value)\n\
              (accept (Option:Some \"wrong\"))",
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (func make :args () :returns (:Option :number) :body Option:None)\n\
              (bind (:Option :number) value (make))",
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (func foreign :args () :returns (:Option :number) :body external-value)",
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (func mutate :args ((:Option :number) value) :returns (:Option :number) :body\n\
                (do (Object:assign value (obj :value \"wrong\")) value))",
         ] {
@@ -7800,7 +7803,7 @@ mod tests {
     #[test]
     fn test_applied_signature_alias_is_diagnosed_instead_of_skipped() {
         let failure = analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (func accept :args ((:Option :number) value) :body value)\n\
              (bind alias accept)\n\
              (accept Option:None)",
@@ -7849,7 +7852,7 @@ mod tests {
     #[test]
     fn test_applied_match_projects_arm_payload_and_checks_typed_sink() {
         analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (bind (:Result :number :string) result (Result:Ok 0))\n\
              (bind (:Result :string :number) text-result (Result:Err 7))\n\
              (bind :number grams\n\
@@ -7864,7 +7867,7 @@ mod tests {
         .expect("qualified arms expose the payload selected by the complete local instance");
 
         let failure = analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (bind (:Result :number :string) result (Result:Ok 0))\n\
              (bind :string wrong\n\
                (match result\n\
@@ -7875,7 +7878,7 @@ mod tests {
         assert!(failure.to_string().contains(":number"), "{failure}");
 
         let incomplete = analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (bind (:Result :number :string) result (Result:Ok 0))\n\
              (bind :number grams (match result ((Result:Ok value) value)))",
         )
@@ -7883,7 +7886,7 @@ mod tests {
         assert!(incomplete.to_string().contains("Err"), "{incomplete}");
 
         let arithmetic_payload = analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind (:Option :number) bad (Option:Some (/ 0 0)))\n\
              (match bad\n\
                ((Option:Some value) (bind :number n value) (console:log n))\n\
@@ -7898,7 +7901,7 @@ mod tests {
         );
 
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind (:Option :number) first (Option:Some 1))\n\
              (bind (:Option :number) joined\n\
                (match first\n\
@@ -7910,23 +7913,23 @@ mod tests {
 
     #[test]
     fn test_contextual_applied_match_results() {
-        let direct = "(type Choice Good Bad)\n\
-            (type (Result T E) (Ok :T value) (Err :E error))\n\
+        let direct = "(type Choice :constructors (Good Bad))\n\
+            (type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
             (bind first Choice:Good)\n\
             (bind (:Result :number :string) answer\n\
               (match first\n\
                 (Choice:Good (Result:Ok 7))\n\
                 (Choice:Bad (Result:Err \"missing\"))))";
-        let prebuilt = "(type Choice (Good :number value) (Bad :string reason))\n\
-            (type (Result T E) (Ok :T value) (Err :E error))\n\
+        let prebuilt = "(type Choice :constructors ((Good :number value) (Bad :string reason)))\n\
+            (type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
             (bind (:Result :number :string) ok (Result:Ok 7))\n\
             (bind (:Result :number :string) err (Result:Err \"missing\"))\n\
             (bind first (Choice:Good 7))\n\
             (bind (:Result :number :string) answer\n\
               (match first ((Choice:Good n) ok) ((Choice:Bad reason) err)))\n\
             (bind :number used (match answer ((Result:Ok n) n) ((Result:Err _) 0)))";
-        let applied = "(type (Reading T) (Recorded :T grams) Missing)\n\
-            (type (Option T) (Some :T value) None)\n\
+        let applied = "(type (Reading T) :constructors ((Recorded :T grams) Missing))\n\
+            (type (Option T) :constructors ((Some :T value) None))\n\
             (bind (:Reading :number) reading (Reading:Recorded 7))\n\
             (bind (:Option :number) result\n\
               (match reading ((Reading:Recorded grams) (Option:Some grams))\n\
@@ -7939,8 +7942,8 @@ mod tests {
                 crate::codegen::emit_module_js(&kernel).expect("native JS emits");
             }
         }
-        let conflict = "(type Choice Good Bad)\n\
-            (type (Result T E) (Ok :T value) (Err :E error))\n\
+        let conflict = "(type Choice :constructors (Good Bad))\n\
+            (type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
             (bind choice Choice:Good)\n\
             (bind (:Result :number :string) answer\n\
               (match choice\n\
@@ -7958,9 +7961,9 @@ mod tests {
     #[test]
     fn test_contextual_match_result_rejects_unproved_and_stale_arms() {
         let analyze = analyze_mutable;
-        let prelude = "(type Choice (Good :number value) Bad)\n\
-            (type (Option T) (Some :T value) None)\n\
-            (type (Other T) (Some :T value) None)\n\
+        let prelude = "(type Choice :constructors ((Good :number value) Bad))\n\
+            (type (Option T) :constructors ((Some :T value) None))\n\
+            (type (Other T) :constructors ((Some :T value) None))\n\
             (bind choice (Choice:Good 1))\n\
             (bind (:Option :number) original (Option:Some 7))\n\
             (bind (:Option :string) text (Option:Some \"x\"))\n\
@@ -8021,8 +8024,8 @@ mod tests {
             "(do (console:log \"prefix\") (throw (new Error \"stop\")))",
         ] {
             let source = format!(
-                "(type (Choice T) (Left :T value) Right)\n\
-                 (type (Option T) (Some :T value) None)\n\
+                "(type (Choice T) :constructors ((Left :T value) Right))\n\
+                 (type (Option T) :constructors ((Some :T value) None))\n\
                  (bind (:Choice :number) choice (Choice:Left 7))\n\
                  (bind (:Option :number) answer (match choice\n\
                    ((Choice:Left n) (Option:Some n)) (Choice:Right {arm})))\n\
@@ -8045,7 +8048,7 @@ mod tests {
     fn test_applied_match_does_not_project_from_unproved_formal_or_after_write() {
         let analyze = analyze_mutable;
         let formal = analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func read :args ((:Result :number :string) result) :returns :number :body\n\
                (match result\n\
                  ((Result:Ok value) value)\n\
@@ -8060,7 +8063,7 @@ mod tests {
         );
 
         let changed = analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (bind (:Result :number :string) result (Result:Ok 0))\n\
              (bind :number value\n\
                (do\n\
@@ -8078,7 +8081,7 @@ mod tests {
         );
 
         let stale_after_arm = analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (bind (:Result :number :string) result (Result:Ok 0))\n\
              (bind code\n\
                (match result\n\
@@ -8095,7 +8098,7 @@ mod tests {
         );
 
         let unproved_fallback = analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (bind (:Result :number :string) result (Result:Ok 0))\n\
              (bind :number value\n\
                (match result\n\
@@ -8124,7 +8127,7 @@ mod tests {
                ((Result:Err reason) 0))))",
         ] {
             analyze(&format!(
-                "(type (Result T E) (Ok :T value) (Err :E error))\n\
+                "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
                  (func read :args ((:Result :number :string) result) :returns :number :body {body})\n\
                  (bind answer (read (Result:Ok 0)))"
             ))
@@ -8132,7 +8135,7 @@ mod tests {
         }
 
         let incomplete = analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func read :args ((:Result :number :string) result) :returns :number :body\n\
                (match result ((Result:Ok value) value)))\n\
              (bind answer (read (Result:Ok 0)))",
@@ -8141,7 +8144,7 @@ mod tests {
         assert!(incomplete.to_string().contains("Err"), "{incomplete}");
 
         let ordinary_forwarding = analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (func read :args ((:Option :number) item) :returns :number :body\n\
                (match item ((Option:Some value) value) (Option:None 0)))\n\
              (func forward :args (:any item) :body (read item))\n\
@@ -8159,7 +8162,7 @@ mod tests {
         );
 
         let lambda_forwarding = analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (func read :args ((:Option :number) item) :returns :number :body\n\
                (match item ((Option:Some value) value) (Option:None 0)))\n\
              (bind (:Option :number) item (Option:Some 1))\n\
@@ -8177,7 +8180,7 @@ mod tests {
         );
 
         let later_write = analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func read :args ((:Result :number :string) item :any ignored) :returns :number :body\n\
                (match item ((Result:Ok amount) amount) ((Result:Err reason) 0)))\n\
              (bind (:Result :number :string) safe-item (Result:Ok 3))\n\
@@ -8194,7 +8197,7 @@ mod tests {
         );
 
         let callable_later_write = analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func read :args ((:Result :number :string) item :any ignored) :returns :number :body\n\
                (match item ((Result:Ok amount) amount) ((Result:Err reason) 0)))\n\
              (func wrapper :args ((:Result :number :string) source) :returns :number :body\n\
@@ -8216,7 +8219,7 @@ mod tests {
         );
 
         analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func read :args ((:Result :number :string) item :any ignored) :returns :number :body\n\
                (match item ((Result:Ok amount) amount) ((Result:Err reason) 0)))\n\
              (bind (:Result :number :string) original (Result:Ok 7))\n\
@@ -8231,7 +8234,7 @@ mod tests {
         .expect("ordinary primitive calls retain their prior runtime assertion path");
 
         let argument_order = analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (func read :args (:any ignored (:Option :number) item) :returns :number :body\n\
                (match item ((Option:Some amount) amount) (Option:None 0)))\n\
              (bind (:Option :number) original (Option:Some 7))\n\
@@ -8249,7 +8252,7 @@ mod tests {
     #[test]
     fn test_primitive_call_consumers_check_projected_payload_without_return_inference() {
         analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func number-sink :args (:number input) :returns :number :body input)\n\
              (bind (:Result :number :string) result (Result:Ok 0))\n\
              (bind :number answer\n\
@@ -8260,7 +8263,7 @@ mod tests {
         .expect("a projected numeric payload satisfies a direct primitive consumer");
 
         let failure = analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func number-sink :args (:number input) :returns :number :body input)\n\
              (bind (:Result :number :string) result (Result:Ok 0))\n\
              (bind :number answer\n\
@@ -8280,8 +8283,8 @@ mod tests {
     #[test]
     fn test_nested_applied_fields_project_through_authenticated_patterns() {
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
-             (type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
+             (type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func show-grams :args (:number grams) :returns :string :body (template grams \" g\"))\n\
              (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 0)))\n\
              (console:log (match reading\n\
@@ -8292,8 +8295,8 @@ mod tests {
         .expect("nested Result<Option<number>, string> matches expose the selected number payload");
 
         let missing_inner = analyze(
-            "(type (Option T) (Some :T value) None)\n\
-             (type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
+             (type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (bind (:Result (:Option :number) :string) reading (Result:Ok Option:None))\n\
              (console:log (match reading\n\
                ((Result:Ok (Option:Some grams)) grams)\n\
@@ -8308,8 +8311,8 @@ mod tests {
         );
 
         let wrong_sink = analyze(
-            "(type (Option T) (Some :T value) None)\n\
-             (type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
+             (type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func show-reason :args (:string reason) :returns :string :body reason)\n\
              (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 0)))\n\
              (console:log (match reading\n\
@@ -8329,8 +8332,8 @@ mod tests {
     #[test]
     fn test_nested_coverage_is_product_aware_and_finite_for_regular_recursion() {
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
-             (type (Pair A B) (Pair :A left :B right))\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
+             (type (Pair A B) :constructors ((Pair :A left :B right)))\n\
              (bind (:Pair (:Option :number) (:Option :number)) pair\n\
                (Pair:Pair (Option:Some 1) Option:None))\n\
              (console:log (match pair\n\
@@ -8342,8 +8345,8 @@ mod tests {
         .expect("the full nested product family is exhaustive");
 
         let diagonal = analyze(
-            "(type (Option T) (Some :T value) None)\n\
-             (type (Pair A B) (Pair :A left :B right))\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
+             (type (Pair A B) :constructors ((Pair :A left :B right)))\n\
              (bind (:Pair (:Option :number) (:Option :number)) pair\n\
                (Pair:Pair (Option:Some 1) Option:None))\n\
              (console:log (match pair\n\
@@ -8357,7 +8360,7 @@ mod tests {
         );
 
         analyze(
-            "(type (List T) (Nil) (Cons :T head (:List :T) tail))\n\
+            "(type (List T) :constructors ((Nil) (Cons :T head (:List :T) tail)))\n\
              (func use-number :args (:number item) :returns :number :body item)\n\
              (bind (:List :number) values (List:Cons 1 (List:Cons 2 List:Nil)))\n\
              (console:log (match values\n\
@@ -8368,8 +8371,8 @@ mod tests {
         .expect("finite nested frontier handles regular recursive applications");
 
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
-             (type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
+             (type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (bind (:Option :number) concrete (Option:Some 8))\n\
              (bind (:Result :any :string) reading (Result:Ok concrete))\n\
              (console:log (match reading\n\
@@ -8381,9 +8384,9 @@ mod tests {
         .expect("a dynamic Any field remains open with an explicit source fallback");
 
         let wrong_owner = analyze(
-            "(type (Option T) (Some :T value) None)\n\
-             (type (Other T) (OtherSome :T value) OtherNone)\n\
-             (type (Box T) (Wrap :T item))\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
+             (type (Other T) :constructors ((OtherSome :T value) OtherNone))\n\
+             (type (Box T) :constructors ((Wrap :T item)))\n\
              (bind (:Box (:Option :number)) boxed (Box:Wrap (Option:Some 1)))\n\
              (console:log (match boxed\n\
                ((Box:Wrap (Other:OtherSome value)) value)))",
@@ -8397,7 +8400,7 @@ mod tests {
         );
 
         let literal_residual = analyze(
-            "(type (Pair A B) (Pair :A left :B right))\n\
+            "(type (Pair A B) :constructors ((Pair :A left :B right)))\n\
              (bind (:Pair :number :string) pair (Pair:Pair 1 \"x\"))\n\
              (console:log (match pair\n\
                ((Pair:Pair 0 \"x\") \"zero\")\n\
@@ -8410,7 +8413,7 @@ mod tests {
         );
 
         let monomorphic_literal_residual = analyze(
-            "(type Reading (Recorded :number grams) Missing)\n\
+            "(type Reading :constructors ((Recorded :number grams) Missing))\n\
              (bind reading (Reading:Recorded 1))\n\
              (console:log (match reading\n\
                ((Reading:Recorded 0) \"zero\")\n\
@@ -8428,8 +8431,8 @@ mod tests {
     #[test]
     fn test_nested_guard_effects_preserve_copied_scalars_and_invalidate_references() {
         let analyze = analyze_mutable;
-        let pure_guard = "(type (Option T) (Some :T value) None)\n\
-             (type (Result T E) (Ok :T value) (Err :E error))\n\
+        let pure_guard = "(type (Option T) :constructors ((Some :T value) None))\n\
+             (type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func show-grams :args (:number grams) :returns :string :body (template grams \" g\"))\n\
              (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 0)))\n\
              (console:log (match reading\n\
@@ -8439,8 +8442,8 @@ mod tests {
                ((Result:Err problem) problem)))";
         analyze(pure_guard).expect("an effect-free guard leaves the nested payload proof intact");
 
-        let stale_capture = "(type (Option T) (Some :T value) None)\n\
-             (type (Result T E) (Ok :T value) (Err :E error))\n\
+        let stale_capture = "(type (Option T) :constructors ((Some :T value) None))\n\
+             (type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func show-grams :args (:number grams) :returns :string :body (template grams \" g\"))\n\
              (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 7)))\n\
              (console:log (match reading\n\
@@ -8457,7 +8460,7 @@ mod tests {
             "{failure}"
         );
 
-        let copied_scalar = "(type (Option T) (Some :T value) None)\n\
+        let copied_scalar = "(type (Option T) :constructors ((Some :T value) None))\n\
              (func use-number :args (:number value) :returns :number :body value)\n\
              (bind (:Option :number) original (Option:Some 7))\n\
              (console:log (match original\n\
@@ -8468,7 +8471,7 @@ mod tests {
         analyze(copied_scalar)
             .expect("the primitive captured before a guard write remains a valid scalar");
 
-        let opaque_failed_guard = "(type (Option T) (Some :T value) None)\n\
+        let opaque_failed_guard = "(type (Option T) :constructors ((Some :T value) None))\n\
              (func change-and-fail :args (:any target) :returns :boolean :body\n\
                (do (Reflect:set target \"value\" \"changed\") false))\n\
              (func use-number :args (:number value) :returns :number :body value)\n\
@@ -8489,7 +8492,7 @@ mod tests {
         analyze_with_frozen_owner(opaque_failed_guard, "Option")
             .expect("an opaque failed guard preserves a selected frozen scalar owner");
 
-        let frozen_stale_sink = "(type (Option T) (Some :T value) None)\n\
+        let frozen_stale_sink = "(type (Option T) :constructors ((Some :T value) None))\n\
              (func use-number :args (:number value) :returns :number :body value)\n\
              (bind (:Option :number) original (Option:Some 7))\n\
              (console:log (match original\n\
@@ -8502,8 +8505,8 @@ mod tests {
 
     #[test]
     fn test_nested_child_write_before_match_cannot_recreate_payload_proof() {
-        let source = "(type (Option T) (Some :T value) None)\n\
-             (type (Result T E) (Ok :T value) (Err :E error))\n\
+        let source = "(type (Option T) :constructors ((Some :T value) None))\n\
+             (type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func show-grams :args (:number grams) :returns :string :body (template grams \" g\"))\n\
              (bind (:Option :number) child (Option:Some 7))\n\
              (bind (:Result (:Option :number) :string) reading (Result:Ok child))\n\
@@ -8535,8 +8538,8 @@ mod tests {
     #[test]
     fn frozen_owner_coverage_survives_nested_payload_loss() {
         let source = r#"
-          (type (Box T) (Packed :T value) Empty)
-          (type (Receipt T) (Issued :T value) Pending)
+          (type (Box T) :constructors ((Packed :T value) Empty))
+          (type (Receipt T) :constructors ((Issued :T value) Pending))
           (bind (:Box :number) child (Box:Packed 7))
           (bind (:Receipt (:Box :number)) receipt (Receipt:Issued child))
           (Reflect:set child "value" "changed")
@@ -8554,7 +8557,7 @@ mod tests {
 
     #[test]
     fn test_frozen_outer_primitive_slot_keeps_payload_proof_after_opaque_write() {
-        let source = "(type (Reading T) (Recorded :T grams) Missing)\n\
+        let source = "(type (Reading T) :constructors ((Recorded :T grams) Missing))\n\
              (func read-weight :args ((:Reading :number) reading) :returns :number :body\n\
                (do (Reflect:set reading \"grams\" \"changed\")\n\
                  (return (match reading\n\
@@ -8591,7 +8594,7 @@ mod tests {
         super::super::analyze_strict_source_with_frozen_outer(forms, "Reading")
             .expect("an immutable alias preserves the trusted frozen scalar slot");
 
-        let call_source = "(type (Reading T) (Recorded :T grams) Missing)\n\
+        let call_source = "(type (Reading T) :constructors ((Recorded :T grams) Missing))\n\
              (func read-weight :args ((:Reading :number) reading :any ignored) :returns :number :body\n\
                (match reading ((Reading:Recorded grams) grams) (Reading:Missing 0)))\n\
              (bind (:Reading :number) safe-item (Reading:Recorded 3))\n\
@@ -8614,8 +8617,8 @@ mod tests {
 
     #[test]
     fn test_late_ordinary_alias_checks_typed_uses_without_new_evidence() {
-        let prelude = "(type (Option T) (Some :T value) None)\n\
-            (type (Crate T) (Packed (:Option :T) child :T count))\n\
+        let prelude = "(type (Option T) :constructors ((Some :T value) None))\n\
+            (type (Crate T) :constructors ((Packed (:Option :T) child :T count)))\n\
             (func mutate :args (:any child) :returns :boolean :body\n\
               (Reflect:set child \"value\" \"changed\") false)\n\
             (func use-number :args (:number n) :returns :number :body n)\n\
@@ -8651,8 +8654,8 @@ mod tests {
 
     #[test]
     fn test_unproved_match_scoped_let_shadows_without_leaking_evidence() {
-        let prelude = "(type (Option T) (Some :T value) None)\n\
-            (type (Crate T) (Packed (:Option :T) child))\n\
+        let prelude = "(type (Option T) :constructors ((Some :T value) None))\n\
+            (type (Crate T) :constructors ((Packed (:Option :T) child)))\n\
             (func mutate :args (:any child) :returns :boolean :body\n\
               (Reflect:set child \"value\" \"changed\") false)\n\
             (func read-child :args ((:Option :number) item) :returns :number :body\n\
@@ -8700,8 +8703,8 @@ mod tests {
     #[test]
     fn test_frozen_wrapper_does_not_stabilize_mutable_child() {
         let analyze = analyze_mutable;
-        let prelude = "(type (Option T) (Some :T value) None)\n\
-            (type (Crate T) (Packed (:Option :T) child :T count))\n\
+        let prelude = "(type (Option T) :constructors ((Some :T value) None))\n\
+            (type (Crate T) :constructors ((Packed (:Option :T) child :T count)))\n\
             (func change-child :args (:any child) :returns :boolean :body\n\
               (Reflect:set child \"value\" \"changed\") false)\n\
             (func read-number :args (:number n) :returns :number :body n)\n\
@@ -8746,8 +8749,8 @@ mod tests {
 
     #[test]
     fn test_frozen_wrapper_alias_and_later_argument_invalidate_child_evidence() {
-        let prelude = "(type (Option T) (Some :T value) None)\n\
-            (type (Crate T) (Packed (:Option :T) child))\n\
+        let prelude = "(type (Option T) :constructors ((Some :T value) None))\n\
+            (type (Crate T) :constructors ((Packed (:Option :T) child)))\n\
             (func change-child :args (:any child) :returns :boolean :body\n\
               (Reflect:set child \"value\" \"changed\") false)\n\
             (func read-crate :args ((:Crate :number) box :any ignored) :returns :number :body\n\
@@ -8784,8 +8787,8 @@ mod tests {
     #[test]
     fn test_failed_guard_invalidates_other_bindings_before_later_arms() {
         let analyze = analyze_mutable;
-        let prelude = "(type (Option T) (Some :T value) None)\n\
-            (type (Crate T) (Packed (:Option :T) child))\n\
+        let prelude = "(type (Option T) :constructors ((Some :T value) None))\n\
+            (type (Crate T) :constructors ((Packed (:Option :T) child)))\n\
             (func change-child :args (:any child) :returns :boolean :body\n\
               (Reflect:set child \"value\" \"changed\") false)\n\
             (func take-crate :args ((:Crate :number) item) :returns :number :body 0)\n\
@@ -8835,8 +8838,8 @@ mod tests {
     #[test]
     fn test_frozen_wrapper_case_specific_scalar_survives_reference_at_same_position() {
         let analyze = analyze_mutable;
-        let source = "(type (Option T) (Some :T value) None)\n\
-            (type (Crate T) (Packed (:Option :T) child) (Count :T count))\n\
+        let source = "(type (Option T) :constructors ((Some :T value) None))\n\
+            (type (Crate T) :constructors ((Packed (:Option :T) child) (Count :T count)))\n\
             (func change-count :args (:any box) :returns :boolean :body\n\
               (Reflect:set box \"count\" \"changed\") false)\n\
             (func read-number :args (:number n) :returns :number :body n)\n\
@@ -8870,8 +8873,8 @@ mod tests {
     #[test]
     fn test_nested_generic_substitution_and_direct_binding_facts() {
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
-             (type (Envelope T) (Value :T value) (Nested (:Option :T) item))\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
+             (type (Envelope T) :constructors ((Value :T value) (Nested (:Option :T) item)))\n\
              (bind number 42)\n\
              (bind (:Envelope :number) wrapped (Envelope:Nested (Option:Some number)))\n\
              (bind (:Option (:Option :number)) nested (Option:Some (Option:Some number)))",
@@ -8882,13 +8885,13 @@ mod tests {
     #[test]
     fn test_recursive_generic_substitution_preserves_ordered_instance() {
         analyze(
-            "(type (List T) (Nil) (Cons :T head (:List :T) tail))\n\
+            "(type (List T) :constructors ((Nil) (Cons :T head (:List :T) tail)))\n\
              (bind (:List :number) values (List:Cons 1 List:Nil))",
         )
         .expect("regular recursion substitutes the exact outer type argument");
 
         let failure = analyze(
-            "(type (List T) (Nil) (Cons :T head (:List :T) tail))\n\
+            "(type (List T) :constructors ((Nil) (Cons :T head (:List :T) tail)))\n\
              (bind (:List :number) values (List:Cons 1 (List:Cons \"bad\" List:Nil)))",
         )
         .expect_err("a nested recursive payload keeps the outer instance invariant");
@@ -8898,7 +8901,7 @@ mod tests {
     #[test]
     fn test_exact_normal_branch_join_and_unreachable_branch() {
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind flag true)\n\
              (bind same (if flag (Option:Some 1) (Option:Some 2)))\n\
              (bind one (if flag (Option:Some 1) (throw (new Error \"stop\"))))",
@@ -8906,7 +8909,7 @@ mod tests {
         .expect("matching normal branch instances join, and throwing paths contribute no type");
 
         let failure = analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind flag true)\n\
              (bind mixed (if flag (Option:Some 1) (Option:Some \"two\")))",
         )
@@ -8921,20 +8924,20 @@ mod tests {
     #[test]
     fn test_partial_result_join_unifies_disjoint_constructor_facts() {
         analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (bind flag true)\n\
              (bind result (if flag (Result:Ok 42) (Result:Err \"offline\")))",
         )
         .expect("the normal branches jointly determine Result.T and Result.E");
 
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind value (if false (Option:Some \"dead\") Option:None))",
         )
         .expect_err("a dead Some branch cannot supply the type for a live None branch");
 
         let failure = analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (bind result (cond (false (Result:Err \"dead\")) (:else (Result:Ok 42))))",
         )
         .expect_err("a keyword :else is complete and dead clauses do not contribute");
@@ -8944,18 +8947,18 @@ mod tests {
     #[test]
     fn test_literal_boolean_if_ignores_dead_branch_evidence_and_mismatch() {
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind selected (if true (Option:Some 42) (Option:Some \"dead\")))",
         )
         .expect("literal true selects only its reachable construction branch");
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind selected (if false (Option:Some 42) (Option:Some \"live\")))",
         )
         .expect("literal false selects only its reachable construction branch");
 
         let failure = analyze(
-            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (bind selected (if true (Result:Ok 42) (Result:Err \"dead\")))",
         )
         .expect_err("an unreachable error branch cannot resolve Result.E");
@@ -8965,7 +8968,7 @@ mod tests {
     #[test]
     fn test_ordinary_conditional_keeps_legacy_expression_handling() {
         analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind flag (= 1 1))\n\
              (bind value (if flag 42 \"forty two\"))\n\
              (console:log value)",
@@ -8977,10 +8980,10 @@ mod tests {
     fn test_existing_instance_cannot_widen_or_survive_opaque_initializer() {
         let analyze = analyze_mutable;
         for source in [
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind source (Option:Some 42))\n\
              (bind (:Option :any) widened source)",
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind source (Option:Some 42))\n\
              (bind ignored (Object:assign source (obj :value \"wrong\")))\n\
              (bind (:Option :number) reused source)",
@@ -8994,7 +8997,7 @@ mod tests {
     fn test_opaque_expression_is_a_conservative_binding_fact_barrier() {
         let analyze = analyze_mutable;
         let failure = analyze(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind (:Option :number) original (Option:Some 1))\n\
              (Object:assign original (obj :value \"bad\"))\n\
              (bind copied (Option:Some original))",
@@ -9139,8 +9142,8 @@ mod tests {
     #[test]
     fn test_frozen_shadow_scope_does_not_restore_mutable_child() {
         let prelude = r#"
-            (type (Option T) (Some :T value) None)
-            (type (Crate T) (Packed (:Option :T) child :T count))
+            (type (Option T) :constructors ((Some :T value) None))
+            (type (Crate T) :constructors ((Packed (:Option :T) child :T count)))
             (func change-child :args (:any child) :returns :boolean :body
               (Reflect:set child "value" "changed") false)
             (func read-number :args (:number n) :returns :number :body n)
@@ -9173,7 +9176,7 @@ mod tests {
 
     #[test]
     fn test_frozen_formal_survives_shadow_and_opaque_effect() {
-        let prelude = "(type (Parcel T) (Wrap :T item))\n\
+        let prelude = "(type (Parcel T) :constructors ((Wrap :T item)))\n\
             (func (apply A B) :args (:A start (:function (:A) :B) callback)\n\
               :returns :B :body (callback start))\n\
             (bind (:Parcel :number) packet (Parcel:Wrap 8))\n";
@@ -9193,7 +9196,7 @@ mod tests {
 
     #[test]
     fn test_mutable_formal_trust_restored_after_pattern_scopes() {
-        let prelude = "(type (Parcel T) (Wrap :T item))\n\
+        let prelude = "(type (Parcel T) :constructors ((Wrap :T item)))\n\
             (func (apply A B) :args (:A start (:function (:A) :B) callback)\n\
               :returns :B :body (callback start))\n\
             (bind (:Parcel :number) packet (Parcel:Wrap 8))\n";
@@ -9212,7 +9215,7 @@ mod tests {
 
     #[test]
     fn test_pattern_scope_does_not_restore_mutated_formal_payload() {
-        let prelude = "(type (Parcel T) (Wrap :T item))\n\
+        let prelude = "(type (Parcel T) :constructors ((Wrap :T item)))\n\
             (func (apply A B) :args (:A start (:function (:A) :B) callback)\n\
               :returns :B :body (callback start))\n\
             (func mutate :args (:any value) :returns :boolean :body\n\
@@ -9280,8 +9283,8 @@ mod tests {
     #[test]
     fn test_pattern_shadow_does_not_revive_mutated_selected_payload() {
         let source = r#"
-            (type (Option T) (Some :T value) None)
-            (type (Crate T) (Packed (:Option :T) child))
+            (type (Option T) :constructors ((Some :T value) None))
+            (type (Crate T) :constructors ((Packed (:Option :T) child)))
             (func mutate :args (:any child) :returns :boolean :body
               (Reflect:set child "value" "changed") false)
             (func read-child :args ((:Option :number) item) :returns :number :body
@@ -9387,7 +9390,7 @@ mod tests {
         .expect_err("a grouped nested shadow replaces finite provenance");
 
         analyze(
-            "(type (Box T) (Wrap :T value))\n\
+            "(type (Box T) :constructors ((Wrap :T value)))\n\
              (bind offset 2)\n\
              (bind (:function (:number) :number) step\n\
                (fn (:number n) (match (Box:Wrap \"tea\") ((Box:Wrap offset) (+ n offset)))))",

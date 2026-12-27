@@ -106,7 +106,7 @@ fn semantic_errors() -> [(&'static str, &'static str); 2] {
         ),
         (
             "incomplete top-level match",
-            "(type Outcome Accepted Rejected)\n(match Accepted (Accepted 1))\n",
+            "(type Outcome :constructors (Accepted Rejected))\n(match Accepted (Accepted 1))\n",
         ),
     ]
 }
@@ -206,7 +206,7 @@ fn statement_let_dispatch_and_scope_are_preserved_in_both_modes() {
     let cases = [
         (
             "qualified case and payload",
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (bind first (Choice:Alpha 17))\n\
              (let (picked (Choice:Beta 29))\n\
                (console:log (match picked\n\
@@ -216,7 +216,7 @@ fn statement_let_dispatch_and_scope_are_preserved_in_both_modes() {
         ),
         (
             "namespace used only inside its scope",
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (let (picked (Choice:Beta 29))\n\
                (console:log (match picked\n\
                  ((Choice:Alpha alpha) (template \"alpha:\" alpha))\n\
@@ -225,7 +225,7 @@ fn statement_let_dispatch_and_scope_are_preserved_in_both_modes() {
         ),
         (
             "literal result arms",
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (bind first (Choice:Alpha 17))\n\
              (let (picked (Choice:Beta 29))\n\
                (console:log (match picked\n\
@@ -235,7 +235,7 @@ fn statement_let_dispatch_and_scope_are_preserved_in_both_modes() {
         ),
         (
             "wildcard arm",
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (bind first (Choice:Alpha 17))\n\
              (let (picked (Choice:Beta 29))\n\
                (console:log (match picked\n\
@@ -268,21 +268,21 @@ fn named_fielded_values_require_complete_owner_family_in_retained_positions() {
     let cases = [
         (
             "alpha selected",
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (func partial :args () :returns :any :body\n\
                (do (bind selected (Choice:Alpha 17))\n\
                    (match selected ((Choice:Alpha value) value))))",
         ),
         (
             "beta selected",
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (func partial :args () :returns :any :body\n\
                (do (bind selected (Choice:Beta 29))\n\
                    (match selected ((Choice:Alpha value) value))))",
         ),
         (
             "transitive aliases",
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (func partial :args () :returns :any :body\n\
                (do (bind selected (Choice:Beta 29))\n\
                    (bind first selected second first)\n\
@@ -290,21 +290,21 @@ fn named_fielded_values_require_complete_owner_family_in_retained_positions() {
         ),
         (
             "scoped let aliases",
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (func partial :args () :returns :any :body\n\
                (let (selected (Choice:Beta 29) first selected second first)\n\
                  (match second ((Choice:Alpha value) value))))",
         ),
         (
             "call argument position",
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (func partial :args () :returns :any :body\n\
                (do (bind selected (Choice:Beta 29))\n\
                    (console:log (match selected ((Choice:Alpha value) value)))))",
         ),
         (
             "initializer position",
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (func partial :args () :returns :any :body\n\
                (do (bind selected (Choice:Beta 29))\n\
                    (bind result (match selected ((Choice:Alpha value) value)))\n\
@@ -312,7 +312,7 @@ fn named_fielded_values_require_complete_owner_family_in_retained_positions() {
         ),
         (
             "explicit return position",
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (func partial :args () :returns :any :body\n\
                (do (bind selected (Choice:Beta 29))\n\
                    (return (match selected ((Choice:Alpha value) value)))))",
@@ -351,7 +351,7 @@ fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
         (
             "local parameter shadow preserves the outer alias",
             true,
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (bind value (Choice:Alpha 17) alias value)\n\
              (func ignored :args (:any value) :body 0)\n\
              (console:log (match alias ((Choice:Alpha n) n)))",
@@ -359,7 +359,7 @@ fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
         (
             "stored object expires its aliases",
             false,
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (bind value (Choice:Alpha 17) alias value)\n\
              (bind box (obj :selected value))\n\
              (console:log (match alias ((Choice:Alpha n) n)))",
@@ -367,7 +367,7 @@ fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
         (
             "existing deferred capture expires its origin",
             false,
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (bind value (Choice:Alpha 17) alias value)\n\
              (func hold :args () :body value)\n\
              (console:log (match alias ((Choice:Alpha n) n)))",
@@ -375,7 +375,7 @@ fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
         (
             "forward deferred capture expires its origin",
             false,
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (func hold :args () :body value)\n\
              (bind value (Choice:Alpha 17) alias value)\n\
              (console:log (match alias ((Choice:Alpha n) n)))",
@@ -383,7 +383,7 @@ fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
         (
             "qualified member read in stored closure captures origin",
             false,
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (bind value (Choice:Alpha 17) alias value)\n\
              (bind callback (fn () value:value))\n\
              (console:log (match alias ((Choice:Alpha n) n)))",
@@ -391,7 +391,7 @@ fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
         (
             "qualified member call in stored closure captures origin",
             false,
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (bind value (Choice:Alpha 17) alias value)\n\
              (bind callback (fn () (value:to-string)))\n\
              (console:log (match alias ((Choice:Alpha n) n)))",
@@ -399,7 +399,7 @@ fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
         (
             "nested forward local does not shadow outer alias",
             true,
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (bind value (Choice:Alpha 17) alias value)\n\
              (func outer :args () :body\n\
                (func hold :args () :body value)\n\
@@ -410,7 +410,7 @@ fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
         (
             "completed function-local producer is captured by nested callable",
             false,
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (func selected :args () :body\n\
                (bind value (Choice:Alpha 17) alias value)\n\
                (func hold :args () :body value)\n\
@@ -420,7 +420,7 @@ fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
         (
             "direct first argument escapes after later arguments evaluate",
             true,
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (func sink :args (:any ignored :any selected) :body selected)\n\
              (bind value (Choice:Alpha 17))\n\
              (console:log (sink value (match value ((Choice:Alpha n) n))))",
@@ -428,7 +428,7 @@ fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
         (
             "completed nested escape invalidates the following argument",
             false,
-            "(type Choice (Alpha :number value) (Beta :number value))\n\
+            "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
              (func sink :args (:any ignored :any selected) :body selected)\n\
              (func escape :args (:any selected) :body 0)\n\
              (bind value (Choice:Alpha 17))\n\
@@ -466,7 +466,7 @@ fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
     let complete = [
         (
             "direct singleton subject",
-            "(type Reading (Value :number amount) Missing)\n\
+            "(type Reading :constructors ((Value :number amount) Missing))\n\
              (console:log (match Reading:Missing\n\
                ((Reading:Value n) (+ n 1))\n\
                (Reading:Missing \"empty\")))",
@@ -474,7 +474,7 @@ fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
         ),
         (
             "namespace alias and S02 value alias",
-            "(type Reading (Value :number amount) Missing)\n\
+            "(type Reading :constructors ((Value :number amount) Missing))\n\
              (bind family Reading none family:Missing alias none)\n\
              (console:log (match alias\n\
                ((Reading:Value n) (+ n 1))\n\
@@ -500,13 +500,13 @@ fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
     for (name, source) in [
         (
             "direct singleton",
-            "(type Reading (Fault :string reason) Missing)\n\
+            "(type Reading :constructors ((Fault :string reason) Missing))\n\
              (func inspect :args () :body\n\
                (console:log (match Reading:Missing (Reading:Missing \"empty\"))))",
         ),
         (
             "immutable alias chain",
-            "(type Reading (Fault :string reason) Missing)\n\
+            "(type Reading :constructors ((Fault :string reason) Missing))\n\
              (bind source Reading:Missing first source second first)\n\
              (console:log (match second (Reading:Missing \"empty\")))",
         ),
@@ -522,8 +522,8 @@ fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
         }
     }
 
-    let foreign = "(type Left (Node :number value) Missing)\n\
-                   (type Right (Node :number value) Missing)\n\
+    let foreign = "(type Left :constructors ((Node :number value) Missing))\n\
+                   (type Right :constructors ((Node :number value) Missing))\n\
                    (console:log (match Left:Missing\n\
                      (Right:Missing \"wrong\")\n\
                      (_ \"fallback\")))";
@@ -539,7 +539,7 @@ fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
         compile_stderr.contains("belongs to a different type; expected a constructor from 'Left'")
     );
 
-    let fielded_function = "(type Reading (Value :number amount) Missing)\n\
+    let fielded_function = "(type Reading :constructors ((Value :number amount) Missing))\n\
                             (bind constructor Reading:Value)\n\
                             (console:log (match constructor (Reading:Missing \"empty\")))";
     let (checked, compiled) = check_and_compile_named_match(fielded_function, false);
@@ -550,7 +550,7 @@ fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
     );
     assert!(compiled.status.success());
 
-    let zero_argument_call = "(type Reading (Value :number amount) Missing)\n\
+    let zero_argument_call = "(type Reading :constructors ((Value :number amount) Missing))\n\
                              (console:log (match (Reading:Missing) (Reading:Missing \"empty\")))";
     let (checked, compiled) = check_and_compile_named_match(zero_argument_call, false);
     for result in [&checked, &compiled] {
@@ -562,7 +562,7 @@ fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
         );
     }
 
-    let shared = "(type Reading (Value :number amount) Missing)\n\
+    let shared = "(type Reading :constructors ((Value :number amount) Missing))\n\
                   (func send :args (:any value) :body value)\n\
                   (bind family Reading first Reading:Missing second family:Missing)\n\
                   (send first)\n\
@@ -587,7 +587,7 @@ fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
         "wrong match was rejected: {compile_stderr}"
     );
 
-    let reescaped_old_alias = "(type Reading (Value :number amount) Missing)\n\
+    let reescaped_old_alias = "(type Reading :constructors ((Value :number amount) Missing))\n\
                               (func send :args (:any value) :body value)\n\
                               (bind old Reading:Missing)\n\
                               (send old)\n\
@@ -603,7 +603,7 @@ fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
         );
     }
 
-    let direct_argument_then_match = "(type Reading (Value :number amount) Missing)\n\
+    let direct_argument_then_match = "(type Reading :constructors ((Value :number amount) Missing))\n\
                                      (func send :args (:any value) :body value)\n\
                                      (bind alias Reading:Missing)\n\
                                      (send Reading:Missing\n\
@@ -616,7 +616,7 @@ fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
         assert!(stderr.contains("non-exhaustive match: missing '(Value _)'"));
     }
 
-    let nested_escape_before_match = "(type Reading (Value :number amount) Missing)\n\
+    let nested_escape_before_match = "(type Reading :constructors ((Value :number amount) Missing))\n\
                                       (func send :args (:any value) :body value)\n\
                                       (bind alias Reading:Missing)\n\
                                       (send (send alias)\n\
@@ -637,7 +637,7 @@ fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
 
 #[test]
 fn same_owner_conditional_results_join_without_leaking_branch_effects() {
-    let nested_tail_join = "(type Reading (Value :number amount) Missing)\n\
+    let nested_tail_join = "(type Reading :constructors ((Value :number amount) Missing))\n\
                            (bind selected (if true\n\
                              (do (let (inner (Reading:Value 7)) inner))\n\
                              Reading:Missing))\n\
@@ -652,7 +652,7 @@ fn same_owner_conditional_results_join_without_leaking_branch_effects() {
     );
     assert_eq!(output.stdout, b"7\n");
 
-    let complete_join = "(type Reading (Value :number amount) Missing)\n\
+    let complete_join = "(type Reading :constructors ((Value :number amount) Missing))\n\
                          (bind selected (if false (Reading:Value 7) Reading:Missing))\n\
                          (console:log (match selected\n\
                            ((Reading:Value amount) amount)\n\
@@ -670,14 +670,14 @@ fn same_owner_conditional_results_join_without_leaking_branch_effects() {
     for (name, source, missing) in [
         (
             "if direct value",
-            "(type Reading (Value :number amount) Missing)\n\
+            "(type Reading :constructors ((Value :number amount) Missing))\n\
              (console:log (match (if true Reading:Missing (Reading:Value 7))\n\
                (Reading:Missing \"empty\")))",
             "(Value _)",
         ),
         (
             "cond through alias",
-            "(type Reading (Value :number amount) Missing)\n\
+            "(type Reading :constructors ((Value :number amount) Missing))\n\
              (bind selected (cond (false Reading:Missing)\n\
                (:else (Reading:Value 7))) alias selected)\n\
              (console:log (match alias ((Reading:Value amount) amount)))",
@@ -685,7 +685,7 @@ fn same_owner_conditional_results_join_without_leaking_branch_effects() {
         ),
         (
             "throwing alternate",
-            "(type Reading (Value :number amount) Missing)\n\
+            "(type Reading :constructors ((Value :number amount) Missing))\n\
              (bind selected (if true (Reading:Value 7)\n\
                (throw (new Error \"no normal result\"))))\n\
              (console:log (match selected ((Reading:Value amount) amount)))",
@@ -693,7 +693,7 @@ fn same_owner_conditional_results_join_without_leaking_branch_effects() {
         ),
         (
             "branch-local escape does not leak to the other alternative",
-            "(type Reading (Value :number amount) Missing)\n\
+            "(type Reading :constructors ((Value :number amount) Missing))\n\
              (func send :args (:any value) :body value)\n\
              (func selected :args (:boolean choose) :body\n\
                (bind x (Reading:Value 17))\n\
@@ -719,8 +719,8 @@ fn same_owner_conditional_results_join_without_leaking_branch_effects() {
         }
     }
 
-    let mixed_owner = "(type Reading (Value :number amount) Missing)\n\
-                       (type Other (Other :number amount) Fault)\n\
+    let mixed_owner = "(type Reading :constructors ((Value :number amount) Missing))\n\
+                       (type Other :constructors ((Other :number amount) Fault))\n\
                        (bind selected (if true (Reading:Value 7) Other:Fault))\n\
                        (console:log (match selected ((Reading:Value amount) amount)))";
     let (checked, compiled) = check_and_compile_named_match(mixed_owner, false);
@@ -738,7 +738,7 @@ fn same_owner_conditional_results_join_without_leaking_branch_effects() {
 
 #[test]
 fn conditional_join_effects_reach_all_sources_without_crossing_siblings() {
-    let joined_escape = "(type Reading (Value :number amount) Missing)\n\
+    let joined_escape = "(type Reading :constructors ((Value :number amount) Missing))\n\
                          (func send :args (:any input) :body input)\n\
                          (bind x (Reading:Value 17) y (Reading:Value 29)\n\
                                z (Reading:Value 41) first (if true x y)\n\
@@ -755,7 +755,7 @@ fn conditional_join_effects_reach_all_sources_without_crossing_siblings() {
     );
     assert_eq!(output.stdout, b"17\n29\n41\n");
 
-    let source_escape = "(type Reading (Value :number amount) Missing)\n\
+    let source_escape = "(type Reading :constructors ((Value :number amount) Missing))\n\
                          (func send :args (:any input) :body input)\n\
                          (bind x (Reading:Value 17) y (Reading:Value 29)\n\
                                joined (if true x y))\n\
@@ -773,7 +773,7 @@ fn conditional_join_effects_reach_all_sources_without_crossing_siblings() {
 
 #[test]
 fn conditional_join_checks_shapes_for_every_actual_case() {
-    let same_case = "(type Reading (Value :number amount) Missing)\n\
+    let same_case = "(type Reading :constructors ((Value :number amount) Missing))\n\
                      (bind selected (if true (Reading:Value 17) (Reading:Value 29)))\n\
                      (console:log (match selected\n\
                        ((obj :amount n) n)\n\
@@ -785,7 +785,7 @@ fn conditional_join_checks_shapes_for_every_actual_case() {
         assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
     }
 
-    let mixed_shape = "(type Reading (Value :number amount) Missing)\n\
+    let mixed_shape = "(type Reading :constructors ((Value :number amount) Missing))\n\
                        (bind selected (if true (Reading:Value 17) Reading:Missing))\n\
                        (console:log (match selected\n\
                          ((obj :amount n) n)\n\
@@ -798,7 +798,7 @@ fn conditional_join_checks_shapes_for_every_actual_case() {
     );
     assert!(compiled.status.success());
 
-    let tag_shape = "(type Reading (Value :number amount) Missing)\n\
+    let tag_shape = "(type Reading :constructors ((Value :number amount) Missing))\n\
                      (bind selected (if true (Reading:Value 17) Reading:Missing))\n\
                      (console:log (match selected\n\
                        ((obj :tag \"Value\") 17)\n\
@@ -813,7 +813,7 @@ fn conditional_join_checks_shapes_for_every_actual_case() {
 
 #[test]
 fn explicit_throw_ends_surface_sequence_before_dead_tail() {
-    let escape_before_throw = r#"(type Reading (Value :number amount) Missing)
+    let escape_before_throw = r#"(type Reading :constructors ((Value :number amount) Missing))
 (func send :args (:any input) :body input)
 (bind value (Reading:Value 17))
 (if false (do (send value) (throw (new Error "abort")) 0))
@@ -825,8 +825,8 @@ fn explicit_throw_ends_surface_sequence_before_dead_tail() {
         assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
     }
 
-    let throw_before_foreign_tail = r#"(type Reading (Value :number amount) Missing)
-(type Other Missing)
+    let throw_before_foreign_tail = r#"(type Reading :constructors ((Value :number amount) Missing))
+(type Other :constructors (Missing))
 (bind value (if true (Reading:Value 17) (do (throw (new Error "abort")) Other:Missing)))
 (console:log (match value ((Reading:Value n) n)))"#;
     let (checked, compiled) = check_and_compile_named_match(throw_before_foreign_tail, false);
@@ -836,7 +836,7 @@ fn explicit_throw_ends_surface_sequence_before_dead_tail() {
         assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
     }
 
-    let escape_before_let_throw = r#"(type Reading (Value :number amount) Missing)
+    let escape_before_let_throw = r#"(type Reading :constructors ((Value :number amount) Missing))
 (func send :args (:any input) :body input)
 (bind value (Reading:Value 17))
 (if false (let (stopped 0) (send value) (throw (new Error "abort")) stopped))
@@ -851,7 +851,7 @@ fn explicit_throw_ends_surface_sequence_before_dead_tail() {
 
 #[test]
 fn origin_only_conditional_alias_expires_only_its_tracked_source() {
-    let source = r#"(type Reading (Value :number amount) Missing)
+    let source = r#"(type Reading :constructors ((Value :number amount) Missing))
 (func send :args (:any input) :body input)
 (bind x (Reading:Value 23) y (Reading:Value 41))
 (bind open-choice (if true x (obj :tag "Value")))
@@ -870,7 +870,7 @@ fn origin_only_conditional_alias_expires_only_its_tracked_source() {
         assert!(stderr.contains("7:14: error: non-exhaustive match: missing 'Missing'"));
     }
 
-    let shadowed = r#"(type Reading (Value :number amount) Missing)
+    let shadowed = r#"(type Reading :constructors ((Value :number amount) Missing))
 (func send :args (:any input) :body input)
 (bind x (Reading:Value 23))
 (send (if true (let (x (Reading:Value 41)) x) Reading:Missing))
@@ -885,7 +885,7 @@ fn origin_only_conditional_alias_expires_only_its_tracked_source() {
 
 #[test]
 fn cells_and_reset_expire_stored_subject_origins_in_both_modes() {
-    let cell = r#"(type Reading (Value :number amount) Missing)
+    let cell = r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 23) alias x store (cell alias))
 (reset! store Reading:Missing)
 (console:log (match (express store) ((Reading:Value n) n) (_ "empty")))
@@ -911,7 +911,7 @@ fn cells_and_reset_expire_stored_subject_origins_in_both_modes() {
         assert_eq!(String::from_utf8_lossy(&runtime.stdout), "empty\n23\n");
     }
 
-    let reset = r#"(type Reading (Value :number amount) Missing)
+    let reset = r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 23) store (cell null))
 (reset! store x)
 (console:log (match x ((Reading:Value n) n)))"#;
@@ -939,8 +939,8 @@ fn cells_and_reset_expire_stored_subject_origins_in_both_modes() {
 
 #[test]
 fn mixed_conditional_reset_value_keeps_native_emission_and_effects() {
-    let source = r#"(type Reading (Value :number amount) Missing)
-(type Other (Value :number amount) Missing)
+    let source = r#"(type Reading :constructors ((Value :number amount) Missing))
+(type Other :constructors ((Value :number amount) Missing))
 (func send :args (:any input) :body input)
 (func sink :args (:any first :any second) :body second)
 (bind x (Reading:Value 17) alias x y (Reading:Value 41))
@@ -965,35 +965,35 @@ fn storage_and_updater_effects_resolve_the_actual_value_origin() {
     let preserved = [
         (
             "symbol-shadow",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 17) holder (obj) key (Symbol "stored"))
 (set-symbol! holder key (if true (let (x (Reading:Value 29)) x) null))
 (console:log (match x ((Reading:Value n) n)))"#,
         ),
         (
             "object-shadow",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 17))
 (bind holder (obj :stored (if true (let (x (Reading:Value 29)) x) null)))
 (console:log (match x ((Reading:Value n) n)))"#,
         ),
         (
             "array-shadow",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 17))
 (bind holder #a((if true (let (x (Reading:Value 29)) x) null)))
 (console:log (match x ((Reading:Value n) n)))"#,
         ),
         (
             "array-shadow-in-conditional",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 17))
 (bind holder (if true #a((let (x (Reading:Value 29)) x)) null))
 (console:log (match x ((Reading:Value n) n)))"#,
         ),
         (
             "grouped-set-shadow",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 17) holder (obj :stored null))
 (multi-set! ((holder:stored (if true (let (x (Reading:Value 29)) x) null))))
 (console:log (match x ((Reading:Value n) n)))"#,
@@ -1018,7 +1018,7 @@ fn storage_and_updater_effects_resolve_the_actual_value_origin() {
     let invalidated = [
         (
             "swap-extra",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (func keep-first :args (:any current :any extra) :body current)
 (bind x (Reading:Value 17) holder (cell 0))
 (swap! holder keep-first (if true x null))
@@ -1026,7 +1026,7 @@ fn storage_and_updater_effects_resolve_the_actual_value_origin() {
         ),
         (
             "multi-swap-extra",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (func keep-first :args (:any current :any extra) :body current)
 (bind x (Reading:Value 17) holder (cell 0))
 (multi-swap! ((holder keep-first (if true x null))))
@@ -1034,42 +1034,42 @@ fn storage_and_updater_effects_resolve_the_actual_value_origin() {
         ),
         (
             "object-store",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 17))
 (bind holder (obj :stored (if true x null)))
 (console:log (match x ((Reading:Value n) n)))"#,
         ),
         (
             "array-store",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 17))
 (bind holder #a((if true x null)))
 (console:log (match x ((Reading:Value n) n)))"#,
         ),
         (
             "array-store-in-conditional",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 17))
 (bind holder (if true #a(x) null))
 (console:log (match x ((Reading:Value n) n)))"#,
         ),
         (
             "array-store-through-let-alias",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 17))
 (bind holder (let (y x) #a(y)))
 (console:log (match x ((Reading:Value n) n)))"#,
         ),
         (
             "object-store-in-conditional",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 17))
 (bind holder (if true (obj :key x) null))
 (console:log (match x ((Reading:Value n) n)))"#,
         ),
         (
             "grouped-set-store",
-            r#"(type Reading (Value :number amount) Missing)
+            r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind x (Reading:Value 17) holder (obj :stored null))
 (multi-set! ((holder:stored (if true x null))))
 (console:log (match x ((Reading:Value n) n)))"#,
@@ -1099,7 +1099,7 @@ fn storage_and_updater_effects_resolve_the_actual_value_origin() {
 
 #[test]
 fn call_argument_effects_follow_evaluation_order_and_keep_fresh_origins() {
-    let direct_argument = r#"(type Reading (Value :number amount) Missing)
+    let direct_argument = r#"(type Reading :constructors ((Value :number amount) Missing))
 (func sink :args (:any first :any second) :body second)
 (bind x (Reading:Value 23))
 (sink x (match x ((Reading:Value n) n)))"#;
@@ -1110,7 +1110,7 @@ fn call_argument_effects_follow_evaluation_order_and_keep_fresh_origins() {
         assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
     }
 
-    let completed_nested_call = r#"(type Reading (Value :number amount) Missing)
+    let completed_nested_call = r#"(type Reading :constructors ((Value :number amount) Missing))
 (func send :args (:any input) :body input)
 (func sink :args (:any first :any second) :body second)
 (bind x (Reading:Value 23))
@@ -1125,7 +1125,7 @@ fn call_argument_effects_follow_evaluation_order_and_keep_fresh_origins() {
         assert_eq!(String::from_utf8_lossy(&runtime.stdout), "23\n");
     }
 
-    let reconstructed = r#"(type Reading (Value :number amount) Missing)
+    let reconstructed = r#"(type Reading :constructors ((Value :number amount) Missing))
 (func keep :args (:any input) :body input)
 (bind x (Reading:Value 23))
 (keep x)
@@ -1141,10 +1141,10 @@ fn call_argument_effects_follow_evaluation_order_and_keep_fresh_origins() {
 
 #[test]
 fn a_case_alias_cannot_replace_the_payload_in_either_mode() {
-    let source = r#"(type Reading (Value :number amount) Missing)
+    let source = r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind original (Reading:Value 23) alias original)
 (set! alias:amount "changed")"#;
-    let dynamic = r#"(type Reading (Value :number amount) Missing)
+    let dynamic = r#"(type Reading :constructors ((Value :number amount) Missing))
 (bind original (Reading:Value 23) alias original)
 (console:log (Reflect:set alias "amount" "changed"))
 (console:log (match original
@@ -1165,7 +1165,7 @@ fn a_case_alias_cannot_replace_the_payload_in_either_mode() {
 
 #[test]
 fn shared_payload_objects_still_need_validation_after_an_external_write() {
-    let source = r#"(type Reading (Value :object data) Missing)
+    let source = r#"(type Reading :constructors ((Value :object data) Missing))
 (func display :args (:number n) :returns :string :body (template "value " n))
 (bind sample (obj :amount 23) original (Reading:Value sample))
 (set! sample:amount "changed")
@@ -1196,7 +1196,7 @@ fn inline_exported_type_is_registered_for_matching_emission_and_dts() {
     let source = write_source(
         &temp,
         "exported.lykn",
-        "(export (type Outcome Accepted Rejected))\n(match Accepted (Accepted (console:log \"accepted\")) (Rejected (console:log \"rejected\")))\n",
+        "(export (type Outcome :constructors (Accepted Rejected)))\n(match Accepted (Accepted (console:log \"accepted\")) (Rejected (console:log \"rejected\")))\n",
     );
 
     let check = execute(cli().current_dir(temp.path()).arg("check").arg(&source));
@@ -1260,7 +1260,7 @@ fn inline_exported_type_is_registered_for_matching_emission_and_dts() {
     let incomplete = write_source(
         &temp,
         "incomplete.lykn",
-        "(export (type Outcome Accepted Rejected))\n(match Accepted (Accepted 1))\n",
+        "(export (type Outcome :constructors (Accepted Rejected)))\n(match Accepted (Accepted 1))\n",
     );
     let failure = execute(cli().current_dir(temp.path()).arg("check").arg(&incomplete));
     let stderr = String::from_utf8_lossy(&failure.stderr);
@@ -1274,7 +1274,7 @@ fn inline_exported_type_is_registered_for_matching_emission_and_dts() {
     let duplicate = write_source(
         &temp,
         "duplicate.lykn",
-        "(type First Shared)\n(export (type Second Shared))\n",
+        "(type First :constructors (Shared))\n(export (type Second :constructors (Shared)))\n",
     );
     let failure = execute(cli().current_dir(temp.path()).arg("check").arg(&duplicate));
     let stderr = String::from_utf8_lossy(&failure.stderr);
@@ -1287,7 +1287,7 @@ fn inline_exported_type_is_registered_for_matching_emission_and_dts() {
     let prelude_shadow = write_source(
         &temp,
         "prelude-shadow.lykn",
-        "(type LocalSome Some)\n(match Some (Some 1))\n",
+        "(type LocalSome :constructors (Some))\n(match Some (Some 1))\n",
     );
     let result = execute(
         cli()
@@ -1308,7 +1308,7 @@ fn repeated_owner_key_is_rejected_at_later_declaration_before_emission() {
     let source = write_source(
         &temp,
         "duplicate-owner.lykn",
-        "(type Packet First)\n(type Packet Second)\n",
+        "(type Packet :constructors (First))\n(type Packet :constructors (Second))\n",
     );
 
     for command_name in ["check", "compile"] {
@@ -1360,7 +1360,7 @@ fn raw_kernel_and_macro_produced_export_controls_stay_on_the_same_path() {
     let expanded = write_source(
         &temp,
         "macro-export.lykn",
-        "(macro declare-outcome () `(export (type MacroOutcome Ready Failed)))\n(declare-outcome)\n(match Ready (Ready 1) (Failed 0))\n",
+        "(macro declare-outcome () `(export (type MacroOutcome :constructors (Ready Failed))))\n(declare-outcome)\n(match Ready (Ready 1) (Failed 0))\n",
     );
     let check = execute(cli().current_dir(temp.path()).arg("check").arg(&expanded));
     assert!(
@@ -1393,7 +1393,7 @@ fn workspace_dist_compiles_an_inline_exported_type_package() {
     .unwrap();
     fs::write(
         package.join("mod.lykn"),
-        "(export (type Response Success Failure))\n(match Success (Success 1) (Failure 0))\n",
+        "(export (type Response :constructors (Success Failure)))\n(match Success (Success 1) (Failure 0))\n",
     )
     .unwrap();
 
@@ -1430,7 +1430,7 @@ fn nested_fresh_constructor_match_requires_the_full_owner_family() {
     let incomplete = write_source(
         &temp,
         "nested-partial.lykn",
-        "(type Shape (Filled :number amount) Empty)\n\
+        "(type Shape :constructors ((Filled :number amount) Empty))\n\
          (bind result (match (Filled 7) ((Filled amount) amount)))\n",
     );
 
@@ -1474,7 +1474,7 @@ fn nested_fresh_constructor_match_requires_the_full_owner_family() {
     let complete = write_source(
         &temp,
         "nested-complete.lykn",
-        "(type Shape (Filled :number amount) Empty)\n\
+        "(type Shape :constructors ((Filled :number amount) Empty))\n\
          (bind result (match (Filled 7) ((Filled amount) amount) (Empty 0)))\n",
     );
     let checked = execute(cli().current_dir(temp.path()).arg("check").arg(&complete));

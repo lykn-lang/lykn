@@ -347,7 +347,7 @@ fn expanded_macro_can_request_an_exact_public_local_type() {
     let source = r#"
         (macro expose-outcome () `(exports (type Outcome)))
         (expose-outcome)
-        (type Outcome (Accepted :number value) Rejected)
+        (type Outcome :constructors ((Accepted :number value) Rejected))
     "#;
     let parsed = reader::read(source).expect("macro Source reads");
     let expanded = expander::expand(parsed, None, None).expect("real macro expansion succeeds");

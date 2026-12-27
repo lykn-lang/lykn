@@ -2,10 +2,10 @@ import { lykn } from "lang/mod.js";
 import { compileLykn } from "browser/compiler.js";
 import { resetMacros } from "lang/expander.js";
 
-const matchingSource = `(type Label Absent (Text :string value))
-(type Foreign (Text :string value))
-(type Envelope (Wrapped :Label payload))
-(type Quiet Empty)
+const matchingSource = `(type Label :constructors (Absent (Text :string value)))
+(type Foreign :constructors ((Text :string value)))
+(type Envelope :constructors ((Wrapped :Label payload)))
+(type Quiet :constructors (Empty))
 (bind label Label)
 (func describe :args (:any item) :returns :string
   :body
@@ -44,7 +44,7 @@ when-let hello
 pattern-only fallback true
 `;
 
-const brandTagOrderSource = `(type Label (Text :string value))
+const brandTagOrderSource = `(type Label :constructors ((Text :string value)))
 (bind sample (Label:Text "hello"))
 (bind key (Symbol:for "lykn.adt.owner.v1"))
 (bind expected-token (get sample key))
@@ -66,7 +66,7 @@ const brandTagOrderSource = `(type Label (Text :string value))
 (show (specimen foreign-token "Text"))
 (show (specimen expected-token "Unknown"))`;
 
-const abruptMatchingSource = `(type Action Skip Stop (Keep :number value))
+const abruptMatchingSource = `(type Action :constructors (Skip Stop (Keep :number value)))
 (bind effects (array))
 (bind actions (array (Action:Keep 1) Action:Skip (Action:Keep 2) Action:Stop (Action:Keep 3)))
 (for-of action actions
@@ -85,7 +85,7 @@ const abruptMatchingSource = `(type Action Skip Stop (Keep :number value))
 (console:log (choose (Action:Keep 4)) (choose (obj :tag "Keep" :value 5)))`;
 
 const sameScopeBindingsSource =
-  `(type Label (Text :string first-name :string second-name))
+  `(type Label :constructors ((Text :string first-name :string second-name)))
 (bind label Label)
 (bind item (Label:Text "first" "second"))
 (func both :args (:any input) :returns :string :body
@@ -97,8 +97,8 @@ const sameScopeBindingsSource =
 const macroAndStructuralSource =
   `(macro select-case (subject case-head fallback)
   \`(match ,subject ((,case-head selected-value) selected-value) (_ ,fallback)))
-(type Reading (Count :number value))
-(type Inventory (Count :number value))
+(type Reading :constructors ((Count :number value)))
+(type Inventory :constructors ((Count :number value)))
 (bind reading Reading)
 (bind inventory Inventory)
 (bind reading-value (Reading:Count 11))
@@ -108,8 +108,8 @@ const macroAndStructuralSource =
   (select-case inventory-value inventory:Count 0)
   (select-case inventory-value reading:Count 0)
   (select-case reading-value inventory:Count 0))
-(type Label (Text :string value))
-(type Author (Text :string value))
+(type Label :constructors ((Text :string value)))
+(type Author :constructors ((Text :string value)))
 (bind label-value (Label:Text "label"))
 (bind author-value (Author:Text "author"))
 (func classify :args (:any subject) :returns :string :body
@@ -120,7 +120,7 @@ const macroAndStructuralSource =
 (console:log "swapped" (classify (obj :left author-value :right label-value)))
 (console:log "plain" (classify (obj :left (obj :tag "Text" :value "plain") :right author-value)))`;
 
-const rootQualifierTdzSource = `(type Label Missing (Text :string value))
+const rootQualifierTdzSource = `(type Label :constructors (Missing (Text :string value)))
 (bind events (array))
 (func subject :args () :returns :any :body (events:push "subject") null)
 (try (probe)
@@ -132,8 +132,8 @@ const rootQualifierTdzSource = `(type Label Missing (Text :string value))
 (events:splice 0)
 (console:log "after" (probe) (events:join ","))`;
 
-const nestedQualifierTdzSource = `(type Label Missing (Text :string value))
-(type Envelope Empty (Wrapped :Label payload))
+const nestedQualifierTdzSource = `(type Label :constructors (Missing (Text :string value)))
+(type Envelope :constructors (Empty (Wrapped :Label payload)))
 (bind events (array))
 (bind inner (Label:Text "hello"))
 (bind wrapped
@@ -153,20 +153,20 @@ const nestedQualifierTdzSource = `(type Label Missing (Text :string value))
 (events:splice 0)
 (console:log "after" (nested wrapped) (events:join ","))`;
 
-const explicitKernelPatternSource = `(type Label Here)
+const explicitKernelPatternSource = `(type Label :constructors (Here))
 (kernel:if true
   (match null
     (Label:Missing true)
     (_ false)))`;
 
-const explicitKernelActivationSource = `(type Label Here)
+const explicitKernelActivationSource = `(type Label :constructors (Here))
 (kernel:if true
   (match null
     (Label:Here true)
     (_ false)))
 (console:log (typeof Label))`;
 
-const explicitKernelBindingPatternsSource = `(type Label Here)
+const explicitKernelBindingPatternsSource = `(type Label :constructors (Here))
 (kernel:if true
   (do
     (if-let (Label:Missing (obj :tag "Label:Missing")) (console:log "if-let") 0)
@@ -289,27 +289,27 @@ Deno.test("explicit kernel escapes keep qualified pattern support inactive", asy
 Deno.test("public qualified patterns reject unknown cases, arity and mixed roots", () => {
   const cases = [
     [
-      `(type First Here)\n(match null (First:Away true) (_ false))`,
+      `(type First :constructors (Here))\n(match null (First:Away true) (_ false))`,
       "unknown case 'Away' for type 'First'",
     ],
     [
-      `(type First Here)\n(match null (Missing:Here true) (_ false))`,
+      `(type First :constructors (Here))\n(match null (Missing:Here true) (_ false))`,
       "unknown owner 'Missing' in qualified pattern",
     ],
     [
-      `(type First (Here :string name))\n(match null (First:Here true) (_ false))`,
+      `(type First :constructors ((Here :string name)))\n(match null (First:Here true) (_ false))`,
       "expects 1 pattern field(s), got 0",
     ],
     [
-      `(type First Here)\n(type Second Here)\n(match null (First:Here true) (Second:Here false) (_ null))`,
+      `(type First :constructors (Here))\n(type Second :constructors (Here))\n(match null (First:Here true) (Second:Here false) (_ null))`,
       "mixed constructor types in match: expected 'First', found 'Second'",
     ],
     [
-      `(type First (Here :string name))\n(type Second (Here :string name))\n(type Box (One :First value))\n(match null ((Box:One (Second:Here name)) name) (_ "fallback"))`,
+      `(type First :constructors ((Here :string name)))\n(type Second :constructors ((Here :string name)))\n(type Box :constructors ((One :First value)))\n(match null ((Box:One (Second:Here name)) name) (_ "fallback"))`,
       "field expects 'First'",
     ],
     [
-      `(export (type First Here))\n(match null (First:Here true) (_ false))`,
+      `(export (type First :constructors (Here)))\n(match null (First:Here true) (_ false))`,
       "exported ADT pattern ABI is deferred",
     ],
   ];
@@ -325,7 +325,7 @@ Deno.test("public qualified patterns reject unknown cases, arity and mixed roots
     assertIncludes(String(error.message), message);
   }
   const laxSource =
-    `(type First Here)\n(match null (First:Away true) (_ false))`;
+    `(type First :constructors (Here))\n(match null (First:Away true) (_ false))`;
   resetMacros();
   lykn(laxSource, { strict: false });
 });

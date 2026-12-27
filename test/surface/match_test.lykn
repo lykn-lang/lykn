@@ -36,7 +36,7 @@
   (bind
     result
     (compile
-      "\n    (type Option (Some :any value) None)\n    (match opt\n      ((Some v) v)\n      (None 0))"))
+      "\n    (type Option :constructors ((Some :any value) None))\n    (match opt\n      ((Some v) v)\n      (None 0))"))
   (includes result "[\"tag\"] === \"Some\"")
   (includes result "[\"tag\"] === \"None\"")
   (includes result "[\"value\"]"))
@@ -46,7 +46,7 @@
   (bind
     result
     (compile
-      "\n    (type Option (Some :any value) None)\n    (match opt\n      ((Some v) (use v))\n      (None (default-val)))"))
+      "\n    (type Option :constructors ((Some :any value) None))\n    (match opt\n      ((Some v) (use v))\n      (None (default-val)))"))
   (includes result "[\"tag\"] === \"None\""))
 
 (test
@@ -66,7 +66,7 @@
   (bind
     result
     (compile
-      "\n    (type Option (Some :any value) None)\n    (match opt\n      ((Some v) :when (> v 0) (use-positive v))\n      ((Some v) (use-other v))\n      (None 0))"))
+      "\n    (type Option :constructors ((Some :any value) None))\n    (match opt\n      ((Some v) :when (> v 0) (use-positive v))\n      ((Some v) (use-other v))\n      (None 0))"))
   (includes result "[\"tag\"] === \"Some\"")
   (includes result "> 0"))
 

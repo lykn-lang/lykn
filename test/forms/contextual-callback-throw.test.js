@@ -3,7 +3,7 @@ import { lykn } from "lang/mod.js";
 import { compileLykn } from "../../packages/browser/compiler.js";
 
 const declarations = `
-  (type (Result A E) (Ok :A value) (Err :E error))
+  (type (Result A E) :constructors ((Ok :A value) (Err :E error)))
   (func (map-result A B E)
     :args ((:Result :A :E) result (:function (:A) :B) transform)
     :returns (:Result :B :E)
@@ -43,7 +43,7 @@ Deno.test("nested typed bindings remain local and retain their inferred instance
 
 Deno.test("callback guards invalidate captured and parameter payloads before either arm", () => {
   const prefix = `
-    (type (Parcel T) (Wrap :T item))
+    (type (Parcel T) :constructors ((Wrap :T item)))
     (func (apply A B) :args (:A start (:function (:A) :B) callback) :returns :B :body (callback start))
     (bind (:Parcel :number) packet (Parcel:Wrap 8))`;
   for (const compile of [lykn, compileLykn]) {

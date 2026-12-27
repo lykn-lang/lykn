@@ -593,7 +593,9 @@ mod tests {
 
     #[test]
     fn explicit_type_export_selects_exact_owner_and_emits_v2_aliases() {
-        let unit = strict_unit("(exports (type Box))\n(type Box (Box :number value) Empty)");
+        let unit = strict_unit(
+            "(exports (type Box))\n(type Box :constructors ((Box :number value) Empty))",
+        );
         let checked = emit(&unit, false).expect("checked kernel emits");
         let stripped = emit(&unit, true).expect("stripped kernel emits");
         let checked_js = crate::codegen::emit_module_js(&checked).expect("checked JS emits");
@@ -633,8 +635,8 @@ mod tests {
         let unit = strict_unit(
             "(exports (type Readonly) (type Partner))\n\
              (bind \\u005f_lykn_adt_v1_brand 0)\n\
-             (type Readonly (Read :string value))\n\
-             (type Partner (PartnerCase :number value))",
+             (type Readonly :constructors ((Read :string value)))\n\
+             (type Partner :constructors ((PartnerCase :number value)))",
         );
         let declarations = crate::emitter::dts::emit_dts_module(&unit, "owners.lykn").0;
         assert_eq!(
@@ -664,8 +666,9 @@ mod tests {
 
     #[test]
     fn public_dts_quotes_unicode_escaped_runtime_case_and_field_keys() {
-        let unit =
-            strict_unit(r"(type Outcome (\u0041 :number \u0076alue)) (exports (type Outcome))");
+        let unit = strict_unit(
+            r"(type Outcome :constructors ((\u0041 :number \u0076alue))) (exports (type Outcome))",
+        );
         let declarations = crate::emitter::dts::emit_dts_module(&unit, "escaped.lykn").0;
         assert!(
             declarations.contains(r#"readonly tag: "\\u0041""#),
@@ -689,7 +692,7 @@ mod tests {
     #[test]
     fn public_case_type_aliases_are_outside_constructor_parameter_scopes() {
         let unit = strict_unit(
-            "(type Capture (Made :number __lykn_adt_v1_brand :number __lykn_adt_v1_owner_Capture))\n\
+            "(type Capture :constructors ((Made :number __lykn_adt_v1_brand :number __lykn_adt_v1_owner_Capture)))\n\
              (exports (type Capture))",
         );
         let declarations = crate::emitter::dts::emit_dts_module(&unit, "capture.lykn").0;
@@ -708,8 +711,8 @@ mod tests {
     #[test]
     fn public_owner_captures_use_emitted_names_at_type_boundaries() {
         let unit = strict_unit(
-            "(type item-type (Item :number value))\n\
-             (type Envelope (Wrap :item-type item))\n\
+            "(type item-type :constructors ((Item :number value)))\n\
+             (type Envelope :constructors ((Wrap :item-type item)))\n\
              (func bounce :args (:item-type value) :returns :item-type :body value)\n\
              (bind :item-type saved (Item 3))\n\
              (exports (type item-type) (type Envelope) bounce saved)",
@@ -738,8 +741,8 @@ mod tests {
 
     #[test]
     fn qualified_owner_tokens_are_stable_across_fresh_analyses() {
-        let source = "(type Label (Text :string value))\n\
-                     (type Author (Text :string value))\n\
+        let source = "(type Label :constructors ((Text :string value)))\n\
+                     (type Author :constructors ((Text :string value)))\n\
                      (bind sample (obj :label (Label:Text \"l\") :author (Author:Text \"a\")))\n\
                      (match sample\n\
                        ((obj :label (Label:Text label) :author (Author:Text author))\n\

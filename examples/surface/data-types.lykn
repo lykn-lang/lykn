@@ -3,10 +3,10 @@
 (import "@lykn/consl" consl)
 
 ;; --- Local Option and Result families ---
-(type Option (Some :any value) None)
+(type Option :constructors ((Some :any value) None))
 (type Result
-  (Ok :Option value)
-  (Err :string error))
+  :constructors ((Ok :Option value)
+                 (Err :string error)))
 
 (func unwrap-or
   :args (:any opt :any fallback)
@@ -22,8 +22,8 @@
 ;; --- Result ---
 
 (type Outcome
-  (Success :string message)
-  (Failure :string reason :number code))
+  :constructors ((Success :string message)
+                 (Failure :string reason :number code)))
 
 (func describe-outcome
   :args (:any outcome)
@@ -40,8 +40,8 @@
 ;; --- Tree (recursive ADT) ---
 
 (type Tree
-  (Leaf :any value)
-  (Node :any left :any right))
+  :constructors ((Leaf :any value)
+                 (Node :any left :any right)))
 
 (func tree-sum
   :args (:any tree)

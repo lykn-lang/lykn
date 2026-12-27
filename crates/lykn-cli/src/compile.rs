@@ -863,7 +863,7 @@ mod tests {
     #[test]
     fn compile_source_type_and_match() {
         let source = r#"
-(type Color Red Green Blue)
+(type Color :constructors (Red Green Blue))
 (bind c Red)
 (bind name (match c
     (Red "red")
@@ -1668,7 +1668,7 @@ mod tests {
             assert!(error.to_string().contains(expected), "{error}");
             assert!(!error.to_string().contains("panicked"), "{error}");
         }
-        let with_adt = "(type Reading (Reading :number value)) (func outer :args () :body (func (f A) :args () :body 1) 42)";
+        let with_adt = "(type Reading :constructors ((Reading :number value))) (func outer :args () :body (func (f A) :args () :body 1) 42)";
         let error = match check_strict(with_adt, path) {
             Err(error) => error,
             Ok(()) => panic!("nested invalid head with ADT unexpectedly passed"),
@@ -1681,7 +1681,7 @@ mod tests {
         );
 
         for source in [
-            "(type Example (func :number x) Missing)",
+            "(type Example :constructors ((func :number x) Missing))",
             "(kernel:function f (func) (return func))",
             "(let (func (+ 20 22)) (console:log func))",
             "(func outer :args () :body (quote (func)) 42)",
@@ -2038,7 +2038,7 @@ mod tests {
 
     #[test]
     fn strict_check_and_stripped_compile_validate_before_emission_but_lax_routes_do_not() {
-        let source = "(type Label (Text :string value))\n(Label:Missing \"value\")";
+        let source = "(type Label :constructors ((Text :string value)))\n(Label:Missing \"value\")";
         let strict_path = Path::new("qualified-call.lykn");
         for strip_assertions in [false, true] {
             let error = compile_source(source, Some(strict_path), strip_assertions, true)
@@ -2054,7 +2054,7 @@ mod tests {
         let first_failure = compile_source(source, Some(strict_path), false, true)
             .expect_err("first invalid compile fails");
         compile_source(
-            "(type Label (Text :string value))\n(Label:Text \"valid\")",
+            "(type Label :constructors ((Text :string value)))\n(Label:Text \"valid\")",
             Some(strict_path),
             false,
             true,
@@ -2080,7 +2080,7 @@ mod tests {
 
     #[test]
     fn strict_active_case_export_fails_in_check_and_both_compile_modes() {
-        let source = "(type Outcome (Accepted :number value) Rejected)\n\
+        let source = "(type Outcome :constructors ((Accepted :number value) Rejected))\n\
                       (bind useOutcome (Outcome:Accepted 7))\n\
                       (exports Accepted)";
         let path = Path::new("active-case-export.lykn");
@@ -2115,11 +2115,11 @@ mod tests {
     fn strict_parametric_declarations_validate_and_erase_across_check_and_compile_modes() {
         let path = Path::new("parametric-types.lykn");
         let source = concat!(
-            "(type (List T) Nil (Cons :T head (:List :T) tail))\n",
-            "(type (Option T) (Some :T value) None)\n",
-            "(type (Envelope T) (Nested (:Option :T) value))\n",
-            "(type (Pair A B) (Left :A value) (Right :B value))",
-            "\n(type (One X) (Value :X value))\n(type (Two Y) (Value :Y value))",
+            "(type (List T) :constructors (Nil (Cons :T head (:List :T) tail)))\n",
+            "(type (Option T) :constructors ((Some :T value) None))\n",
+            "(type (Envelope T) :constructors ((Nested (:Option :T) value)))\n",
+            "(type (Pair A B) :constructors ((Left :A value) (Right :B value)))",
+            "\n(type (One X) :constructors ((Value :X value)))\n(type (Two Y) :constructors ((Value :Y value)))",
         );
 
         check_strict(source, path).expect("declaration-only generic module checks");
@@ -2145,89 +2145,97 @@ mod tests {
         let cases = [
             (
                 "duplicate binder",
-                "(type (Pair T T) (Both :T left :T right))",
+                "(type (Pair T T) :constructors ((Both :T left :T right)))",
                 "head",
             ),
             (
                 "qualified binder",
-                "(type (Box T.X) (Wrap :number value))",
+                "(type (Box T.X) :constructors ((Wrap :number value)))",
                 "head",
             ),
             (
                 "built-in owner",
-                "(type (number T) (Wrap :T value))",
+                "(type (number T) :constructors ((Wrap :T value)))",
                 "head",
             ),
             (
                 "built-in parameter",
-                "(type (Box number) (Wrap :number value))",
+                "(type (Box number) :constructors ((Wrap :number value)))",
                 "head",
             ),
             (
                 "wildcard binder",
-                "(type (Box _) (Wrap :number value))",
+                "(type (Box _) :constructors ((Wrap :number value)))",
                 "head",
             ),
-            ("unbound field", "(type (Box T) (Wrap :U value))", "field"),
+            (
+                "unbound field",
+                "(type (Box T) :constructors ((Wrap :U value)))",
+                "field",
+            ),
             (
                 "bare generic owner",
-                "(type (Option T) (Some :T value) None) (type (Box A) (Wrap :Option value))",
+                "(type (Option T) :constructors ((Some :T value) None)) (type (Box A) :constructors ((Wrap :Option value)))",
                 "field",
             ),
             (
                 "wrong arity",
-                "(type (Pair T E) (Both :T left :E right)) (type (Box A) (Wrap (:Pair :A) value))",
+                "(type (Pair T E) :constructors ((Both :T left :E right))) (type (Box A) :constructors ((Wrap (:Pair :A) value)))",
                 "application",
             ),
-            ("void field", "(type (Box T) (Wrap :void value))", "field"),
+            (
+                "void field",
+                "(type (Box T) :constructors ((Wrap :void value)))",
+                "field",
+            ),
             (
                 "duplicate field",
-                "(type (Box T) (Wrap :T value :T value))",
+                "(type (Box T) :constructors ((Wrap :T value :T value)))",
                 "field",
             ),
             (
                 "normalized case collision",
-                "(type (Box T) (Wrap-item :T x) (WrapItem :T y))",
+                "(type (Box T) :constructors ((Wrap-item :T x) (WrapItem :T y)))",
                 "owner",
             ),
             (
                 "primitive application",
-                "(type (Box T) (Wrap (:number :T) value))",
+                "(type (Box T) :constructors ((Wrap (:number :T) value)))",
                 "application",
             ),
             (
                 "parameter application",
-                "(type (Box T) (Wrap (:T :number) value))",
+                "(type (Box T) :constructors ((Wrap (:T :number) value)))",
                 "application",
             ),
             (
                 "nonregular recursion",
-                "(type (Box T) (Wrap (:Box :number) value))",
+                "(type (Box T) :constructors ((Wrap (:Box :number) value)))",
                 "recursion",
             ),
             (
                 "mutual recursion",
-                "(type (Left T) (L (:Right :T) value)) (type (Right T) (R (:Left :T) value))",
+                "(type (Left T) :constructors ((L (:Right :T) value))) (type (Right T) :constructors ((R (:Left :T) value)))",
                 "cycle",
             ),
             (
                 "inline export",
-                "(export (type (Box T) (Wrap :T value)))",
+                "(export (type (Box T) :constructors ((Wrap :T value))))",
                 "module",
             ),
             (
                 "nested declaration",
-                "(func outer :args () :body (type (Box T) (Wrap :T value)) 42)",
+                "(func outer :args () :body (type (Box T) :constructors ((Wrap :T value))) 42)",
                 "module",
             ),
             (
                 "macro-produced declaration",
-                "(macro preserve (form) form) (preserve (type (Box T) (Wrap :T value)))",
+                "(macro preserve (form) form) (preserve (type (Box T) :constructors ((Wrap :T value))))",
                 "module",
             ),
             (
                 "macro-produced declaration alongside direct owner",
-                "(type (Box T) (Wrap :T value)) (macro preserve (form) form) (preserve (type (Other U) (Another :U value)))",
+                "(type (Box T) :constructors ((Wrap :T value))) (macro preserve (form) form) (preserve (type (Other U) (Another :U value)))",
                 "module",
             ),
         ];
@@ -2258,7 +2266,7 @@ mod tests {
         }
 
         let ordinary_macro_and_direct_owner = "(macro preserve (form) form)\n\
-            (type (Box T) (Wrap :T value))\n\
+            (type (Box T) :constructors ((Wrap :T value)))\n\
             (bind box (Box:Wrap 42))\n\
             (console:log box:value)";
         check_strict(ordinary_macro_and_direct_owner, path)
@@ -2275,7 +2283,8 @@ mod tests {
     #[test]
     fn strict_parametric_modules_preserve_co_declared_monomorphic_types() {
         let path = Path::new("mixed-type-declarations.lykn");
-        let source = "(type (Box T) (Wrap :T value))\n(type Color Red Blue)";
+        let source =
+            "(type (Box T) :constructors ((Wrap :T value)))\n(type Color :constructors (Red Blue))";
         let (javascript, declarations, _) =
             compile_source_with_dts(source, Some(path), false, false)
                 .expect("generic and monomorphic declarations coexist");
@@ -2306,7 +2315,7 @@ mod tests {
     fn strict_parametric_module_keeps_ordinary_code_and_shadowed_bind() {
         let path = Path::new("mixed-parametric-source.lykn");
         let source = concat!(
-            "(type (Option T) (Some :T value) None)\n",
+            "(type (Option T) :constructors ((Some :T value) None))\n",
             "(bind (:Option :number) present (Option:Some 42))\n",
             "(func test :args (:function bind) :body (bind #a(42)))\n",
             "(console:log (test (fn (:array values) (get values 0))))",
@@ -2333,9 +2342,9 @@ mod tests {
     fn checked_applied_callable_parameters_keep_nominal_and_fixed_field_guards() {
         use std::process::Command;
 
-        let source = "(type (Option T) (Some :T value) None)\n\
-                      (type (Result T E) (Ok :T value) (Err :E error))\n\
-                      (type (Box T) (Wrap :number id :T value))\n\
+        let source = "(type (Option T) :constructors ((Some :T value) None))\n\
+                      (type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
+                      (type (Box T) :constructors ((Wrap :number id :T value)))\n\
                       (func accept-some :args ((:Option :number) item) :body item)\n\
                       (func accept-ok :args ((:Result :number :string) item) :body item)\n\
                       (func accept-err :args ((:Result :number :string) item) :body item)\n\
@@ -2396,7 +2405,7 @@ mod tests {
 
     #[test]
     fn none_conditional_payload_conflict_remains_primary_in_all_native_routes() {
-        let source = "(type (Option T) (Some :T value) None)\n\
+        let source = "(type (Option T) :constructors ((Some :T value) None))\n\
                       (bind (:Option :string) value (? (Boolean 1) Option:None (Option:Some 42)))";
         let path = Path::new("none-conflict.lykn");
         let checked =
@@ -2430,8 +2439,13 @@ mod tests {
             ),
             "ordinary source must bypass the pre-expansion resolver preflight"
         );
-        let legacy = compile_source_lax("(type (Box T) (Wrap :T value))", Some(path), false, false)
-            .expect_err("lax route retains the legacy generic-head rejection");
+        let legacy = compile_source_lax(
+            "(type (Box T) :constructors ((Wrap :T value)))",
+            Some(path),
+            false,
+            false,
+        )
+        .expect_err("lax route retains the legacy generic-head rejection");
         assert!(
             legacy
                 .to_string()
@@ -2459,20 +2473,20 @@ mod tests {
     fn default_freezes_flat_and_qualified_cases_with_lexical_aliases() {
         let path = Path::new("immutable-default.lykn");
         for source in [
-            "(type Reading (Recorded :number measurement)) (bind value (Recorded 1)) (bind alias value) (set! alias:measurement 2)",
-            "(type Reading (Recorded :number measurement)) (bind value (Reading:Recorded 1)) (bind alias value) (set! alias:measurement 2)",
-            "(type Reading (Recorded :number measurement)) (bind alias Reading) (set! alias:Recorded 2)",
-            "(type Reading (Recorded :number measurement) Missing) (set! Reading:Missing:tag \"Other\")",
-            "(type Reading (Recorded :number measurement) Missing) (bind empty Reading:Missing) (set! empty:tag \"Other\")",
-            "(type Reading (Recorded :number measurement) Missing) (set! Missing:tag \"Other\")",
-            "(type Reading (Recorded :number measurement)) (set-symbol! (Recorded 1) \"measurement\" 2)",
-            "(type Reading (Recorded :number measurement)) (set-symbol! (Reading:Recorded 1) \"measurement\" 2)",
-            "(type Box Empty) (bind item Empty) (delete item:tag)",
-            "(type Box Empty) (bind item Box:Empty) (kernel:delete item:tag)",
-            "(type Box (Item :number value)) (bind item (Item 1)) (+= item:value 2)",
-            "(type Box (Item :number value)) (bind item (Box:Item 1)) (++ item:value)",
-            "(type Box (Item :number value)) (bind item (Box:Item 1)) (kernel:= item:value 2)",
-            "(type Box (Item :number value)) (bind item (Item 1)) (bind nested (fn () (delete item:value)))",
+            "(type Reading :constructors ((Recorded :number measurement))) (bind value (Recorded 1)) (bind alias value) (set! alias:measurement 2)",
+            "(type Reading :constructors ((Recorded :number measurement))) (bind value (Reading:Recorded 1)) (bind alias value) (set! alias:measurement 2)",
+            "(type Reading :constructors ((Recorded :number measurement))) (bind alias Reading) (set! alias:Recorded 2)",
+            "(type Reading :constructors ((Recorded :number measurement) Missing)) (set! Reading:Missing:tag \"Other\")",
+            "(type Reading :constructors ((Recorded :number measurement) Missing)) (bind empty Reading:Missing) (set! empty:tag \"Other\")",
+            "(type Reading :constructors ((Recorded :number measurement) Missing)) (set! Missing:tag \"Other\")",
+            "(type Reading :constructors ((Recorded :number measurement))) (set-symbol! (Recorded 1) \"measurement\" 2)",
+            "(type Reading :constructors ((Recorded :number measurement))) (set-symbol! (Reading:Recorded 1) \"measurement\" 2)",
+            "(type Box :constructors (Empty)) (bind item Empty) (delete item:tag)",
+            "(type Box :constructors (Empty)) (bind item Box:Empty) (kernel:delete item:tag)",
+            "(type Box :constructors ((Item :number value))) (bind item (Item 1)) (+= item:value 2)",
+            "(type Box :constructors ((Item :number value))) (bind item (Box:Item 1)) (++ item:value)",
+            "(type Box :constructors ((Item :number value))) (bind item (Box:Item 1)) (kernel:= item:value 2)",
+            "(type Box :constructors ((Item :number value))) (bind item (Item 1)) (bind nested (fn () (delete item:value)))",
         ] {
             let error = check_strict(source, path).expect_err("known outer write is rejected");
             assert!(
@@ -2480,26 +2494,25 @@ mod tests {
                 "{source}: {error}"
             );
         }
-        let source =
-            "(type Reading (Recorded :object data) Missing) (bind value (Recorded (object (x 1))))";
+        let source = "(type Reading :constructors ((Recorded :object data) Missing)) (bind value (Recorded (object (x 1))))";
         for stripped in [false, true] {
             let js = compile_source(source, Some(path), stripped, true).unwrap();
             assert!(js.contains("ObjectFreeze"), "{js}");
         }
-        let shadowed = "(type Reading (Recorded :number measurement)) (bind value (Recorded 1)) (func change :args (:object value) :returns :void :body (set! value:measurement 2))";
+        let shadowed = "(type Reading :constructors ((Recorded :number measurement))) (bind value (Recorded 1)) (func change :args (:object value) :returns :void :body (set! value:measurement 2))";
         check_strict(shadowed, path).expect("shadowed foreign value remains writable");
         check_strict(
-            "(type Reading (Recorded :object data)) (bind value (Recorded (object (x 1)))) (set! value:data:x 2)",
+            "(type Reading :constructors ((Recorded :object data))) (bind value (Recorded (object (x 1)))) (set! value:data:x 2)",
             path,
         )
         .expect("nested foreign objects remain writable");
         check_strict(
-            "(type Box (Item :object value)) (bind item (Item (object (inner 1)))) (delete item:value:inner)",
+            "(type Box :constructors ((Item :object value))) (bind item (Item (object (inner 1)))) (delete item:value:inner)",
             path,
         )
         .expect("deleting a nested foreign slot remains available");
         check_strict(
-            "(type Box Empty) (bind item Empty) (func change :args (:object item) :returns :void :body (delete item:tag))",
+            "(type Box :constructors (Empty)) (bind item Empty) (func change :args (:object item) :returns :void :body (delete item:tag))",
             path,
         )
         .expect("a shadowed receiver remains foreign");
@@ -2515,7 +2528,7 @@ mod tests {
                 "(reset! item 2)",
             ] {
                 let source = format!(
-                    "(type Box (Item :object data) Empty) (bind item {receiver}) {operation}"
+                    "(type Box :constructors ((Item :object data) Empty)) (bind item {receiver}) {operation}"
                 );
                 let error = check_strict(&source, path).expect_err("frozen value is not a cell");
                 assert!(
@@ -2526,8 +2539,8 @@ mod tests {
         }
         for source in [
             "(bind cell-value (cell 1)) (swap! cell-value (fn (:number previous) previous)) (reset! cell-value 2)",
-            "(type Box (Item :object data)) (bind item (Box:Item (obj :value 1))) (swap! item:data (fn (:any previous) previous))",
-            "(type Box Empty) (bind item Empty) (func change :args (:object item) :returns :void :body (swap! item (fn (:any previous) previous)))",
+            "(type Box :constructors ((Item :object data))) (bind item (Box:Item (obj :value 1))) (swap! item:data (fn (:any previous) previous))",
+            "(type Box :constructors (Empty)) (bind item Empty) (func change :args (:object item) :returns :void :body (swap! item (fn (:any previous) previous)))",
         ] {
             check_strict(source, path).expect("ordinary and nested cells remain writable");
         }
@@ -2536,7 +2549,7 @@ mod tests {
     #[test]
     fn frozen_outer_profile_emits_freeze_only_for_the_selected_owner() {
         let path = Path::new("frozen-outer.lykn");
-        let source = "(type Reading (Recorded :number measurement))";
+        let source = "(type Reading :constructors ((Recorded :number measurement)))";
         check_strict_with_frozen_outer(source, path, "Reading")
             .expect("a direct private monomorphic owner is eligible");
 
@@ -2556,13 +2569,13 @@ mod tests {
     fn frozen_outer_profile_checks_and_erases_one_selected_generic_owner() {
         let path = Path::new("frozen-outer-generic.lykn");
         let source = concat!(
-            "(type (Option T) (Some :T value) None) ",
+            "(type (Option T) :constructors ((Some :T value) None)) ",
             "(bind (:Option :number) number-value (Option:Some 42)) ",
             "(bind number-alias number-value) ",
             "(bind (:Option :number) checked-alias number-alias) ",
             "(bind (:Option :string) empty Option:None) ",
             "(bind (:Option :number) empty-again Option:None) ",
-            "(type Mutable (Cell :number value)) ",
+            "(type Mutable :constructors ((Cell :number value))) ",
             "(bind mutable (Mutable:Cell 1)) (set! mutable:value 2) ",
             "(console:log checked-alias empty empty-again)"
         );
@@ -2599,7 +2612,7 @@ mod tests {
         );
 
         let generic_export = concat!(
-            "(type (Option T) (Some :T value) None) ",
+            "(type (Option T) :constructors ((Some :T value) None)) ",
             "(exports (type Option))"
         );
         assert!(
@@ -2609,7 +2622,7 @@ mod tests {
         );
 
         let invalid_application = concat!(
-            "(type (Option T) (Some :T value) None) ",
+            "(type (Option T) :constructors ((Some :T value) None)) ",
             "(bind (:Option :number) bad (Option:Some \"wrong\"))"
         );
         let error = check_strict_with_frozen_outer(invalid_application, path, "Option")
@@ -2621,7 +2634,7 @@ mod tests {
     fn frozen_outer_profile_rejects_generic_instance_writes_through_aliases() {
         let path = Path::new("frozen-outer-generic-write.lykn");
         let outer_write = concat!(
-            "(type (Box T) (Wrap :T value)) ",
+            "(type (Box T) :constructors ((Wrap :T value))) ",
             "(bind (:Box :number) box (Box:Wrap 1)) ",
             "(bind alias box) (set! alias:value 2)"
         );
@@ -2637,7 +2650,7 @@ mod tests {
     fn frozen_outer_profile_accepts_regular_recursive_generic_owners() {
         let path = Path::new("frozen-outer-recursive-generic.lykn");
         let source = concat!(
-            "(type (List T) (Nil) (Cons :T head (:List :T) tail)) ",
+            "(type (List T) :constructors ((Nil) (Cons :T head (:List :T) tail))) ",
             "(bind (:List :number) values ",
             "(List:Cons 1 (List:Cons 2 List:Nil)))"
         );
@@ -2656,9 +2669,9 @@ mod tests {
     fn frozen_outer_profile_rejects_direct_and_aliased_outer_mutation() {
         let path = Path::new("frozen-outer-write.lykn");
         let cases = [
-            "(type Reading (Recorded :number measurement)) (set! Reading:Recorded 42)",
-            "(type Reading (Recorded :number measurement)) (bind reading (Reading:Recorded 42)) (bind alias reading) (set! alias:measurement 7)",
-            "(type Reading (Recorded :number measurement)) (bind reading (Reading:Recorded 42)) (Object:keys reading) (set! reading:measurement 7)",
+            "(type Reading :constructors ((Recorded :number measurement))) (set! Reading:Recorded 42)",
+            "(type Reading :constructors ((Recorded :number measurement))) (bind reading (Reading:Recorded 42)) (bind alias reading) (set! alias:measurement 7)",
+            "(type Reading :constructors ((Recorded :number measurement))) (bind reading (Reading:Recorded 42)) (Object:keys reading) (set! reading:measurement 7)",
         ];
         for source in cases {
             let error = check_strict_with_frozen_outer(source, path, "Reading")
@@ -2674,7 +2687,7 @@ mod tests {
     fn frozen_outer_profile_allows_nested_referent_mutation_and_rebinding() {
         let path = Path::new("frozen-outer-controls.lykn");
         let source = concat!(
-            "(type Reading (Recorded :object measurement)) ",
+            "(type Reading :constructors ((Recorded :object measurement))) ",
             "(bind reading (Reading:Recorded (obj :grams 7))) ",
             "(set! reading:measurement:grams 8) ",
             "(bind alias reading) (Object:keys alias) ",
@@ -2688,7 +2701,7 @@ mod tests {
     fn frozen_outer_profile_respects_namespace_aliases_and_lexical_shadowing() {
         let path = Path::new("frozen-outer-identity.lykn");
         let aliased_namespace = concat!(
-            "(type Reading (Recorded :number measurement)) ",
+            "(type Reading :constructors ((Recorded :number measurement))) ",
             "(bind Reader Reading) (bind value (Reader:Recorded 1)) ",
             "(set! Reader:Recorded 2)"
         );
@@ -2697,7 +2710,7 @@ mod tests {
         assert!(error.to_string().contains("frozen-outer-v2 forbids writes"));
 
         let shadowed_owner = concat!(
-            "(type Reading (Recorded :number measurement)) ",
+            "(type Reading :constructors ((Recorded :number measurement))) ",
             "(func f :args (:number Reading) :body (set! Reading:measurement 4))"
         );
         check_strict_with_frozen_outer(shadowed_owner, path, "Reading")
@@ -2709,7 +2722,7 @@ mod tests {
         let path = Path::new("frozen-outer-macros.lykn");
         let invoked = concat!(
             "(macro make-value () `(bind item (Reading:Recorded 3))) ",
-            "(type Reading (Recorded :number measurement)) (make-value)"
+            "(type Reading :constructors ((Recorded :number measurement))) (make-value)"
         );
         let error = check_strict_with_frozen_outer(invoked, path, "Reading")
             .expect_err("macro-generated executable source is outside the profile proof");
@@ -2720,7 +2733,7 @@ mod tests {
         );
 
         let unused =
-            reader::read("(macro unrelated () `42) (type Reading (Recorded :number measurement))")
+            reader::read("(macro unrelated () `42) (type Reading :constructors ((Recorded :number measurement)))")
                 .expect("unused macro source parses");
         assert!(
             !contains_user_macro_invocation(&unused),
@@ -2732,7 +2745,7 @@ mod tests {
     fn frozen_outer_facts_are_lexically_scoped_across_local_functions() {
         let path = Path::new("frozen-outer-function-scope.lykn");
         let nested_local = concat!(
-            "(type Reading (Recorded :object measurement) Missing) ",
+            "(type Reading :constructors ((Recorded :object measurement) Missing)) ",
             "(bind recorded (obj :measurement (obj :grams 0))) ",
             "(func make :args () :returns :object :body ",
             "(bind recorded (Reading:Recorded (obj :grams 1))) recorded) ",
@@ -2742,7 +2755,7 @@ mod tests {
             .expect("a local constructor binding must not taint the outer ordinary binding");
 
         let outer_instance = concat!(
-            "(type Reading (Recorded :object measurement) Missing) ",
+            "(type Reading :constructors ((Recorded :object measurement) Missing)) ",
             "(bind shared (obj :grams 0)) ",
             "(bind recorded (Reading:Recorded shared)) ",
             "(func inspect :args (:object recorded) :returns :object :body recorded) ",
@@ -2758,8 +2771,8 @@ mod tests {
     fn frozen_outer_export_uses_v2_abi_and_readonly_payload_types() {
         let path = Path::new("frozen-outer-export.lykn");
         let source = concat!(
-            "(type Reading (Recorded :object measurement) Missing) ",
-            "(type Partner (Made)) ",
+            "(type Reading :constructors ((Recorded :object measurement) Missing)) ",
+            "(type Partner :constructors ((Made))) ",
             "(exports (type Reading) (type Partner))"
         );
         check_strict_with_frozen_outer(source, path, "Reading")
@@ -2809,7 +2822,7 @@ mod tests {
     fn frozen_outer_export_collision_checks_use_the_selected_abi_version() {
         let path = Path::new("frozen-outer-export-collision.lykn");
         let v1_name_is_not_selected = concat!(
-            "(type Reading (Recorded :number measurement)) ",
+            "(type Reading :constructors ((Recorded :number measurement))) ",
             "(bind __lykn_adt_v1_owner_Reading 1) ",
             "(exports (type Reading))"
         );
@@ -2817,7 +2830,7 @@ mod tests {
             .expect("selected Reading emits v2 names, so its old v1 name is ordinary source");
 
         let v2_collision = concat!(
-            "(type Reading (Recorded :number measurement)) ",
+            "(type Reading :constructors ((Recorded :number measurement))) ",
             "(bind __lykn_adt_v2_owner_Reading 1) ",
             "(exports (type Reading))"
         );

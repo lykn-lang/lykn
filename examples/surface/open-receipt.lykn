@@ -1,4 +1,4 @@
-(type (Receipt T) (Issued :T value) Pending)
+(type (Receipt T) :constructors ((Issued :T value) Pending))
 
 (let (response (JSON:parse "{\"tag\":\"Issued\",\"value\":42}"))
   (console:log

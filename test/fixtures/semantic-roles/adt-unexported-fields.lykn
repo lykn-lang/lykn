@@ -1,4 +1,4 @@
-(type T (E :string a :number b))
+(type T :constructors ((E :string a :number b)))
 
 (func f :args (:any x) :body
   (match x

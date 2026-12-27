@@ -3,8 +3,8 @@ import { lykn } from "lang/mod.js";
 import { resetMacros } from "lang/expander.js";
 import { compileLykn } from "../../packages/browser/compiler.js";
 
-const resultType = "(type (Result T E) (Ok :T value) (Err :E error))";
-const optionType = "(type (Option T) (Some :T value) None)";
+const resultType = "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))";
+const optionType = "(type (Option T) :constructors ((Some :T value) None))";
 
 function assertConstructionError(source, message) {
   assertThrows(() => lykn(source), Error, message);
@@ -31,8 +31,8 @@ async function execute(compile, source, options) {
 
 Deno.test("unused generic owners cannot leak flat case bindings", async () => {
   const declarations = `
-    (type (One T) (Value :T x) Empty)
-    (type (Two T) (Value :T y) Empty)
+    (type (One T) :constructors ((Value :T x) Empty))
+    (type (Two T) :constructors ((Value :T y) Empty))
   `;
   const cases = [
     [`(console:log "ok")`, "ok\n"],
@@ -45,7 +45,7 @@ Deno.test("unused generic owners cannot leak flat case bindings", async () => {
        (console:log a:x b:y (= first second) (= first other))`, "42 tea true false\n"],
     [`(bind Value 42) (console:log Value)`, "42\n"],
     [`(bind Value 42) (exports Value) (console:log Value)`, "42\n"],
-    [`(type Legacy (Value :number amount))
+    [`(type Legacy :constructors ((Value :number amount)))
        (bind legacy (Legacy:Value 42)) (console:log legacy:amount)`, "42\n"],
   ];
   for (const compile of [lykn, compileLykn]) {
@@ -247,7 +247,7 @@ Deno.test("guarded reconstruction accounts for fallback effects and redirected h
 Deno.test("nested substitution, direct bindings, and exact normal joins retain instances", () => {
   const source = `${resultType}
     ${optionType}
-    (type (List T) (Nil) (Cons :T head (:List :T) tail))
+    (type (List T) :constructors ((Nil) (Cons :T head (:List :T) tail)))
     (bind (:Option (:Result :number :string)) nested (Option:Some (Result:Ok 42)))
     (bind (:Option :number) first (Option:Some 1))
     (bind copied first)
@@ -295,7 +295,7 @@ Deno.test("nested applied matches check inner coverage and instantiated payload 
       ((Result:Ok Option:None) "no measurement")
       ((Result:Err reason) reason))`;
   const wrongNestedOwner = `${optionType}
-    (type (Foreign T) (Some :T value) None)
+    (type (Foreign T) :constructors ((Some :T value) None))
     ${resultType}
     (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 7)))
     (match reading
@@ -313,7 +313,7 @@ Deno.test("nested applied matches check inner coverage and instantiated payload 
 
 Deno.test("nested coverage preserves product correlation and recursive frontiers", async () => {
   const pair = `${optionType}
-    (type (Pair A B) (Both :A left :B right))
+    (type (Pair A B) :constructors ((Both :A left :B right)))
     (func format-pair :args (:number n :string s) :returns :string :body (template n ":" s))
     (bind (:Pair (:Option :number) (:Option :string)) value
       (Pair:Both (Option:Some 7) (Option:Some "x")))
@@ -324,13 +324,13 @@ Deno.test("nested coverage preserves product correlation and recursive frontiers
         ((Pair:Both Option:None (Option:Some s)) (template "none:" s))
         ((Pair:Both Option:None Option:None) "none:none")))`;
   const diagonalGap = `${optionType}
-    (type (Pair A B) (Both :A left :B right))
+    (type (Pair A B) :constructors ((Both :A left :B right)))
     (bind (:Pair (:Option :number) (:Option :string)) value
       (Pair:Both (Option:Some 7) Option:None))
     (match value
       ((Pair:Both (Option:Some n) (Option:Some s)) (template n ":" s))
       ((Pair:Both Option:None Option:None) "none:none"))`;
-  const recursive = `(type (List T) Nil (Cons :T head (:List :T) tail))
+  const recursive = `(type (List T) :constructors (Nil (Cons :T head (:List :T) tail)))
     (func use-number :args (:number value) :returns :number :body value)
     (bind (:List :number) values (List:Cons 1 (List:Cons 2 List:Nil)))
     (console:log
@@ -338,7 +338,7 @@ Deno.test("nested coverage preserves product correlation and recursive frontiers
         (List:Nil 0)
         ((List:Cons head List:Nil) (use-number head))
         ((List:Cons head (List:Cons next rest)) (use-number next))))`;
-  const recursiveGap = `(type (List T) Nil (Cons :T head (:List :T) tail))
+  const recursiveGap = `(type (List T) :constructors (Nil (Cons :T head (:List :T) tail)))
     (bind (:List :number) values (List:Cons 1 (List:Cons 2 List:Nil)))
     (match values (List:Nil 0) ((List:Cons head List:Nil) head))`;
   const depth = 6;
@@ -349,7 +349,7 @@ Deno.test("nested coverage preserves product correlation and recursive frontiers
   });
   let tailPattern = "_";
   for (let index = 0; index < depth; index++) tailPattern = `(List:Cons _ ${tailPattern})`;
-  const deepComplete = `(type (List T) Nil (Cons :T head (:List :T) tail))
+  const deepComplete = `(type (List T) :constructors (Nil (Cons :T head (:List :T) tail)))
     (bind (:List :number) values (List:Cons 1 (List:Cons 2 List:Nil)))
     (console:log (match values ${[...exactRows, tailPattern].map((pattern) => `(${pattern} 0)`).join(" ")}))`;
   for (const compile of [lykn, compileLykn]) {
@@ -399,7 +399,7 @@ Deno.test("unsupported arithmetic does not establish a generic field type", () =
 
 Deno.test("applied match results require a complete context and retain arm evidence", async () => {
   const source = `${optionType}
-    (type (Reading T) (Recorded :T grams) Missing)
+    (type (Reading T) :constructors ((Recorded :T grams) Missing))
     (bind (:Reading :number) reading (Reading:Recorded 7))
     (bind (:Option :number) result
       (match reading
@@ -410,7 +410,7 @@ Deno.test("applied match results require a complete context and retain arm evide
     assertEquals(await execute(compile, source), "Some\n");
   }
   assertConstructionError(`${optionType}
-    (type (Reading T) (Recorded :T grams) Missing)
+    (type (Reading T) :constructors ((Recorded :T grams) Missing))
     (bind (:Reading :number) reading (Reading:Recorded 7))
     (bind result (match reading
       ((Reading:Recorded grams) (Option:Some grams))
@@ -419,7 +419,7 @@ Deno.test("applied match results require a complete context and retain arm evide
 });
 
 Deno.test("typed match results join direct and prebuilt values from monomorphic subjects", async () => {
-  const direct = `(type Choice Good Bad)
+  const direct = `(type Choice :constructors (Good Bad))
     ${resultType}
     (bind first Choice:Good)
     (bind second Choice:Bad)
@@ -434,7 +434,7 @@ Deno.test("typed match results join direct and prebuilt values from monomorphic 
     (console:log
       (match answer ((Result:Ok value) value) ((Result:Err reason) reason))
       (match failure ((Result:Ok value) value) ((Result:Err reason) reason)))`;
-  const source = `(type Choice (Good :number value) (Bad :string reason))
+  const source = `(type Choice :constructors ((Good :number value) (Bad :string reason)))
     ${resultType}
     (bind (:Result :number :string) ok (Result:Ok 7))
     (bind (:Result :number :string) err (Result:Err "missing"))
@@ -455,12 +455,12 @@ Deno.test("typed match results join direct and prebuilt values from monomorphic 
     assertEquals(await execute(compile, direct), "7 missing\n");
     assertEquals(await execute(compile, source), "7 missing\n");
   }
-  assertConstructionError(`(type Choice Good Bad) ${resultType}
+  assertConstructionError(`(type Choice :constructors (Good Bad)) ${resultType}
     (bind choice Choice:Good)
     (bind (:Result :number :string) result
       (match choice (Choice:Good (Result:Ok 7)) (Choice:Bad (Result:Err 9))))`,
     "payload for 'Result:Err' expects 'string', found 'number'");
-  assertConstructionError(`(type Choice Good Bad) ${resultType}
+  assertConstructionError(`(type Choice :constructors (Good Bad)) ${resultType}
     (bind choice Choice:Good)
     (bind (:Result :number :string) result
       (match choice (Choice:Good (Result:Ok 7))))`, "missing Choice:Bad");
@@ -468,8 +468,8 @@ Deno.test("typed match results join direct and prebuilt values from monomorphic 
 
 Deno.test("joined applied results retain nested alias origins", async () => {
   const source = `${optionType}
-    (type Choice Good Bad)
-    (type (Box T) (Wrap :T item))
+    (type Choice :constructors (Good Bad))
+    (type (Box T) :constructors ((Wrap :T item)))
     (func use-number :args (:number value) :returns :number :body value)
     (bind (:Option :number) first (Option:Some 7))
     (bind (:Option :number) second (Option:Some 8))
@@ -490,7 +490,7 @@ Deno.test("joined applied results retain nested alias origins", async () => {
 
 Deno.test("match result contexts reject stale, wrong, and shadowed arm evidence", () => {
   const prefix = `${resultType} ${optionType}
-    (type Choice (Good :number value) (Bad :string reason))
+    (type Choice :constructors ((Good :number value) (Bad :string reason)))
     (bind choice (Choice:Good 7))
     (bind (:Result :number :string) ok (Result:Ok 7))
     (bind (:Result :string :string) wrong (Result:Ok "bad"))`;
@@ -517,7 +517,7 @@ Deno.test("match result contexts reject stale, wrong, and shadowed arm evidence"
 
 Deno.test("applied match results account for guards and abrupt arms", async () => {
   const source = `${optionType}
-    (type (Reading T) (Recorded :T grams) Missing)
+    (type (Reading T) :constructors ((Recorded :T grams) Missing))
     (bind (:Reading :number) reading (Reading:Recorded 7))
     (bind (:Option :number) result
       (match reading
@@ -529,7 +529,7 @@ Deno.test("applied match results account for guards and abrupt arms", async () =
     assertEquals(await execute(compile, source), "7\n");
   }
   assertConstructionError(`${optionType}
-    (type (Reading T) (Recorded :T grams) Missing)
+    (type (Reading T) :constructors ((Recorded :T grams) Missing))
     (bind (:Reading :number) reading (Reading:Recorded 7))
     (bind (:Option :number) result
       (match reading
@@ -541,9 +541,9 @@ Deno.test("applied match results account for guards and abrupt arms", async () =
 });
 
 Deno.test("abrupt prefixes do not contribute unreachable applied results", async () => {
-  const source = `(type (Choice T) (Left :T n) Right)
+  const source = `(type (Choice T) :constructors ((Left :T n) Right))
     ${optionType}
-    (type (Other T) (Some :T value) None)
+    (type (Other T) :constructors ((Some :T value) None))
     (bind (:Choice :number) choice (Choice:Left 13))
     (bind (:Option :number) answer
       (match choice
@@ -600,7 +600,7 @@ Deno.test("writes invalidate generic payload facts before direct calls", () => {
 
 Deno.test("nested field origins invalidate only the referenced values", async () => {
   const option = optionType;
-  const crate = "(type (Crate T) (Packed (:Option :T) child))";
+  const crate = "(type (Crate T) :constructors ((Packed (:Option :T) child)))";
   const reader = `(func read-number :args ((:Option :number) item) :returns :number :body
     (match item ((Option:Some value) value) (Option:None 0)))`;
   const named = `${option} ${crate} ${reader}
@@ -632,7 +632,7 @@ Deno.test("nested field origins invalidate only the referenced values", async ()
       (if choice (Crate:Packed first) (Crate:Packed second)))
     (Reflect:set first "value" "changed")
     (console:log (match outer ((Crate:Packed inner) (read-number inner)) (_ "fallback")))`;
-  const pair = `${option} (type (Pair T) (Both :T left :T right)) ${reader}
+  const pair = `${option} (type (Pair T) :constructors ((Both :T left :T right))) ${reader}
     (bind left (Option:Some 7))
     (bind right (Option:Some 9))
     (bind (:Pair (:Option :number)) pair (Pair:Both left right))`;
@@ -657,7 +657,7 @@ Deno.test("nested field origins invalidate only the referenced values", async ()
     (Reflect:set outer:child "value" "changed")
     (read-number child)`;
   const deep = `${option} ${crate}
-    (type (Parcel T) (Wrapped (:Crate :T) cargo))
+    (type (Parcel T) :constructors ((Wrapped (:Crate :T) cargo)))
     (func read-number :args ((:Option :number) item) :returns :number :body
       (match item ((Option:Some value) value) (Option:None 0)))
     (func accept-parcel :args ((:Parcel :number) item) :returns :number :body 0)
@@ -778,7 +778,7 @@ Deno.test("match guards invalidate nested payloads without erasing captured prim
       ((Result:Ok Option:None) 0)
       ((Result:Err reason) 0))`;
   const frozenOuter = `${optionType}
-    (type (Box T) (Wrap :T item))
+    (type (Box T) :constructors ((Wrap :T item)))
     (func use-number :args (:number value) :returns :number :body value)
     (bind (:Box (:Option :number)) wrapped (Box:Wrap (Option:Some 7)))
     (console:log (match wrapped
@@ -911,7 +911,7 @@ Deno.test("selected do prefixes preserve effects and abrupt completion", async (
 });
 
 Deno.test("nested do bindings do not escape their scope", async () => {
-  const source = `(type (Pair T) (Both :T left :string right))
+  const source = `(type (Pair T) :constructors ((Both :T left :string right)))
     (bind (:Pair :number) reading (Pair:Both 0 "shadow"))
     (console:log (match reading
       ((Pair:Both grams reason) (do (do (bind grams reason) grams)
@@ -930,7 +930,7 @@ Deno.test("nested do bindings do not escape their scope", async () => {
 });
 
 Deno.test("host writes before reconstruction retain conservative invalidation", async () => {
-  const source = `(type Choice Good Bad) ${optionType} ${resultType}
+  const source = `(type Choice :constructors (Good Bad)) ${optionType} ${resultType}
     (func show-grams :args (:number grams) :returns :string :body (template grams " g"))
     (bind host (obj :grams 0))
     (bind captured host:grams)

@@ -430,9 +430,9 @@ mod tests {
     use crate::type_interfaces::OwnerRef;
 
     const SOURCE: &str = "
-        (type Metadata (Info :object data))
-        (type Reading (Stamped :Metadata meta) Missing)
-        (type Partner (Made :number count))
+        (type Metadata :constructors ((Info :object data)))
+        (type Reading :constructors ((Stamped :Metadata meta) Missing))
+        (type Partner :constructors ((Made :number count)))
         (exports (type Reading) (type Partner))
     ";
 
@@ -561,8 +561,7 @@ mod tests {
 
     #[test]
     fn names_preserve_source_identity_and_validate_real_exports() {
-        let source =
-            "(type Δ-reading (nice-case :string nice-field) (Empty)) (exports (type Δ-reading))";
+        let source = "(type Δ-reading :constructors ((nice-case :string nice-field) (Empty))) (exports (type Δ-reading))";
         let compiler = ProducerCompiler::new();
         let opts = options(
             Profile::FrozenOuter {
@@ -596,14 +595,15 @@ mod tests {
     #[test]
     fn generic_products_preserve_scoped_slots_and_private_closure() {
         let source = "
-            (type (Receipt T) (Issued :T value) Pending)
-            (type (Pair L R) (Both :L left :R right))
+            (type (Receipt T) :constructors ((Issued :T value) Pending))
+            (type (Pair L R) :constructors ((Both :L left :R right)))
             (type (Batch T)
-              (Pack (:Pair :string (:Receipt :T)) data :number count)
+              :constructors
+              ((Pack (:Pair :string (:Receipt :T)) data :number count)
               (Next (:Batch :T) tail)
               (Hidden (:Tag :T) label)
-              Empty)
-            (type (Tag T) (Label :T item))
+               Empty))
+            (type (Tag T) :constructors ((Label :T item)))
             (exports (type Receipt) (type Pair) (type Batch))
         ";
         let compiler = ProducerCompiler::new();
@@ -683,8 +683,8 @@ mod tests {
             },
             Assertions::Checked,
         );
-        let source = "(type (Receipt T) (Issued :T value) Pending)
-            (type Invoice (Billed (:Receipt :number) paid))
+        let source = "(type (Receipt T) :constructors ((Issued :T value) Pending))
+            (type Invoice :constructors ((Billed (:Receipt :number) paid)))
             (exports (type Invoice) (type Receipt))";
         let build = compiler.build(source, &opts).unwrap();
         assert!(
@@ -694,12 +694,12 @@ mod tests {
         );
         assert!(build.javascript().contains("Symbol.for"));
         for invalid in [
-            "(type (Box T) (Wrap (:Box :number) value)) (exports (type Box))",
-            "(type (Pair A B) (Wrap (:Pair :B :A) value)) (exports (type Pair))",
-            "(type (Box T) (Wrap :Free value)) (exports (type Box))",
-            "(type (Box T) (Wrap :T value)) (type (Other U) (Wrap (:Box :U :U) value)) (exports (type Box))",
-            "(type (Box T) (Wrap :T value)) (export (type (Box T) (Wrap :T value)))",
-            "(type (Box T) (Wrap :T value)) (exports Box)",
+            "(type (Box T) :constructors ((Wrap (:Box :number) value))) (exports (type Box))",
+            "(type (Pair A B) :constructors ((Wrap (:Pair :B :A) value))) (exports (type Pair))",
+            "(type (Box T) :constructors ((Wrap :Free value))) (exports (type Box))",
+            "(type (Box T) :constructors ((Wrap :T value))) (type (Other U) :constructors ((Wrap (:Box :U :U) value))) (exports (type Box))",
+            "(type (Box T) :constructors ((Wrap :T value))) (export (type (Box T) :constructors ((Wrap :T value))))",
+            "(type (Box T) :constructors ((Wrap :T value))) (exports Box)",
         ] {
             let mutable = options(Profile::Mutable, Assertions::Checked);
             assert!(compiler.build(invalid, &mutable).is_err(), "{invalid}");
@@ -709,14 +709,15 @@ mod tests {
     #[test]
     fn generic_typescript_and_runtime_products() {
         let source = "
-            (type (Receipt T) (Issued :T value) Pending)
-            (type (Pair L R) (Both :L left :R right))
+            (type (Receipt T) :constructors ((Issued :T value) Pending))
+            (type (Pair L R) :constructors ((Both :L left :R right)))
             (type (Batch T)
-              (Pack (:Pair :string (:Receipt :T)) data :number count)
+              :constructors
+              ((Pack (:Pair :string (:Receipt :T)) data :number count)
               (Next (:Batch :T) tail)
               (Hidden (:Tag :T) label)
-              Empty)
-            (type (Tag T) (Label :T item))
+               Empty))
+            (type (Tag T) :constructors ((Label :T item)))
             (exports (type Receipt) (type Pair) (type Batch))
         ";
         let compiler = ProducerCompiler::new();
@@ -821,28 +822,35 @@ mod tests {
         let opts = options(Profile::Mutable, Assertions::Checked);
         for builtin in ["number", "string", "boolean", "object", "void", "any"] {
             for source in [
-                format!("(type {builtin} (Value)) (type Reading Empty) (exports (type Reading))"),
-                format!("(type {builtin} (Value)) (exports (type {builtin}))"),
-                format!("(type {builtin} (Value)) (exports (type {builtin}) (type {builtin}))"),
+                format!(
+                    "(type {builtin} :constructors ((Value))) (type Reading :constructors (Empty)) (exports (type Reading))"
+                ),
+                format!("(type {builtin} :constructors ((Value))) (exports (type {builtin}))"),
+                format!(
+                    "(type {builtin} :constructors ((Value))) (exports (type {builtin}) (type {builtin}))"
+                ),
             ] {
                 assert!(compiler.build(&source, &opts).is_err(), "{source}");
             }
         }
         assert!(
             compiler
-                .build("(type numbered (Value)) (exports (type numbered))", &opts,)
+                .build(
+                    "(type numbered :constructors ((Value))) (exports (type numbered))",
+                    &opts,
+                )
                 .is_ok()
         );
         assert!(
             compiler
                 .build(
-                    "(type numbered (Value)) (exports (type numbered) (type numbered))",
+                    "(type numbered :constructors ((Value))) (exports (type numbered) (type numbered))",
                     &opts,
                 )
                 .is_err()
         );
         // This restriction belongs only to the producer route.
-        let parsed = reader::read("(type number (Value))").unwrap();
+        let parsed = reader::read("(type number :constructors ((Value)))").unwrap();
         let resolved = resolver::resolve(&parsed);
         let forms = classifier::classify_with_options(
             &resolved,
@@ -969,7 +977,7 @@ mod tests {
             "(macro evil (x) x)",
             "(js:console:log \"effect\")",
             "(bind x (effect))",
-            "(type (Box T) (Wrap :Missing value))",
+            "(type (Box T) :constructors ((Wrap :Missing value)))",
             "(exports Reading)",
         ] {
             assert!(

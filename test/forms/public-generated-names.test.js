@@ -794,7 +794,7 @@ Deno.test("late completion ICU and lazy invocation preserve private identities",
     "5 items\n",
   );
   await executeModule(
-    lykn(`(type Sample (Sample :number _))
+    lykn(`(type Sample :constructors ((Sample :number _)))
     (bind result (Sample 7))
     (console:log (get result "_") (get (obj :_ 1) "_"))`),
     "7 1\n",

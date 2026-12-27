@@ -4030,7 +4030,7 @@ mod tests {
     use crate::{classifier, reader, resolver};
 
     const S25_REGION_SUITE_SOURCE: &str = r#"
-(type Shape (Filled :number amount) Empty)
+(type Shape :constructors ((Filled :number amount) Empty))
 (bind root-value (match (Filled 1) ((Filled amount) amount) (Empty 0)))
 (bind let-value (let (value (match (Filled 2) ((Filled amount) amount) (Empty 0))) value))
 (bind call-value (+ 3 (match (Filled 4) ((Filled amount) amount) (Empty 0))))
@@ -4062,7 +4062,7 @@ mod tests {
 
     #[test]
     fn strict_fielded_binding_carries_qualified_owner_to_its_match() {
-        let source = "(type Choice (Alpha :number value) (Beta :number value))\n\
+        let source = "(type Choice :constructors ((Alpha :number value) (Beta :number value)))\n\
                      (func partial :args () :returns :any :body\n\
                        (do (bind selected (Choice:Beta 29))\n\
                            (match selected ((Choice:Alpha value) value))))";
@@ -4091,7 +4091,7 @@ mod tests {
     #[test]
     fn explicit_any_match_with_constructor_rows_requires_source_fallback() {
         let failure = analyze_source(
-            "(type Shape (Filled :number amount) Empty)\n\
+            "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (func inspect :args (:any response) :returns :any\n\
                :body (match response ((Filled amount) amount) (Empty 0)))",
         )
@@ -4176,7 +4176,7 @@ mod tests {
     #[test]
     fn explicit_any_requirement_survives_closed_proof_invalidation() {
         let failure = analyze_source(
-            "(type Shape (Filled :number amount) Empty)\n\
+            "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (func inspect :args (:any response) :returns :any\n\
                :body (match response ((Filled amount) amount) (Empty 0)))\n\
              (eval \"runtime mutation\")",
@@ -4408,7 +4408,7 @@ mod tests {
 
     #[test]
     fn qualified_direct_producer_uses_captured_pattern_linkage() {
-        let source = "(type First Away (Here :string name))\n\
+        let source = "(type First :constructors (Away (Here :string name)))\n\
                      (bind alias First)\n\
                      (match (First:Here \"hello\")\n\
                        ((alias:Here name) name)\n\
@@ -4448,7 +4448,7 @@ mod tests {
     #[test]
     fn fresh_local_fielded_constructor_uses_full_declared_owner_family() {
         let observation = observe(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (match (Filled 7) ((Filled value) value))",
         );
         let SubjectProof::Proven { .. } = observation.proof else {
@@ -4470,7 +4470,7 @@ mod tests {
     #[test]
     fn aliases_shadowed_producers_and_tag_collisions_are_unproved() {
         let (forms, inputs) = collected(
-            "(type Shape (Filled :string tag) Empty)\n\
+            "(type Shape :constructors ((Filled :string tag) Empty))\n\
              (match (Filled \"x\") ((Filled value) value))",
         );
         let form = forms.get(1).expect("match form");
@@ -4482,7 +4482,7 @@ mod tests {
             SubjectProof::Unproved(UnprovedReason::UnsafeRepresentation)
         );
 
-        let source = "(type Shape (Filled :number value) Empty)\n\
+        let source = "(type Shape :constructors ((Filled :number value) Empty))\n\
                       (match (Filled 7) ((Filled value) value))";
         let (forms, inputs) = collected(source);
         let mut scope = ProducerScope::default();
@@ -4495,7 +4495,7 @@ mod tests {
         );
 
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (bind before (match (Filled 1) ((Filled value) value) (Empty 0)))\n\
              (bind Filled (fn (amount) (obj :tag \"Foreign\" :amount amount)))",
         );
@@ -4507,7 +4507,7 @@ mod tests {
         );
 
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (bind Other 1)\n\
              (bind result (match (Filled 1) ((Filled value) value)))",
         );
@@ -4519,8 +4519,8 @@ mod tests {
     #[test]
     fn pattern_rows_do_not_change_the_proved_full_owner_domain() {
         let observation = observe(
-            "(type Shape (Filled :number value) Empty)\n\
-             (type Stoplight Red Green)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
+             (type Stoplight :constructors (Red Green))\n\
              (match (Filled 7) (Red 1) (Green 2))",
         );
         assert!(matches!(observation.proof, SubjectProof::Proven { .. }));
@@ -4537,8 +4537,8 @@ mod tests {
     #[test]
     fn live_proved_match_emits_one_authoritative_wrong_owner_error() {
         let (forms, _) = collected(
-            "(type Shape (Filled :number value) Empty)\n\
-             (type Stoplight Red Green)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
+             (type Stoplight :constructors (Red Green))\n\
              (match (Filled 7) (Red 1) (Empty 0))",
         );
         let expected_span = match &forms[2] {
@@ -4574,7 +4574,7 @@ mod tests {
     #[test]
     fn live_proved_match_requires_an_unguarded_full_owner_family() {
         let (forms, _) = collected(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (bind result (match (Filled 7)\n\
                ((Filled value) :when true value)\n\
                (Empty :when true 0)))",
@@ -4592,7 +4592,7 @@ mod tests {
     #[test]
     fn later_opaque_effect_discards_provisional_nested_diagnostics() {
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (bind result (match (Filled 7) ((Filled value) value)))\n\
              (func inspect :args () :returns :any\n\
                :body (eval \"Filled = (value) => ({ tag: 'Foreign', value });\"))",
@@ -4610,14 +4610,14 @@ mod tests {
     #[test]
     fn full_owner_query_pads_omitted_payload_and_rejects_zero_field_producers() {
         let tag_only = observe(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (match (Filled 7) (Filled 1) (Empty 0))",
         );
         assert!(matches!(tag_only.proof, SubjectProof::Proven { .. }));
         assert!(tag_only.missing.is_empty());
 
         let singleton = observe(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (match (Empty) (Filled 1) (Empty 0))",
         );
         assert_eq!(
@@ -4629,7 +4629,7 @@ mod tests {
     #[test]
     fn verified_own_tag_and_payload_observations_preserve_proof_without_coverage_credit() {
         let observed = observe(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (match (Filled 7) ((obj :tag \"Filled\" :value value) value))",
         );
         assert!(matches!(observed.proof, SubjectProof::Proven { .. }));
@@ -4643,14 +4643,14 @@ mod tests {
         );
 
         let tag_binding = observe(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (match (Filled 7) ((obj :tag tag) tag))",
         );
         assert!(matches!(tag_binding.proof, SubjectProof::Proven { .. }));
         assert_eq!(tag_binding.missing.len(), 2);
 
         let inherited_or_unknown = observe(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (match (Filled 7) ((obj :toString method) method))",
         );
         assert_eq!(
@@ -4659,7 +4659,7 @@ mod tests {
         );
 
         let setter_like = observe(
-            "(type Shape (Filled :number __proto__) Empty)\n\
+            "(type Shape :constructors ((Filled :number __proto__) Empty))\n\
              (match (Filled 7) ((obj :__proto__ value) value))",
         );
         assert_eq!(
@@ -4668,7 +4668,7 @@ mod tests {
         );
 
         let constructor_payload = observe(
-            "(type Shape (Filled :number __proto__) Empty)\n\
+            "(type Shape :constructors ((Filled :number __proto__) Empty))\n\
              (match (Filled 7) ((Filled value) value))",
         );
         assert_eq!(
@@ -4680,7 +4680,7 @@ mod tests {
     #[test]
     fn visitor_paths_separate_form_call_and_conditional_children() {
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (bind result (+\n\
                (match (Filled 1) ((Filled value) value))\n\
                (match (Filled 2) ((Filled value) value))))\n\
@@ -4719,7 +4719,7 @@ mod tests {
     #[test]
     fn visitor_reaches_let_loop_function_and_class_regions() {
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (bind from-let (let (value (match (Filled 1) ((Filled n) n))) value))\n\
              (while false (match (Filled 2) ((Filled n) n)))\n\
              (for-of item #a(1 2) (match (Filled 3) ((Filled n) n)))\n\
@@ -4746,7 +4746,7 @@ mod tests {
     #[test]
     fn statement_class_field_match_is_observed_but_has_a_writer_runtime_boundary() {
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number amount) Empty)\n\
+            "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (class Worker ()\n\
                (field value (match (Filled 16) ((Filled amount) amount) (Empty 0)))\n\
                (read () (match (Filled 17) ((Filled amount) amount) (Empty 0))))",
@@ -4773,7 +4773,7 @@ mod tests {
     #[test]
     fn class_expression_field_match_remains_a_retained_region() {
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number amount) Empty)\n\
+            "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (bind Worker (class-expr ()\n\
                (field value (match (Filled 16) ((Filled amount) amount) (Empty 0)))))",
         );
@@ -4786,7 +4786,7 @@ mod tests {
     #[test]
     fn native_visitor_keeps_sibling_and_nested_occurrences_unique() {
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (bind result (+\n\
                (match (Filled 1) ((Filled value) value))\n\
                (match (Filled 2) ((Filled value) value))))\n\
@@ -4833,7 +4833,7 @@ mod tests {
     #[test]
     fn visitor_ignores_raw_default_but_visits_contracts_and_opaque_guard_children() {
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number amount) Empty)\n\
+            "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (func inspect :args ((default :number result\n\
                (match (Filled 7) ((Filled amount) amount) (Empty 0))))\n\
                :returns :number :body result)",
@@ -4841,7 +4841,7 @@ mod tests {
         assert!(observe_forms(&forms, &inputs).is_empty());
 
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (func inspect :args () :returns :number\n\
                :pre (match (Filled 1) ((Filled value) true) (Empty false))\n\
                :post (match (Filled 2) ((Filled value) true) (Empty false))\n\
@@ -4851,7 +4851,7 @@ mod tests {
         assert_eq!(contracts.len(), 2, "{contracts:#?}");
 
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number value) Empty)\n\
+            "(type Shape :constructors ((Filled :number value) Empty))\n\
              (match (Filled 7)\n\
                (whole :when (match (Filled 8) ((Filled value) value)) 0)\n\
                ((Filled value) value)\n\
@@ -4899,7 +4899,7 @@ mod tests {
     #[test]
     fn genuine_eval_in_nested_executable_regions_is_a_unit_wide_barrier() {
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number amount) Empty)\n\
+            "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (bind before (match (Filled 1) ((Filled value) value) (Empty 0)))\n\
              (func inspect :args () :returns :number\n\
                :body (if true (eval \"Filled = (amount) => ({ tag: 'Foreign', amount });\")))\n\
@@ -4912,7 +4912,7 @@ mod tests {
         }));
 
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number amount) Empty)\n\
+            "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (func inspect :args ((default :any ignored\n\
                (eval \"Filled = (amount) => ({ tag: 'Foreign', amount });\")))\n\
                :returns :number :body\n\
@@ -4926,7 +4926,7 @@ mod tests {
         );
 
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number amount) Empty)\n\
+            "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (func inspect :args (:any eval) :returns :number\n\
                :body (eval \"Filled = (amount) => ({ tag: 'Foreign', amount });\"))\n\
              (bind safe (match (Filled 4) ((Filled value) value) (Empty 0)))",
@@ -4941,7 +4941,7 @@ mod tests {
 
     #[test]
     fn emitted_raw_compound_assignment_invalidates_constructor_proofs() {
-        let source = "(type Shape (Filled :number amount) Empty)\n\
+        let source = "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (bind result (match (Filled 7) ((Filled amount) amount) (Empty 0)))\n\
              (kernel:function replaceProducer ()\n\
                (&&= Filled (fn (:number amount) (obj :tag \"Foreign\" :amount amount))))\n\
@@ -4955,7 +4955,7 @@ mod tests {
             "{source}"
         );
 
-        let default_write = "(type Shape (Filled :number amount) Empty)\n\
+        let default_write = "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (func foreign :args (:number amount) :returns :any\n\
                :body (obj :tag \"Foreign\" :amount amount))\n\
              (func replaceProducer\n\
@@ -4977,7 +4977,7 @@ mod tests {
     #[test]
     fn later_same_region_bindings_shadow_captured_closures_but_not_defaults_or_escaped_names() {
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number amount) Empty)\n\
+            "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (func inspect :args () :returns :number :body\n\
                (func deferred :args () :returns :number\n\
                  :body (match (Filled 7) ((Filled amount) amount) (Empty 0)))\n\
@@ -4992,7 +4992,7 @@ mod tests {
         );
 
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number amount) Empty)\n\
+            "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (func inspect :args () :returns :number :body\n\
                (func deferred :args () :returns :number\n\
                  :body (match (Filled 7) ((Filled amount) amount) (Empty 0)))\n\
@@ -5005,7 +5005,7 @@ mod tests {
         assert!(matches!(observations[0].proof, SubjectProof::Proven { .. }));
 
         let (forms, inputs) = collected(
-            "(type Shape (Filled :number amount) Empty)\n\
+            "(type Shape :constructors ((Filled :number amount) Empty))\n\
              (func inspect :args ((default :any deferred\n\
                (fn () (match (Filled 7) ((Filled amount) amount) (Empty 0)))))\n\
                :returns :number :body\n\
@@ -5018,7 +5018,7 @@ mod tests {
 
     #[test]
     fn actual_macro_expansion_keeps_zero_span_occurrences_distinct() {
-        let source = "(type Shape (Filled :number value) Empty)\n\
+        let source = "(type Shape :constructors ((Filled :number value) Empty))\n\
                       (macro only-filled (target)\n\
                         `(match ,target ((Filled value) value)))\n\
                       (bind first (only-filled (Filled 1)))\n\

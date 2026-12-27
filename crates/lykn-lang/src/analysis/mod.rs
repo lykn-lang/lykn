@@ -3035,7 +3035,7 @@ mod tests {
                "caseExports":{"Local":"__lykn_adt_v1_case_Label_Local"}}]}
           ]}"#).expect("valid graph");
         let source = r#"(import "./dep.js" ((alias Label remote)))
-            (type Label Local) (exports (type Label))
+            (type Label :constructors (Local)) (exports (type Label))
             (bind local-value Label:Local) (bind remote-value remote:Remote)"#;
         let parsed = crate::reader::read(source).expect("source reads");
         let resolved = crate::resolver::resolve(&parsed);
@@ -3101,8 +3101,8 @@ mod tests {
 
     #[test]
     fn exported_frozen_outer_profile_keeps_generic_owner_exports_deferred() {
-        let parsed =
-            crate::reader::read("(type (Option T) (Some :T value) None)").expect("source reads");
+        let parsed = crate::reader::read("(type (Option T) :constructors ((Some :T value) None))")
+            .expect("source reads");
         let resolved = crate::resolver::resolve(&parsed);
         let mut forms = crate::classifier::classify_with_options(
             &resolved,
@@ -3133,9 +3133,9 @@ mod tests {
     #[test]
     fn strict_parametric_graph_retains_forward_owner_and_ordered_slots() {
         let unit = analyze_strict_source_text(
-            "(type (Envelope A B) (Nested (:Option :A) value))\n\
-             (type (Sibling A) (Nested (:Option :A) value))\n\
-             (type (Option T) (Some :T value) None)",
+            "(type (Envelope A B) :constructors ((Nested (:Option :A) value)))\n\
+             (type (Sibling A) :constructors ((Nested (:Option :A) value)))\n\
+             (type (Option T) :constructors ((Some :T value) None))",
         )
         .expect("acyclic forward generic owners analyze");
         let graph = unit
@@ -3181,9 +3181,10 @@ mod tests {
 
     #[test]
     fn public_type_export_resolves_exact_local_owner_and_rejects_removed_case_exports() {
-        let selected =
-            analyze_strict_source_text("(exports (type Outcome))\n(type Outcome (Accepted))")
-                .expect("forward exact local type requests are valid");
+        let selected = analyze_strict_source_text(
+            "(exports (type Outcome))\n(type Outcome :constructors ((Accepted)))",
+        )
+        .expect("forward exact local type requests are valid");
         assert!(selected.public_local_type_at(1));
         assert!(selected.active_local_type_at(1));
 
@@ -3196,7 +3197,7 @@ mod tests {
         );
 
         let repeated = analyze_strict_source_text(
-            "(type Outcome (Accepted))\n(exports (type Outcome))\n(exports (type Outcome))",
+            "(type Outcome :constructors ((Accepted)))\n(exports (type Outcome))\n(exports (type Outcome))",
         )
         .expect_err("duplicate type requests across forms are rejected");
         assert!(
@@ -3206,7 +3207,7 @@ mod tests {
         );
 
         let mixed = analyze_strict_source_text(
-            "(type Outcome (Accepted))\n(exports (type Outcome))\n(exports Accepted)",
+            "(type Outcome :constructors ((Accepted)))\n(exports (type Outcome))\n(exports Accepted)",
         )
         .expect_err("legacy case export is rejected across export forms");
         assert!(
@@ -3216,7 +3217,7 @@ mod tests {
         );
 
         let ordinary_survivor = analyze_strict_source_text(
-            "(type Outcome (Accepted))\n(bind Accepted 42)\n(exports (type Outcome))\n(exports Accepted)",
+            "(type Outcome :constructors ((Accepted)))\n(bind Accepted 42)\n(exports (type Outcome))\n(exports Accepted)",
         );
         assert!(
             ordinary_survivor.is_ok(),
@@ -3224,7 +3225,7 @@ mod tests {
         );
 
         let dormant_survivor = analyze_strict_source_text(
-            "(type Outcome (Accepted))\n(type Other (Accepted))\n(exports (type Outcome))\n(exports Accepted)",
+            "(type Outcome :constructors ((Accepted)))\n(type Other :constructors ((Accepted)))\n(exports (type Outcome))\n(exports Accepted)",
         );
         assert!(
             dormant_survivor.is_ok(),
@@ -3232,7 +3233,7 @@ mod tests {
         );
 
         let abi_collision = analyze_strict_source_text(
-            "(type Outcome (Accepted))\n(bind __lykn_adt_v2_case_Outcome_Accepted 1)\n(exports (type Outcome))",
+            "(type Outcome :constructors ((Accepted)))\n(bind __lykn_adt_v2_case_Outcome_Accepted 1)\n(exports (type Outcome))",
         )
         .expect_err("compiler ABI cannot collide with a source root binding");
         assert!(
@@ -3242,7 +3243,7 @@ mod tests {
         );
 
         let escaped_abi_collision = analyze_strict_source_text(
-            r"(type Outcome (Accepted)) (bind \u005f_lykn_adt_v2_owner_Outcome 1) (exports (type Outcome))",
+            r"(type Outcome :constructors ((Accepted))) (bind \u005f_lykn_adt_v2_owner_Outcome 1) (exports (type Outcome))",
         )
         .expect_err("unicode-escaped source identifiers collide by emitted identity");
         assert!(
@@ -3252,7 +3253,7 @@ mod tests {
         );
 
         let bare_owner_collision = analyze_strict_source_text(
-            "(type Outcome (Accepted))\n(bind Outcome 1)\n(exports (type Outcome) Outcome)",
+            "(type Outcome :constructors ((Accepted)))\n(bind Outcome 1)\n(exports (type Outcome) Outcome)",
         )
         .expect_err("bare owner value cannot duplicate the public namespace export");
         assert!(
@@ -3262,7 +3263,7 @@ mod tests {
         );
 
         let concatenation_collision = analyze_strict_source_text(
-            "(type A_B (C))\n(type A (B_C))\n(exports (type A_B) (type A))",
+            "(type A_B :constructors ((C)))\n(type A :constructors ((B_C)))\n(exports (type A_B) (type A))",
         )
         .expect_err("distinct source owners cannot produce the same physical ABI name");
         assert!(
@@ -3312,8 +3313,8 @@ mod tests {
         }
 
         let source = r#"
-            (type First (One :string value))
-            (type Second (Two :string value))
+            (type First :constructors ((One :string value)))
+            (type Second :constructors ((Two :string value)))
             (bind first (First:One "first"))
             (bind second (Second:Two "second"))
             (func first-check :args (:any input) :returns :any :body
@@ -3368,7 +3369,7 @@ mod tests {
 
     #[test]
     fn strict_source_rejects_only_dangling_active_case_exports() {
-        let source = "(type Outcome (Accepted :number value) Rejected)\n\
+        let source = "(type Outcome :constructors ((Accepted :number value) Rejected))\n\
                      (bind own (Outcome:Accepted 7))\n\
                      (exports Accepted)";
         let parsed = crate::reader::read(source).expect("source reads");
@@ -3387,19 +3388,19 @@ mod tests {
         assert_eq!(diagnostic.span, export_span);
 
         for source in [
-            "(type Label (Text :string value))\n\
+            "(type Label :constructors ((Text :string value)))\n\
              (func Text :args () :body \"ordinary\")\n\
              (bind value (Label:Text \"qualified\"))\n\
              (exports Text)",
-            "(type Label (Text :string value))\n\
+            "(type Label :constructors ((Text :string value)))\n\
              (import \"./values.js\" Text)\n\
              (bind value (Label:Text \"qualified\"))\n\
              (exports Text)",
-            "(type Label (some_case))\n\
+            "(type Label :constructors ((some_case)))\n\
              (func someCase :args () :body 1)\n\
              (bind value Label:some_case)\n\
              (exports someCase)",
-            "(type Label (Text :string value))\n\
+            "(type Label :constructors ((Text :string value)))\n\
              (kernel:const Text 17)\n\
              (bind value (Label:Text \"qualified\"))\n\
              (exports Text)",
@@ -3410,16 +3411,16 @@ mod tests {
         }
 
         for source in [
-            "(type First Second)\n\
-             (type Second Third)\n\
+            "(type First :constructors (Second))\n\
+             (type Second :constructors (Third))\n\
              (bind a First:Second)\n\
              (bind b Second:Third)\n\
              (exports Second)",
-            "(type Box (Box :number value))\n\
+            "(type Box :constructors ((Box :number value)))\n\
              (bind useBox (Box:Box 1))\n\
              (exports Box)",
-            "(type First Common)\n\
-             (type Second Common)\n\
+            "(type First :constructors (Common))\n\
+             (type Second :constructors (Common))\n\
              (bind a First:Common)\n\
              (exports Common)",
         ] {
@@ -3428,7 +3429,7 @@ mod tests {
             });
         }
 
-        let nested = "(type Label (Text :string value))\n\
+        let nested = "(type Label :constructors ((Text :string value)))\n\
                       (func nested :args () :body (bind Text 1))\n\
                       (bind value (Label:Text \"qualified\"))\n\
                       (exports Text)";
@@ -3439,7 +3440,7 @@ mod tests {
             "legacy case export 'Text' cannot be emitted for active ADT 'Label'"
         );
 
-        let alias = "(type Label (Text :string value))\n\
+        let alias = "(type Label :constructors ((Text :string value)))\n\
                      (bind Text Label)\n\
                      (bind value (Label:Text \"qualified\"))\n\
                      (exports Text)";
@@ -3472,7 +3473,8 @@ mod tests {
 
     #[test]
     fn strict_source_qualified_calls_use_local_owner_alias_and_exact_case_spelling() {
-        let prefix = "(type Label Absent (Text-case :string value))\n(bind number Label)\n";
+        let prefix =
+            "(type Label :constructors (Absent (Text-case :string value)))\n(bind number Label)\n";
         let invalid_calls = [
             (
                 "(number:Missing \"x\")",
@@ -3509,8 +3511,8 @@ mod tests {
     #[test]
     fn strict_source_activates_only_exact_private_owners_with_qualified_case_uses() {
         let unit = analyze_strict_source_text(
-            "(type Label (Text :string value))\n\
-             (type Author (Text :string value))\n\
+            "(type Label :constructors ((Text :string value)))\n\
+             (type Author :constructors ((Text :string value)))\n\
              (bind label Label)\n\
              (bind detached label:Text)\n\
              (bind author-value (Author:Text \"author\"))",
@@ -3524,13 +3526,14 @@ mod tests {
         assert_eq!(unit.type_registry().all_constructors_of("Label").len(), 1);
         assert!(unit.type_registry().lookup_constructor("Text").is_none());
 
-        let legacy = analyze_strict_source_text("(type Legacy (Text :string value))")
-            .expect("bare-only local owner remains legacy");
+        let legacy =
+            analyze_strict_source_text("(type Legacy :constructors ((Text :string value)))")
+                .expect("bare-only local owner remains legacy");
         assert!(!legacy.active_local_type_at(0));
         assert!(legacy.type_registry().lookup_constructor("Text").is_some());
 
         let inline = analyze_strict_source_text(
-            "(export (type Public (Text :string value)))\n(bind item (Public:Text \"public\"))",
+            "(export (type Public :constructors ((Text :string value))))\n(bind item (Public:Text \"public\"))",
         )
         .expect("inline-export owner retains its compatibility projection");
         assert!(!inline.active_local_type_at(0));
@@ -3539,7 +3542,7 @@ mod tests {
 
     #[test]
     fn strict_source_qualified_case_values_validate_exact_owner_membership() {
-        let source = "(type Presence Available)\n(bind unknown Presence:Missing)";
+        let source = "(type Presence :constructors (Available))\n(bind unknown Presence:Missing)";
         let parsed = crate::reader::read(source).expect("source reads");
         let expected_span = parsed[1]
             .as_list()
@@ -3552,7 +3555,7 @@ mod tests {
         assert_eq!(error.span, expected_span);
 
         let unit = analyze_strict_source_text(
-            "(type Presence Available)\n(bind absent Presence:Available)",
+            "(type Presence :constructors (Available))\n(bind absent Presence:Available)",
         )
         .expect("a known qualified value activates its private owner");
         assert!(unit.active_local_type_at(0));
@@ -3563,8 +3566,8 @@ mod tests {
         );
 
         let nested = analyze_strict_source_text(
-            "(type Box (Wrap :any value))\n\
-             (type Presence Available)\n\
+            "(type Box :constructors ((Wrap :any value)))\n\
+             (type Presence :constructors (Available))\n\
              (bind box (Box:Wrap Presence:Available))",
         )
         .expect("case value in an actual call argument is captured");
@@ -3572,8 +3575,8 @@ mod tests {
         assert!(nested.active_local_type_at(1));
 
         let nested_unknown = analyze_strict_source_text(
-            "(type Box (Wrap :any value))\n\
-             (type Presence Available)\n\
+            "(type Box :constructors ((Wrap :any value)))\n\
+             (type Presence :constructors (Available))\n\
              (bind box (Box:Wrap Presence:Missing))",
         )
         .expect_err("unknown case value inside a call argument rejects");
@@ -3586,7 +3589,7 @@ mod tests {
     #[test]
     fn strict_source_active_namespace_rejects_owner_and_payload_key_collisions() {
         let owner_collision = analyze_strict_source_text(
-            "(type Label (Text :string value))\n\
+            "(type Label :constructors ((Text :string value)))\n\
              (bind value (Label:Text \"x\"))\n\
              (bind Label (obj :Text 0))",
         )
@@ -3596,16 +3599,17 @@ mod tests {
             "qualified ADT owner 'Label' conflicts with an existing runtime binding"
         );
 
-        let reserved =
-            analyze_strict_source_text("(type Label (Text :string tag))\n(Label:Text \"value\")")
-                .expect_err("tag is reserved for the runtime discriminant");
+        let reserved = analyze_strict_source_text(
+            "(type Label :constructors ((Text :string tag)))\n(Label:Text \"value\")",
+        )
+        .expect_err("tag is reserved for the runtime discriminant");
         assert_eq!(
             only_error(&reserved).message,
             "type 'Label' case 'Text' reserves field name 'tag'"
         );
 
         let field_collision = analyze_strict_source_text(
-            "(type Label (Text :string first-name :string firstName))\n\
+            "(type Label :constructors ((Text :string first-name :string firstName)))\n\
              (Label:Text \"a\" \"b\")",
         )
         .expect_err("normalized payload keys must be unique");
@@ -3631,20 +3635,21 @@ mod tests {
                 "'arguments' is forbidden as a strict-mode binding identifier",
             ),
         ] {
-            let source = format!("(type {owner} (Case :string value))\n({owner}:Case \"value\")");
+            let source = format!(
+                "(type {owner} :constructors ((Case :string value)))\n({owner}:Case \"value\")"
+            );
             let failure = analyze_strict_source_text(&source)
                 .expect_err("reserved active namespace name rejects");
             assert_eq!(only_error(&failure).message, expected, "owner: {owner}");
         }
 
-        analyze_strict_source_text("(type package (Case :string value))")
+        analyze_strict_source_text("(type package :constructors ((Case :string value)))")
             .expect("an inactive legacy type name preserves existing admission");
     }
 
     #[test]
     fn strict_source_nested_calls_are_checked_but_explicit_kernel_descendants_are_not() {
-        let nested =
-            "(type Label (Text-case :string value))\n(bind answer (Label:Missing \"source\"))";
+        let nested = "(type Label :constructors ((Text-case :string value)))\n(bind answer (Label:Missing \"source\"))";
         let parsed = crate::reader::read(nested).expect("source reads");
         let expected_span = parsed[1]
             .as_list()
@@ -3656,7 +3661,7 @@ mod tests {
         assert_eq!(error.message, "unknown case 'Missing' for type 'Label'");
         assert_eq!(error.span, expected_span);
 
-        let escaped = "(type Label (Text-case :string value))\n\
+        let escaped = "(type Label :constructors ((Text-case :string value)))\n\
             (kernel:const escaped-top (Label:Missing \"raw\"))\n\
             (func nested-escape :args () :returns :any :body\n\
               (kernel:const escaped-nested (Label:Missing \"raw\"))\n\
@@ -3666,7 +3671,7 @@ mod tests {
 
     #[test]
     fn bare_source_operator_keeps_source_children_while_kernel_operator_escapes_them() {
-        let prefix = "(type Label (Text :number value))\n";
+        let prefix = "(type Label :constructors ((Text :number value)))\n";
         let source = format!("{prefix}(+ (Label:Missing 1) 0)");
         let failure = analyze_strict_source_text(&source)
             .expect_err("bare operator retains nested Source application");
@@ -3682,7 +3687,7 @@ mod tests {
 
     #[test]
     fn qualified_call_capture_uses_emitter_member_geometry() {
-        let source = "(type Label (Text :number value))\n\
+        let source = "(type Label :constructors ((Text :number value)))\n\
             (bind owner Label)\n\
             (bind deep (owner:Missing:call 1))\n\
             (bind indexed (owner:Missing[0] 1))";
@@ -3692,7 +3697,8 @@ mod tests {
 
     #[test]
     fn qualified_spread_calls_reject_unknown_and_zero_cases_but_keep_fielded_lane() {
-        let prefix = "(type Label Absent (Text :string value))\n(bind owner Label)\n";
+        let prefix =
+            "(type Label :constructors (Absent (Text :string value)))\n(bind owner Label)\n";
         for (call, expected) in [
             (
                 "(owner:Missing (kernel:spread items))",
@@ -3714,7 +3720,7 @@ mod tests {
 
     #[test]
     fn generic_analysis_keeps_lax_qualified_calls_unvalidated() {
-        let source = "(type Label (Text :string value))\n(bind answer (Label:Missing \"legacy\"))";
+        let source = "(type Label :constructors ((Text :string value)))\n(bind answer (Label:Missing \"legacy\"))";
         let parsed = crate::reader::read(source).expect("source reads");
         let resolved = crate::resolver::resolve(&parsed);
         let forms = crate::classifier::classify(&resolved).expect("lax source classifies");

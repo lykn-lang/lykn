@@ -4,7 +4,7 @@ use std::process::{Command, Output};
 
 use tempfile::TempDir;
 
-const POSITIVE_SOURCE: &str = r#"(type Choice (Box :boolean ready) Other)
+const POSITIVE_SOURCE: &str = r#"(type Choice :constructors ((Box :boolean ready) Other))
 (func collect :args (:boolean is-box :boolean ready) :returns :array :body
   (bind events (cell #a()))
   (bind answer
@@ -24,7 +24,7 @@ const POSITIVE_SOURCE: &str = r#"(type Choice (Box :boolean ready) Other)
 (console:log (JSON:stringify #a((collect true true) (collect true false) (collect false true))))
 "#;
 
-const NEGATIVE_SOURCE: &str = r#"(type Choice (Box :boolean ready) Other)
+const NEGATIVE_SOURCE: &str = r#"(type Choice :constructors ((Box :boolean ready) Other))
 (func bad :args (:boolean ready) :returns :number :body 0
   (match (Box ready)
     ((Box value) (if value 1))

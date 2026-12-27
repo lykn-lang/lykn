@@ -91,10 +91,10 @@
 ;; --- if-let with ADT patterns ---
 
 (type UserResult
-  (Found :string name :number age)
-  (NotFound))
+  :constructors ((Found :string name :number age)
+                 (NotFound)))
 
-(type Option (Some :any value) None)
+(type Option :constructors ((Some :any value) None))
 
 (func lookup
   :args (:number id)

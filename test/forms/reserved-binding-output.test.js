@@ -202,8 +202,8 @@ Deno.test("typed nested alias keys stay data and locals execute", async () => {
 });
 
 Deno.test("nullary constructor binders differ from erased type names", () => {
-  assertThrows(() => lykn("(type Metadata package)"), Error, "package");
-  assertEquals(typeof lykn("(type package Safe)"), "string");
+  assertThrows(() => lykn("(type Metadata :constructors (package))"), Error, "package");
+  assertEquals(typeof lykn("(type package :constructors (Safe))"), "string");
 });
 
 Deno.test("labels and contextual syntax stay distinct from strict bindings", async () => {

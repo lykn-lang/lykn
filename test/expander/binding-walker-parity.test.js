@@ -93,8 +93,8 @@ const BINDS_IF = [
   ["func name", "(func if :args () :body 1)"],
   ["genfunc name", "(genfunc if :args () :body (yield 1))"],
   ["class name", "(class if () (m () 5))"],
-  ["type constructor name", "(type T (if :number x))"],
-  ["type constructor field", "(type T (Ctor :number if))"],
+  ["type constructor name", "(type T :constructors ((if :number x)))"],
+  ["type constructor field", "(type T :constructors ((Ctor :number if)))"],
 ];
 
 // `if` NOT in a binding position (it is a real form / call) → both accept.

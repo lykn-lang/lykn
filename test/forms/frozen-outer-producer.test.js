@@ -8,8 +8,8 @@ const PROFILE = Object.freeze({
   adtProducerProfile: "frozen-outer-v2",
   adtProducerOwner: "Reading",
 });
-const READING = "(type Reading (Value :number amount) Missing)";
-const GENERIC_READING = "(type (Reading T) (Value :T amount) Missing)";
+const READING = "(type Reading :constructors ((Value :number amount) Missing))";
+const GENERIC_READING = "(type (Reading T) :constructors ((Value :T amount) Missing))";
 
 function assertStrictEquals(actual, expected) {
   if (actual !== expected) throw new Error("expected identical values");
@@ -68,8 +68,8 @@ Deno.test("frozen outer profile freezes selected local fielded cases only", asyn
 });
 
 Deno.test("ordinary cases freeze shallowly across bare, qualified and exported constructors", async () => {
-  const source = `(type First (One :object payload) Empty)
-    (type Second (One :object payload) Empty)
+  const source = `(type First :constructors ((One :object payload) Empty))
+    (type Second :constructors ((One :object payload) Empty))
     (exports (type First) (type Second))
     (bind payload (obj :value 1))
     (bind first (First:One payload) second (Second:One payload))
@@ -78,7 +78,7 @@ Deno.test("ordinary cases freeze shallowly across bare, qualified and exported c
       (= (get first (Symbol:for "lykn.adt.owner.v1")) (get second (Symbol:for "lykn.adt.owner.v1"))))
     (console:log (Reflect:set first "payload" null) (Reflect:set first "tag" "Other")
       (Reflect:set payload "value" 2) first:payload:value)`;
-  const bare = `(type Reading (Value :object amount) Missing)
+  const bare = `(type Reading :constructors ((Value :object amount) Missing))
     (bind payload (obj :inner 1) reading (Value payload) alias reading)
     (console:log (Object:is-frozen reading) (Object:is-frozen Missing)
       (Reflect:set reading "amount" null) (Reflect:set payload "inner" 2) alias:amount:inner)`;
@@ -93,17 +93,17 @@ Deno.test("ordinary cases freeze shallowly across bare, qualified and exported c
       '(set-symbol! (Reading:Value (obj)) "amount" 2)',
     ]) {
       resetMacros();
-      assertThrows(() => compile(`(type Reading (Value :object amount) Missing) ${write}`),
+      assertThrows(() => compile(`(type Reading :constructors ((Value :object amount) Missing)) ${write}`),
         Error, "forbids direct writes");
     }
     for (const constructor of ["(Reading:Value (obj))", "(Value (obj))"]) {
       resetMacros();
-      assertThrows(() => compile(`(type Reading (Value :object amount) Missing)
+      assertThrows(() => compile(`(type Reading :constructors ((Value :object amount) Missing))
         (bind reading ${constructor} alias reading) (set! alias:amount null)`),
         Error, "forbids direct writes");
     }
     resetMacros();
-    compile(`(type Reading (Value :object amount) Missing)
+    compile(`(type Reading :constructors ((Value :object amount) Missing))
       (bind reading (Value (obj)))
       (let (reading (obj :amount 1)) (set! reading:amount 2))
       (set! reading:amount:inner 2)`);
@@ -146,15 +146,15 @@ Deno.test("profile selection rejects invalid options and unsupported owners", ()
     resetMacros();
     assertStringIncludes(compile(GENERIC_READING, { ...PROFILE, adtProducerOwner: "Reading" }), "Object.freeze");
   }
-  assertProfileError("(type Other (Value :number amount) Missing)", "one unambiguous top-level local type");
+  assertProfileError("(type Other :constructors ((Value :number amount) Missing))", "one unambiguous top-level local type");
   assertProfileError(`${READING}\n${READING}`, "one unambiguous top-level local type");
-  assertProfileError(`${READING}\n(export (type Reading (Value :number amount) Missing))`, "only supports explicit exports");
+  assertProfileError(`${READING}\n(export (type Reading :constructors ((Value :number amount) Missing)))`, "only supports explicit exports");
   assertProfileError(
-    "(macro define-reading () `(type Reading (Value :number amount) Missing))\n(define-reading)",
+    "(macro define-reading () `(type Reading :constructors ((Value :number amount) Missing)))\n(define-reading)",
     "one unambiguous top-level local type",
   );
   assertProfileError(
-    "(func local :args () :body (type Reading (Value :number amount) Missing))",
+    "(func local :args () :body (type Reading :constructors ((Value :number amount) Missing)))",
     "one unambiguous top-level local type",
   );
 });
@@ -162,7 +162,7 @@ Deno.test("profile selection rejects invalid options and unsupported owners", ()
 Deno.test("one admitted generic owner freezes erased constructor values", async () => {
   const profile = { ...PROFILE, adtProducerOwner: "Reading" };
   const source = `${GENERIC_READING}
-    (type (Crate T) (Stored :T amount) Empty)
+    (type (Crate T) :constructors ((Stored :T amount) Empty))
     (bind (:Reading :number) reading (Reading:Value 23))
     (bind crate (Crate:Stored 9))
     (bind descriptor (Object:get-own-property-descriptor reading "amount"))
@@ -170,7 +170,7 @@ Deno.test("one admitted generic owner freezes erased constructor values", async 
     (console:log (Reflect:set crate "amount" 10) crate:amount)`;
   for (const compile of [lykn, compileLykn]) {
     assertEquals(await execute(compile, source, profile), "true false false\ntrue 10\n");
-    const nested = `(type Reading (Value :object amount) Missing)
+    const nested = `(type Reading :constructors ((Value :object amount) Missing))
       (bind reading (Reading:Value (obj :inner 23)))
       (bind alias reading)
       (set! alias:amount:inner 24)
@@ -183,7 +183,7 @@ Deno.test("one admitted generic owner freezes erased constructor values", async 
 
 Deno.test("selected explicit export uses only v2 names while other exports stay v1", async () => {
   const source = `${READING}
-    (type Legacy (Old :number value) Gone)
+    (type Legacy :constructors ((Old :number value) Gone))
     (exports (type Reading) (type Legacy))`;
   for (const compile of [lykn, compileLykn]) {
     const producer = await importCompiled(compile, source, PROFILE);
@@ -210,7 +210,7 @@ Deno.test("known cases reject update operators while equality and nested writes 
       "forbids direct writes", {});
   }
   assertProfileError(`${READING} (bind item Missing) (reset! item 2)`, "forbids direct writes", {});
-  const source = `(type Box (Item :object payload))
+  const source = `(type Box :constructors ((Item :object payload)))
     (bind item (Item (cell 1)))
     (reset! item:payload 2)
     (swap! item:payload (fn (:number n) (+ 1 n)))
@@ -260,7 +260,7 @@ Deno.test("generic selected owner writes are rejected through attributable alias
 });
 
 Deno.test("shadowed and foreign roots plus nested referents remain writable", () => {
-  const source = `(type Reading (Value :object amount) Missing)
+  const source = `(type Reading :constructors ((Value :object amount) Missing))
     (bind reading (Reading:Value (obj :inner 23)))
     (bind alias reading)
     (let (alias reading) (set! alias:amount:inner 24))
@@ -290,7 +290,7 @@ Deno.test("profile writer checks fail closed for macro expansion", () => {
 
 Deno.test("the built-in type test preserves frozen reconstruction and operand checks", async () => {
   const options = { ...PROFILE, adtProducerOwner: "Option" };
-  const option = "(type (Option T) (Some :T value) None)";
+  const option = "(type (Option T) :constructors ((Some :T value) None))";
   const rebuild = (input) => `${option}
     (func use :args ((:Option :number) value) :returns :number :body
       (match value ((Option:Some n) n) (Option:None -1)))

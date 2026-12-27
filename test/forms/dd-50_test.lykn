@@ -86,7 +86,7 @@
 
 (test
   "DD-50 regression: match still works"
-  (bind r (compile "(type Option (Some :any value) None)\n(bind x (match (Some 1) ((Some v) v) (None 0)))"))
+  (bind r (compile "(type Option :constructors ((Some :any value) None))\n(bind x (match (Some 1) ((Some v) v) (None 0)))"))
   (includes r "const x ="))
 
 (test

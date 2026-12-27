@@ -47,7 +47,7 @@ Deno.test("B2a public typed source headers reject non-atom parameter names", () 
     "parameter name must be an atom",
   );
   assertThrows(
-    () => lykn("(type InvalidField (InvalidField :number 9))"),
+    () => lykn("(type InvalidField :constructors ((InvalidField :number 9)))"),
     Error,
     "parameter name must be an atom",
   );

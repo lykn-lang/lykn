@@ -15,7 +15,7 @@
   (includes r "const x = 42"))
 
 (test "match: pattern matching"
-  (bind r (compile "(type Option (Some :any value) None)\n(bind x (match (Some 1) ((Some v) v) (None 0)))"))
+  (bind r (compile "(type Option :constructors ((Some :any value) None))\n(bind x (match (Some 1) ((Some v) v) (None 0)))"))
   (includes r "tag"))
 
 (test "=: strict equality"
@@ -27,7 +27,7 @@
   (includes r "!=="))
 
 (test "type: ADT constructors"
-  (bind r (compile "(type Color Red Green Blue)"))
+  (bind r (compile "(type Color :constructors (Red Green Blue))"))
   (includes r "Red"))
 
 (test "genfunc: generator function"

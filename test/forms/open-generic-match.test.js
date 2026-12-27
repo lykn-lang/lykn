@@ -2,7 +2,7 @@ import { lykn } from "lang/mod.js";
 import { compileLykn } from "../../packages/browser/compiler.js";
 
 const prefix = `(import "./foreign.js" (receive))
-  (type (Receipt T) (Issued :T value) Pending)`;
+  (type (Receipt T) :constructors ((Issued :T value) Pending))`;
 const arms = `((Receipt:Issued value) value) (Receipt:Pending 0)`;
 
 function rejects(compile, source) {

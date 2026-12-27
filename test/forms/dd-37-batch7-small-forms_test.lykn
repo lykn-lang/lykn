@@ -14,5 +14,5 @@
   (includes r "value"))
 
 (test "type: ADT definition"
-  (bind r (compile "(type Option (Some :any value) None)"))
+  (bind r (compile "(type Option :constructors ((Some :any value) None))"))
   (includes r "Some"))

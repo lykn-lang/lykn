@@ -15,13 +15,13 @@
 (import "@lykn/consl" consl)
 
 (type Temperature
-  (Celsius :number degrees)
-  (Fahrenheit :number degrees))
+  :constructors ((Celsius :number degrees)
+                 (Fahrenheit :number degrees)))
 
 (type Shape
-  (Square :number side)
-  (Circle :number radius)
-  (Triangle :number a :number b :number c))
+  :constructors ((Square :number side)
+                 (Circle :number radius)
+                 (Triangle :number a :number b :number c)))
 
 (func convert-temperature
   :args (:Temperature temperature)

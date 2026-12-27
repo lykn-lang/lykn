@@ -17,7 +17,7 @@
   (bind :symbol checked-symbol first :bigint checked-bigint second)
   (+ (js:typeof checked-symbol) "/" (js:typeof checked-bigint)))
 
-(type Envelope (Box :symbol value))
+(type Envelope :constructors ((Box :symbol value)))
 (func check-named :args (:Envelope value) :returns :string :body
   (if (= value value) "accepted" "unreachable"))
 

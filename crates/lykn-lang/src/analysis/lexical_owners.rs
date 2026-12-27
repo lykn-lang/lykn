@@ -3076,7 +3076,7 @@ mod tests {
     #[test]
     fn module_binding_annotations_capture_only_scalar_visible_owners() {
         let unit = analyzed(
-            "(type Packet (Packed :number size))\n\
+            "(type Packet :constructors ((Packed :number size)))\n\
              (bind Alias Packet)\n\
              (bind first 1 :Alias grouped (Packed 42))\n\
              (bind :number builtin 7)\n\
@@ -3088,7 +3088,7 @@ mod tests {
              (bind :packet raw-spelling-miss (Packed 47))\n\
              (bind :Later forward (LaterCase))\n\
              (bind :Later _ (make-object))\n\
-             (type Later (LaterCase))",
+             (type Later :constructors ((LaterCase)))",
         );
 
         assert_eq!(unit.captured_module_binding_type_name(2, 1), Some("Packet"));
@@ -3124,7 +3124,7 @@ mod tests {
     #[test]
     fn scalar_alias_captures_the_same_unit_owner_used_by_dts() {
         let unit = analyzed(
-            "(type Label Missing)\n(bind Alias Label)\n(export (type Envelope (Wrapped :Alias item) (Builtin :string text)))",
+            "(type Label :constructors (Missing))\n(bind Alias Label)\n(export (type Envelope :constructors ((Wrapped :Alias item) (Builtin :string text))))",
         );
         let locator = FieldLocator {
             source_ordinal: 2,
@@ -3151,7 +3151,7 @@ mod tests {
     #[test]
     fn grouped_alias_can_capture_a_forward_owner_without_normalizing_spelling() {
         let unit = analyzed(
-            "(bind direct Label chain direct)\n(export (type Envelope (Wrapped :chain item) (Raw :Chain other)))\n(export (type Label (Missing)))",
+            "(bind direct Label chain direct)\n(export (type Envelope :constructors ((Wrapped :chain item) (Raw :Chain other))))\n(export (type Label :constructors ((Missing))))",
         );
         let chain = FieldLocator {
             source_ordinal: 1,
@@ -3176,7 +3176,7 @@ mod tests {
     #[test]
     fn ordinary_shadow_and_non_plain_initializers_keep_raw_field_names() {
         let unit = analyzed(
-            "(bind alias Label)\n(export (type Early (Before :alias item)))\n(bind alias (obj :value 5))\n(export (type Late (After :alias item)))\n(type Label Missing)\n(bind member Label:Missing index Label[0] dynamic (get Label \"Missing\"))\n(export (type Other (Member :member a) (Index :index b) (Computed :dynamic c)))",
+            "(bind alias Label)\n(export (type Early :constructors ((Before :alias item))))\n(bind alias (obj :value 5))\n(export (type Late :constructors ((After :alias item))))\n(type Label :constructors (Missing))\n(bind member Label:Missing index Label[0] dynamic (get Label \"Missing\"))\n(export (type Other :constructors ((Member :member a) (Index :index b) (Computed :dynamic c))))",
         );
         let early = FieldLocator {
             source_ordinal: 1,
@@ -3212,7 +3212,7 @@ mod tests {
     #[test]
     fn inline_export_aliases_capture_but_import_and_late_aliases_are_barriers() {
         let inline = analyzed(
-            "(type Label Missing)\n(export (bind Alias Label))\n(export (type Envelope (Wrapped :Alias item)))",
+            "(type Label :constructors (Missing))\n(export (bind Alias Label))\n(export (type Envelope :constructors ((Wrapped :Alias item))))",
         );
         let inline_field = FieldLocator {
             source_ordinal: 2,
@@ -3225,7 +3225,7 @@ mod tests {
         );
 
         let imported = analyzed(
-            "(import \"./other.js\" (Label))\n(bind Alias Label)\n(export (type Envelope (Wrapped :Alias item)))\n(type Label Missing)",
+            "(import \"./other.js\" (Label))\n(bind Alias Label)\n(export (type Envelope :constructors ((Wrapped :Alias item))))\n(type Label :constructors (Missing))",
         );
         let imported_field = FieldLocator {
             source_ordinal: 2,
@@ -3235,7 +3235,7 @@ mod tests {
         assert_eq!(imported.lexical_owners.field_owner(imported_field), None);
 
         let raw = analyzed(
-            "(const Alias Label)\n(export (type Envelope (Wrapped :Alias item)))\n(type Label Missing)",
+            "(const Alias Label)\n(export (type Envelope :constructors ((Wrapped :Alias item))))\n(type Label :constructors (Missing))",
         );
         let raw_field = FieldLocator {
             source_ordinal: 1,
@@ -3245,7 +3245,7 @@ mod tests {
         assert_eq!(raw.lexical_owners.field_owner(raw_field), None);
 
         let ordinary = analyzed(
-            "(bind Label (obj :value 5))\n(bind Alias Label)\n(export (type Envelope (Wrapped :Alias item)))\n(type Label Missing)",
+            "(bind Label (obj :value 5))\n(bind Alias Label)\n(export (type Envelope :constructors ((Wrapped :Alias item))))\n(type Label :constructors (Missing))",
         );
         let ordinary_field = FieldLocator {
             source_ordinal: 2,
@@ -3255,7 +3255,7 @@ mod tests {
         assert_eq!(ordinary.lexical_owners.field_owner(ordinary_field), None);
 
         let late_alias = analyzed(
-            "(bind Alias Later)\n(export (type Envelope (Wrapped :Alias item)))\n(bind Later Label)\n(type Label Missing)",
+            "(bind Alias Later)\n(export (type Envelope :constructors ((Wrapped :Alias item))))\n(bind Later Label)\n(type Label :constructors (Missing))",
         );
         let late_field = FieldLocator {
             source_ordinal: 1,
@@ -3267,7 +3267,7 @@ mod tests {
 
     #[test]
     fn expanded_macro_bind_is_observed_as_a_direct_alias() {
-        let source = "(macro make-alias (name target) `(bind ,name ,target))\n(type Label Missing)\n(make-alias alias Label)\n(export (type Envelope (Wrapped :alias item)))";
+        let source = "(macro make-alias (name target) `(bind ,name ,target))\n(type Label :constructors (Missing))\n(make-alias alias Label)\n(export (type Envelope :constructors ((Wrapped :alias item))))";
         let parsed = crate::reader::read(source).expect("macro fixture parses");
         let expanded = crate::expander::expand(parsed, None, None).expect("macro expands");
         assert_eq!(expanded.len(), 3);
@@ -3303,8 +3303,8 @@ mod tests {
     fn function_headers_capture_exact_owner_names_in_module_dts() {
         let unit = analyzed(
             r#"
-            (type Packet (PacketCase :string value))
-            (type Other (OtherCase :number value))
+            (type Packet :constructors ((PacketCase :string value)))
+            (type Other :constructors ((OtherCase :number value)))
             (bind PacketAlias Packet)
             (bind OtherAlias Other)
             (console:log PacketAlias OtherAlias)
@@ -3348,7 +3348,7 @@ mod tests {
     #[test]
     fn header_scope_includes_recursion_but_precedes_parameter_bindings() {
         let unit = analyzed(
-            "(type Packet (PacketCase :string value))\n\
+            "(type Packet :constructors ((PacketCase :string value)))\n\
              (bind Alias Packet)\n\
              (func outer :args () :body\n\
              (func header :args (:Alias Alias) :returns :Alias :body\n\
@@ -3399,7 +3399,7 @@ mod tests {
     #[test]
     fn genfunc_post_is_outside_the_observed_runtime_scope() {
         let unit = analyzed(
-            "(type Packet (PacketCase))\n\
+            "(type Packet :constructors ((PacketCase)))\n\
              (bind Alias Packet)\n\
              (func outer :args () :body\n\
                (genfunc nested :args () :yields :Alias\n\
@@ -3439,7 +3439,7 @@ mod tests {
     #[test]
     fn nested_body_do_match_and_grouped_scopes_keep_path_identity() {
         let unit = analyzed(
-            "(type Packet (PacketCase :string value))\n\
+            "(type Packet :constructors ((PacketCase :string value)))\n\
              (bind ownerAlias Packet)\n\
              (func outer :args () :body\n\
                (func before :args (:ownerAlias value) :returns :ownerAlias :body value)\n\
@@ -3576,7 +3576,7 @@ mod tests {
     #[test]
     fn module_grouped_binding_initializers_advance_one_pair_at_a_time() {
         let unit = analyzed(
-            "(type Packet (PacketCase :string value))\n\
+            "(type Packet :constructors ((PacketCase :string value)))\n\
              (bind first Packet second (fn (:first value) value))",
         );
         let owner = owner_at(&unit, 0);
@@ -3604,7 +3604,7 @@ mod tests {
         );
 
         let shadowed = analyzed(
-            "(type Packet (PacketCase))\n\
+            "(type Packet :constructors ((PacketCase)))\n\
              (bind Alias Packet)\n\
              (func outer :args () :body\n\
                (bind Alias (obj :value 1) nested (fn (:Alias value) value)))",
@@ -3624,8 +3624,8 @@ mod tests {
     #[test]
     fn raw_nested_declaration_named_like_an_owner_blocks_alias_capture() {
         let unit = analyzed(
-            "(type let LetCase)\n\
-             (type Packet PacketCase)\n\
+            "(type let :constructors (LetCase))\n\
+             (type Packet :constructors (PacketCase))\n\
              (bind Alias Packet)\n\
              (func outer :args () :returns :number\n\
                :body\n\
@@ -3652,12 +3652,12 @@ mod tests {
     #[test]
     fn raw_top_level_declaration_named_like_an_owner_blocks_header_fallback() {
         let unit = analyzed(
-            "(type let LetCase)\n\
+            "(type let :constructors (LetCase))\n\
              (kernel:let Packet 1)\n\
              (bind Alias Packet)\n\
              (console:log Alias)\n\
              (export (func later :args (:Alias value) :returns :Alias :body value))\n\
-             (type Packet PacketCase)",
+             (type Packet :constructors (PacketCase))",
         );
         assert_eq!(unit.captured_function_type_name(4, "Alias"), None);
         let declarations = crate::emitter::dts::emit_dts_module(&unit, "fixture.lykn").0;
@@ -3670,7 +3670,7 @@ mod tests {
     #[test]
     fn executable_calls_branches_cond_arms_keep_isolated_occurrence_scopes() {
         let unit = analyzed(
-            "(type Packet PacketCase)\n\
+            "(type Packet :constructors (PacketCase))\n\
              (bind OwnerAlias Packet)\n\
              (func outer :args () :body\n\
                (consume (do (bind OwnerAlias 1) 1) (fn (:OwnerAlias call) call))\n\
@@ -3755,7 +3755,7 @@ mod tests {
     #[test]
     fn module_roots_follow_calls_async_selected_exports_and_classified_values() {
         let unit = analyzed(
-            "(type Packet PacketCase)\n\
+            "(type Packet :constructors (PacketCase))\n\
              (bind ownerAlias Packet)\n\
              (consume (fn (:ownerAlias called) called))\n\
              (async (fn (:ownerAlias awaited) awaited))\n\
@@ -3802,7 +3802,7 @@ mod tests {
     #[test]
     fn loops_iflet_and_try_use_their_selected_binding_regions() {
         let unit = analyzed(
-            "(type Packet PacketCase)\n\
+            "(type Packet :constructors (PacketCase))\n\
              (bind ownerAlias Packet)\n\
              (func outer :args () :body\n\
                (for-of ownerAlias values (fn (:ownerAlias looped) looped))\n\
@@ -3890,7 +3890,7 @@ mod tests {
     #[test]
     fn class_member_parameters_shadow_only_their_method_and_fields_use_incoming_scope() {
         let unit = analyzed(
-            "(type Packet PacketCase)\n\
+            "(type Packet :constructors (PacketCase))\n\
              (bind ownerAlias Packet)\n\
              (func outer :args () :body\n\
                (class-expr ()\n\
@@ -3943,7 +3943,7 @@ mod tests {
     #[test]
     fn raw_kernel_callable_defaults_and_values_follow_shared_parameter_paths() {
         let unit = analyzed(
-            "(type Packet PacketCase)\n\
+            "(type Packet :constructors (PacketCase))\n\
              (bind ownerAlias Packet)\n\
              (kernel:=> ((spread (object (default value (fn (:ownerAlias defaulted) defaulted))))) (bind ownerAlias 1) (fn (:ownerAlias blocked) blocked))",
         );
@@ -3964,7 +3964,7 @@ mod tests {
     #[test]
     fn raw_switch_uses_clause_tests_and_ordered_statement_bodies() {
         let unit = analyzed(
-            "(type Packet PacketCase)\n\
+            "(type Packet :constructors (PacketCase))\n\
              (bind OwnerAlias Packet)\n\
              (func outer :args () :body\n\
                (switch subject (1 (bind OwnerAlias 3) (fn (:OwnerAlias blocked) blocked)) (default (fn (:OwnerAlias fallback) fallback)))\n\
@@ -4003,7 +4003,7 @@ mod tests {
     #[test]
     fn kernel_numeric_for_initializer_alias_flows_through_loop_then_restores() {
         let unit = analyzed(
-            "(type Packet PacketCase)\n\
+            "(type Packet :constructors (PacketCase))\n\
              (func outer :args () :body\n\
                (kernel:for (bind LoopAlias Packet) false undefined (bind callback (fn (:LoopAlias value) value)))\n\
                (fn (:LoopAlias restored) restored))",
@@ -4051,7 +4051,7 @@ mod tests {
     #[test]
     fn kernel_for_of_iterable_sees_incoming_owner_and_body_sees_binder_shadow() {
         let unit = analyzed(
-            "(type Packet PacketCase)\n\
+            "(type Packet :constructors (PacketCase))\n\
              (bind Alias Packet)\n\
              (func outer :args () :body\n\
                (kernel:for-of Alias (fn (:Alias iterable) iterable) (fn (:Alias blocked) blocked)))",
@@ -4086,7 +4086,7 @@ mod tests {
     #[test]
     fn ignored_raw_class_member_does_not_capture_its_nested_callable() {
         let unit = analyzed(
-            "(type Packet PacketCase)\n\
+            "(type Packet :constructors (PacketCase))\n\
              (bind Alias Packet)\n\
              (func outer :args () :body\n\
                (class-expr () ((fn (:Alias marker) marker) ())))",
@@ -4131,7 +4131,7 @@ mod tests {
     #[test]
     fn escaped_kernel_let_pattern_blocks_owner_capture_after_prefix_stripping() {
         let unit = analyzed(
-            "(type Packet PacketCase)\n\
+            "(type Packet :constructors (PacketCase))\n\
              (kernel:let (array Packet) (array 1))\n\
              (bind Alias Packet)\n\
              (export (func later :args (:Alias value) :returns :Alias :body value))",
@@ -4142,7 +4142,7 @@ mod tests {
     #[test]
     fn scoped_let_initializers_and_body_follow_sequential_owner_shadowing() {
         let unit = analyzed(
-            "(type Packet PacketCase)\n\
+            "(type Packet :constructors (PacketCase))\n\
              (bind Alias Packet)\n\
              (func outer :args () :body\n\
                (let (first (fn (:Alias initial) initial)\n\
@@ -4184,8 +4184,8 @@ mod tests {
     #[test]
     fn bound_raw_head_remains_a_call_even_when_an_owner_shares_its_name() {
         let unit = analyzed(
-            "(type let LetCase)\n\
-             (type Packet PacketCase)\n\
+            "(type let :constructors (LetCase))\n\
+             (type Packet :constructors (PacketCase))\n\
              (bind Alias Packet)\n\
              (func outer :args (:any let) :body\n\
                (let Alias 1)\n\
@@ -4213,7 +4213,7 @@ mod tests {
     #[test]
     fn cloned_same_span_headers_are_distinct_and_failed_preparation_is_fresh() {
         let parsed = crate::reader::read(
-            "(type Packet (PacketCase :string value))\n\
+            "(type Packet :constructors ((PacketCase :string value)))\n\
              (bind OwnerAlias Packet)\n\
              (func outer :args () :body\n\
                (func child :args (:OwnerAlias value) :returns :OwnerAlias :body value)\n\
@@ -4260,13 +4260,15 @@ mod tests {
             ));
         }
 
-        let failed = crate::reader::read("(type Packet (PacketCase)) (type Packet (OtherCase))")
-            .expect("failure fixture parses");
+        let failed = crate::reader::read(
+            "(type Packet :constructors ((PacketCase))) (type Packet :constructors ((OtherCase)))",
+        )
+        .expect("failure fixture parses");
         let failed = crate::resolver::resolve(&failed);
         let failed = crate::classifier::classify(&failed).expect("failure fixture classifies");
         assert!(analyze(failed).is_err(), "duplicate preparation must fail");
         let fresh = analyzed(
-            "(type Packet (PacketCase))\n\
+            "(type Packet :constructors ((PacketCase)))\n\
              (bind OwnerAlias Packet)\n\
              (export (func fresh :args (:OwnerAlias value) :returns :OwnerAlias :body value))",
         );

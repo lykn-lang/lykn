@@ -106,7 +106,7 @@
 
 ;; A fallible stage returns a Result. Bind joins a value with the next
 ;; function. Kleisli composition saves a function that will do this later.
-(type RetryResult (Ok :number value) (Err :string reason))
+(type RetryResult :constructors ((Ok :number value) (Err :string reason)))
 (func >>= :args (:RetryResult wrapped :function next) :returns :RetryResult :body
   (match wrapped
     ((RetryResult:Ok value) (next value))

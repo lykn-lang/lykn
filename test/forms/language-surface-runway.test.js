@@ -208,7 +208,7 @@ Deno.test("language surface runway: private fields preserve same-named user macr
 
 Deno.test("language surface runway: public expandExpr finalizes private pattern fields", async () => {
   const forms = read(`
-    (type PublicOption (PublicSome :any value) PublicNone)
+    (type PublicOption :constructors ((PublicSome :any value) PublicNone))
     (console:log (match (PublicSome 7)
       ((PublicSome value) value)
       (_ -1)))

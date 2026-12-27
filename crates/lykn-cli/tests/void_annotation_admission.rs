@@ -81,7 +81,7 @@ fn value_annotations_reject_void_in_direct_and_nested_source_roles() {
         "(bind foreign (obj :tag \"foreign\")) (bind first 1 :void second foreign)",
         "(func outer :args () :body (bind :void value foreign))",
         "(func outer :args () :body (let (:void value foreign) value))",
-        "(func outer :args () :body (type Result (Some :void value) None))",
+        "(func outer :args () :body (type Result :constructors ((Some :void value) None)))",
         "(func takes :args (:void value) :body value)",
         "(func takes-default :args ((default :void value foreign)) :body value)",
         "(func takes-rest :args ((rest :void values)) :body values)",
@@ -89,7 +89,7 @@ fn value_annotations_reject_void_in_direct_and_nested_source_roles() {
         "(func takes-array :args ((array :void value)) :body value)",
         "(func takes-alias :args ((object (alias :void inner (object :number value)))) :body value)",
         "(func takes-array-alias :args ((array (object (alias :void inner (object :number value))))) :body value)",
-        "(type Result (Some :void value) None)",
+        "(type Result :constructors ((Some :void value) None))",
         "(genfunc values :args () :yields :void :body (yield 1))",
         "(genfn () :yields :void (yield 1))",
     ];
@@ -160,7 +160,7 @@ fn return_void_and_non_void_lookalikes_remain_valid() {
     let source = write_source(
         &temp,
         concat!(
-            "(type Void (VoidValue :number value) Empty)\n",
+            "(type Void :constructors ((VoidValue :number value) Empty))\n",
             "(func accepts :args (:Void value) :body value)\n",
             "(func completes :args () :returns :void :body (return 42))\n",
             "(bind ignored (void 0))\n",

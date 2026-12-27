@@ -1203,7 +1203,7 @@ const x = 1;
         let md = r#"## Section One
 
 ```lykn,continue
-(type Color Red Green Blue)
+(type Color :constructors (Red Green Blue))
 ```
 
 Some prose here.
@@ -1251,7 +1251,7 @@ Some prose here.
         let md = r#"## Types
 
 ```lykn,continue
-(type Color Red Green Blue)
+(type Color :constructors (Red Green Blue))
 ```
 
 ```lykn,continue
@@ -1383,7 +1383,7 @@ Some prose here.
         let md = r#"## Types
 
 ```lykn,continue
-(type Color Red Green Blue)
+(type Color :constructors (Red Green Blue))
 ```
 
 ```lykn,continue
@@ -1396,7 +1396,7 @@ Some prose here.
         // The second continue block should contain accumulated source.
         // The template literal in JS contains an actual newline between the
         // two expressions.
-        assert!(result.contains("(type Color Red Green Blue)\n(bind c Red)"));
+        assert!(result.contains("(type Color :constructors (Red Green Blue))\n(bind c Red)"));
     }
 
     #[test]
@@ -1404,7 +1404,7 @@ Some prose here.
         let md = r#"## Section A
 
 ```lykn,continue
-(type Color Red Green Blue)
+(type Color :constructors (Red Green Blue))
 ```
 
 ## Section B
@@ -1417,14 +1417,14 @@ Some prose here.
         let config = Path::new("/project/project.json");
         let result = generate_test_file("test.md", &blocks, md, config);
         // Block 1 (Section A) should contain Color
-        assert!(result.contains("(type Color Red Green Blue)"));
+        assert!(result.contains("(type Color :constructors (Red Green Blue))"));
         // Block 2 (Section B) should contain "(bind x 1)" but NOT "Color"
         // in the same test. Since they are in different sections, the
         // second continue block starts fresh.
         assert!(result.contains("(bind x 1)"));
         // The accumulated source for block 2 should not contain Color
         // (section boundary resets the accumulator)
-        assert!(!result.contains("Color Red Green Blue)\n(bind x 1)"));
+        assert!(!result.contains("(type Color :constructors (Red Green Blue))\n(bind x 1)"));
     }
 
     #[test]
@@ -1432,7 +1432,7 @@ Some prose here.
         let md = r#"## Section A
 
 ```lisp,continue
-(type Color Red Green Blue)
+(type Color :constructors (Red Green Blue))
 ```
 
 ## Section B
@@ -1444,7 +1444,7 @@ Some prose here.
         let blocks = extract_blocks_with_fences(md, &["lisp"]);
         let config = Path::new("/project/project.json");
         let result = generate_test_file_with_fences("test.md", &blocks, md, config, &["lisp"]);
-        assert!(result.contains("(type Color Red Green Blue)"));
+        assert!(result.contains("(type Color :constructors (Red Green Blue))"));
         assert!(result.contains("(bind x 1)"));
         assert!(!result.contains("Color Red Green Blue)\n(bind x 1)"));
     }

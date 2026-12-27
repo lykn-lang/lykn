@@ -2,8 +2,8 @@ import { assertThrows, assertStringIncludes } from "jsr:@std/assert";
 import { lykn } from "lang/mod.js";
 import { compileLykn } from "../../packages/browser/compiler.js";
 
-const option = "(type (Option T) (Some :T value) None)";
-const result = "(type (Result T E) (Ok :T value) (Err :E error))";
+const option = "(type (Option T) :constructors ((Some :T value) None))";
+const result = "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))";
 
 function assertCallableError(source, expected) {
   assertThrows(() => lykn(source), Error, expected);
@@ -100,7 +100,7 @@ Deno.test("applied return diagnostics preserve concrete mismatches and opaque bo
   assertCallableError(wrong("42"), "return body of 'wrong' has no matching constructor instance");
   assertCallableError(wrong('(do (set! box:value 1) (Option:Some "wrong"))'),
     "expects 'number', found 'string'");
-  assertCallableError(`${option} (type (Foreign T) (Some :T value) None)
+  assertCallableError(`${option} (type (Foreign T) :constructors ((Some :T value) None))
     (func wrong :args (:any box) :returns (:Option :number) :body
       (do (set! box:value 1) (Foreign:Some 42)))`, "expected 'Option', found 'Foreign'");
   assertCallableError(`${option}
@@ -178,7 +178,7 @@ Deno.test("qualified applied arms substitute payloads into typed binds and primi
 });
 
 Deno.test("qualified applied match tails and explicit returns preserve output order", async () => {
-  const source = `(type (Reading T E) (Recorded :T grams) Missing (Failed :E reason))
+  const source = `(type (Reading T E) :constructors ((Recorded :T grams) Missing (Failed :E reason)))
     (func show-grams :args (:number grams) :returns :string :body (template grams " g"))
     (func show-reason :args (:string reason) :returns :string :body reason)
     (bind (:Reading :number :string) zero (Reading:Recorded 0))
@@ -303,8 +303,8 @@ Deno.test("fresh earlier actuals remain sound across a later unrelated write", a
 
 Deno.test("unproved ordinary wrapper aliases cannot supply applied child arguments", async () => {
   const declarations = `${option}
-    (type (Crate T) (Packed (:Option :T) child))
-    (type (Envelope T) (Wrapped (:Crate :T) crate))
+    (type (Crate T) :constructors ((Packed (:Option :T) child)))
+    (type (Envelope T) :constructors ((Wrapped (:Crate :T) crate)))
     (func mutate :args (:any child) :returns :boolean :body
       (Reflect:set child "value" "changed") false)
     (func take-child :args ((:Option :number) item) :returns :number :body
@@ -380,7 +380,7 @@ Deno.test("unproved ordinary wrapper aliases cannot supply applied child argumen
 
 Deno.test("nested matches retain unproved payload provenance through local bindings", async () => {
   const source = `${option}
-    (type (Crate T) (Packed (:Option :T) child))
+    (type (Crate T) :constructors ((Packed (:Option :T) child)))
     (func mutate :args (:any leaf) :returns :boolean :body
       (Reflect:set leaf "value" "changed") false)
     (func take-child :args ((:Option :number) item) :returns :number :body

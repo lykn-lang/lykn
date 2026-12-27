@@ -47,7 +47,7 @@ Deno.test("a declaration needs a name even when nested or exported", () => {
 
 Deno.test("keyword, named, omitted, anonymous, and explicit kernel functions remain valid", async () => {
   const source = `
-    (type Maybe (Some :number value) None)
+    (type Maybe :constructors ((Some :number value) None))
     (func keyword :args () :returns :number :body 42)
     (func named :args () :returns :Maybe :body Maybe:None)
     (func omitted :args () :body 42)

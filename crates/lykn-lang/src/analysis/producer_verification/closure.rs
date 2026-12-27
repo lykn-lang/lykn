@@ -674,7 +674,8 @@ mod tests {
     use super::*;
     use crate::analysis::producer_verification::Assertions;
 
-    const LEAF: &str = "(type (Receipt T) (Issued :T value) Pending) (exports (type Receipt))";
+    const LEAF: &str =
+        "(type (Receipt T) :constructors ((Issued :T value) Pending)) (exports (type Receipt))";
     const HELPER: &str = r#"
         (import "./receipt.js" (Receipt))
         (func (issue T) :args (:boolean ready :T value) :returns (:Receipt :T)
@@ -1173,8 +1174,8 @@ mod tests {
                 ),
                 unit(
                     "leaf",
-                    r#"(type (Receipt T) (Issued :T value) Pending)
-                       (type Partner (Made :number count))
+                    r#"(type (Receipt T) :constructors ((Issued :T value) Pending))
+                       (type Partner :constructors ((Made :number count)))
                        (exports (type Receipt) (type Partner))"#,
                     &[],
                     true,
@@ -1210,7 +1211,7 @@ mod tests {
                 ),
                 unit(
                     "leaf",
-                    r#"(type tax-receipt (Issued :number value)) (exports (type tax-receipt))"#,
+                    r#"(type tax-receipt :constructors ((Issued :number value))) (exports (type tax-receipt))"#,
                     &[],
                     false,
                 ),

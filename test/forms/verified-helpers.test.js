@@ -16,7 +16,7 @@ function assertThrows(callback, _type, message) {
   throw new Error("expected callback to throw");
 }
 
-const receipt = "(type (Receipt T) (Issued :T value) Pending) (exports (type Receipt))";
+const receipt = "(type (Receipt T) :constructors ((Issued :T value) Pending)) (exports (type Receipt))";
 const helper = `(import "./receipt.js" (Receipt))
   (func (issue T) :args (:boolean ready :T value) :returns (:Receipt :T)
     :body (if ready (Receipt:Issued value) Receipt:Pending))

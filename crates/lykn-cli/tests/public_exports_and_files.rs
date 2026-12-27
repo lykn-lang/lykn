@@ -157,7 +157,7 @@ fn graph(fixture: &Fixture) {
         Some(json!({".":"./entry.lykn", "./helper":"./nested/helper.lyk"})),
         "runtime",
     );
-    fixture.write("producer/packages/demo/entry.lykn", "(export (type Outcome (Accepted :number count) Rejected))\n(import \"./private.lykn\" (secret))\n(import \"./nested/helper.lyk\" (helper))\n(exports answer)\n(bind :number answer (+ secret helper))\n");
+    fixture.write("producer/packages/demo/entry.lykn", "(export (type Outcome :constructors ((Accepted :number count) Rejected)))\n(import \"./private.lykn\" (secret))\n(import \"./nested/helper.lyk\" (helper))\n(exports answer)\n(bind :number answer (+ secret helper))\n");
     fixture.write(
         "producer/packages/demo/private.lykn",
         "(exports secret)\n(bind :number secret 35)\n",

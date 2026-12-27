@@ -446,7 +446,7 @@ Deno.test("S03 raw compiler IR stays literal while source expansion prepares dis
   await executeModule(`globalThis._ = 99;\n${lykn(`(kernel:function f (x _) (return _)) (console:log (f 1 7))`)}`, "99\n");
 
   const source = `
-    (type Sample (Sample :number _))
+    (type Sample :constructors ((Sample :number _)))
     (set-symbol! globalThis "_" 99)
     (kernel:function value (_ input) (return input))
     (bind schema (Sample 7))
@@ -461,12 +461,12 @@ Deno.test("S03 raw compiler IR stays literal while source expansion prepares dis
   await executeModule(jsonCompiled, "7 7 8 10\n");
   await executeModule(`
     globalThis._ = 99;
-    ${lykn(`(type Sample (Sample :number _))
+    ${lykn(`(type Sample :constructors ((Sample :number _)))
       (bind value (Sample 7))
       (console:log (get value "_") _)`)}
   `, "7 99\n");
   await executeFailure(
-    lykn(`(type Sample (Sample :number _)) (Sample "bad")`),
+    lykn(`(type Sample :constructors ((Sample :number _))) (Sample "bad")`),
     "field '_' expected number, got string",
     "TypeError",
   );

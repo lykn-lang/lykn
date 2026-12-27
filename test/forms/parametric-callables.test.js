@@ -9,7 +9,7 @@ const forwardingSequence = `(func (seq X A B)
     :args ((:function (:X) :A) start (:function (:A) :B) finish)
     :returns (:function (:X) :B)
     :body (fn (:X x) (relay (start x) finish)))`;
-const forwardingOption = `(type (Option T) (Some :T value) None)
+const forwardingOption = `(type (Option T) :constructors ((Some :T value) None))
     (func (>>= A B) :args ((:Option :A) option (:function (:A) (:Option :B)) next)
       :returns (:Option :B) :body (match option
         ((Option:Some value) (next value)) (Option:None Option:None)))
@@ -206,7 +206,7 @@ Deno.test("factory arguments execute once before returned calls", () => {
 
 Deno.test("returned rigid captures require stable scalar instances", () => {
   const capture = "(func (capture A) :args (:A value) :returns (:function () :A) :body (fn () value))";
-  const parcel = "(type (Parcel T) (Wrap :T value)) (bind (:Parcel :number) packet (Parcel:Wrap 8)) (bind alias packet)";
+  const parcel = "(type (Parcel T) :constructors ((Wrap :T value))) (bind (:Parcel :number) packet (Parcel:Wrap 8)) (bind alias packet)";
   for (const compile of [lykn, compileLykn]) {
     assertEquals((0, eval)(compile(`${capture} (bind first (capture 42))
       (console:log "between") (bind second (capture "tea")) (bind flag (capture true))
@@ -299,7 +299,7 @@ Deno.test("stored use checks leave unrelated admission and skipped state unchang
   const slot = "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
   for (const compile of [lykn, compileLykn]) {
     for (const prefix of ["", slot]) {
-      for (const declaration of [identity, "(type (Box T) (Pack :T value))"]) {
+      for (const declaration of [identity, "(type (Box T) :constructors ((Pack :T value)))"]) {
         const value = declaration === identity ? "id" : "Box";
         const source = declaration === identity
           ? declaration.replace("identity", "id") : declaration;
@@ -488,7 +488,7 @@ Deno.test("finite callback capture follows local and grouped lexical bindings", 
      (bind (:function (:number) :number) step (fn (:number n) (do (bind by n) (+ n by))))`, "callback result"],
     [`(bind by 2)
      (bind (:function (:number) :number) step (fn (:number n) (do (bind by Infinity) (+ n by))))`, "callback result"],
-    [`(type (Box T) (Wrap :T value))
+    [`(type (Box T) :constructors ((Wrap :T value)))
      (bind by 2)
      (bind (:function (:number) :number) step
        (fn (:number n) (match (Box:Wrap "tea") ((Box:Wrap by) (+ n by)))))`, "callback result"],
@@ -594,8 +594,7 @@ Deno.test("rank-one named functions check rigid definitions and instantiate each
 
 Deno.test("rank-one calls use immediate result context and exact function slots", () => {
   const source = `
-    (type (Option A) (None) (Some :A value)
-    )
+    (type (Option A) :constructors ((None) (Some :A value)))
     (func (empty-option A) :args () :returns (:Option :A) :body Option:None)
     ${identity}
     (bind (:Option :number) ready (empty-option))
@@ -646,7 +645,7 @@ Deno.test("Book examples compile and execute on both Public routes", () => {
       (bind :string label (identity "tea"))
       (bind (:function (:number) :number) copy-weight identity)
       (array (copy-weight grams) label)`,
-    `(type (Option T) (Some :T value) None)
+    `(type (Option T) :constructors ((Some :T value) None))
       (func (empty-option A) :args () :returns (:Option :A) :body Option:None)
       (bind (:Option :number) weight (empty-option))
       (bind (:Option :string) label (empty-option))
@@ -660,7 +659,7 @@ Deno.test("Book examples compile and execute on both Public routes", () => {
 });
 
 Deno.test("nested calls retain concrete evidence and reject escaped or foreign evidence", () => {
-  const family = "(type (Option T) (Some :T value) None)";
+  const family = "(type (Option T) :constructors ((Some :T value) None))";
   const source = `${family} ${identity}
     (bind (:Option :number) item (identity (Option:Some 42)))
     item:value`;
@@ -695,14 +694,14 @@ Deno.test("dynamic bindings and mutated returned aliases cannot prove narrower f
   for (const compile of [lykn, compileLykn]) {
     assertThrows(() => compile(`${identity} (bind :any dynamic 17) (bind :number wrong (identity dynamic))`), Error);
     assertThrows(() => compile(`
-      (type (Option T) (Some :T value) None)
+      (type (Option T) :constructors ((Some :T value) None))
       ${identity}
       (bind (:Option :number) box (Option:Some 17))
       (bind (:Option :number) escaped (identity box))
       (set! box:value "bad")
       (bind :number wrong (match escaped ((Option:Some value) value) (Option:None 0)))`), Error);
     assertThrows(() => compile(`
-      (type (Option T) (Some :T value) None)
+      (type (Option T) :constructors ((Some :T value) None))
       (func (keep A) :args ((:Option :A) box) :returns (:Option :A) :body box)
       (bind (:Option :number) box (Option:Some 17))
       (bind (:Option :number) escaped (keep box))
@@ -731,7 +730,7 @@ Deno.test("conflicting call evidence identifies both types and their origins", (
 
 Deno.test("stored calls use match payloads and clause-local shadows", () => {
   const prefix = `
-    (type (Parcel T) (Wrap :T item))
+    (type (Parcel T) :constructors ((Wrap :T item)))
     (bind (:Parcel :string) packet (Parcel:Wrap "tea"))
     (bind :number offset 2)
     (bind (:function (:number) :number) step (fn (:number n) (+ n 2)))`;
@@ -759,7 +758,7 @@ Deno.test("stored calls use match payloads and clause-local shadows", () => {
         assertEquals((0, eval)(compile(source)), wanted);
       }
       const numeric = `
-        (type (Parcel T) (Wrap :T item))
+        (type (Parcel T) :constructors ((Wrap :T item)))
         (bind (:Parcel :number) packet (Parcel:Wrap 40))
         (bind (:function (:number) :number) step (fn (:number n) (+ n 2)))
         (bind answer (? ${condition} 42 (match packet ((Parcel:Wrap value) (step value)))))
@@ -774,7 +773,7 @@ Deno.test("match payload cannot supply finite numeric capture proof", () => {
   for (const compile of [lykn, compileLykn]) {
     for (const [type, value] of [[":number", "40"], [":string", '"tea"']]) {
       const source = `
-        (type (Parcel T) (Wrap :T item)) (bind offset 2)
+        (type (Parcel T) :constructors ((Wrap :T item))) (bind offset 2)
         (bind (:Parcel ${type}) packet (Parcel:Wrap ${value}))
         (match packet ((Parcel:Wrap offset) (do ${closure} (plus 40))))`;
       assertThrows(() => compile(source), Error);
@@ -784,7 +783,7 @@ Deno.test("match payload cannot supply finite numeric capture proof", () => {
       `((Parcel:Wrap offset) (do (bind offset 2) ${closure} (plus 40)))`,
     ]) {
       const source = `
-        (type (Parcel T) (Wrap :T item)) (bind offset 2)
+        (type (Parcel T) :constructors ((Wrap :T item))) (bind offset 2)
         (bind (:Parcel :number) packet (Parcel:Wrap 40))
         (bind result (match packet ${arm})) result`;
       assertEquals((0, eval)(compile(source)), 42);
@@ -793,7 +792,7 @@ Deno.test("match payload cannot supply finite numeric capture proof", () => {
 });
 
 Deno.test("inline match subjects retain checked payload evidence", () => {
-  const prefix = `(type (Parcel T) (Wrap :T item))
+  const prefix = `(type (Parcel T) :constructors ((Wrap :T item)))
     (bind (:function (:number) :number) step (fn (:number n) (+ n 2)))`;
   for (const compile of [lykn, compileLykn]) {
     for (const prelude of ["", "(bind (:Parcel :number) packet (Parcel:Wrap 40)) (bind :number offset 2)"]) {

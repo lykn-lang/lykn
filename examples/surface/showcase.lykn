@@ -5,9 +5,9 @@
 ;; --- Algebraic Data Types ---
 
 (type Shape
-  (Circle :number radius)
-  (Rect :number width :number height)
-  (Point))
+  :constructors ((Circle :number radius)
+                 (Rect :number width :number height)
+                 (Point)))
 
 ;; --- Pattern Matching ---
 

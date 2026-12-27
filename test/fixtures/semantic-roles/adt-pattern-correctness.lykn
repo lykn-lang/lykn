@@ -1,6 +1,6 @@
-(type Option (Some :any value) None)
-(type InnerValue (InnerNumber :any value) InnerFlag)
-(type ZeroForms (ListZero) BareZero)
+(type Option :constructors ((Some :any value) None))
+(type InnerValue :constructors ((InnerNumber :any value) InnerFlag))
+(type ZeroForms :constructors ((ListZero) BareZero))
 
 (bind nested-success
   (match (Option:Some (InnerValue:InnerNumber 7))

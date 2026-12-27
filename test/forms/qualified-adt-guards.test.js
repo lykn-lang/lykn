@@ -30,9 +30,9 @@ async function execute(compiler, source) {
   }
 }
 
-const boundarySource = `(type Label Missing (Text :string label-text))
-(type Other (Text :string label-text))
-(type Envelope (Wrapped :Label payload))
+const boundarySource = `(type Label :constructors (Missing (Text :string label-text)))
+(type Other :constructors ((Text :string label-text)))
+(type Envelope :constructors ((Wrapped :Label payload)))
 (bind clean (Label:Text "clean"))
 (bind foreign (Other:Text "foreign"))
 (bind plain (obj :tag "Text" :label-text "plain"))
@@ -81,7 +81,7 @@ field-bad-field TypeError
 field-valid ok
 `;
 
-const selectionOrderSource = `(type Label (Text :number value))
+const selectionOrderSource = `(type Label :constructors ((Text :number value)))
 (bind sentinel (new Error "getter"))
 (bind sample (Label:Text 3))
 (bind key (Symbol:for "lykn.adt.owner.v1"))
@@ -108,9 +108,9 @@ const selectionOrderSource = `(type Label (Text :number value))
   (console:log "passed" (effects:join ","))
   (catch caught (console:log "caught" (=== caught sentinel) (effects:join ","))))`;
 
-const namedShallowSource = `(type Label (Text :string value))
-(type Other (Text :string value))
-(type Envelope (Wrapped :Label payload))
+const namedShallowSource = `(type Label :constructors ((Text :string value)))
+(type Other :constructors ((Text :string value)))
+(type Envelope :constructors ((Wrapped :Label payload)))
 (bind sample (Label:Text "child"))
 (bind wrapped (Envelope:Wrapped sample))
 (bind key (Symbol:for "lykn.adt.owner.v1"))
@@ -128,10 +128,10 @@ const namedShallowSource = `(type Label (Text :string value))
   (console:log "field" (get (read-envelope parent) "value"))
   (catch error (console:log "field" error:name)))`;
 
-const namedScopeSource = `(type Label (Text :string value))
-(type Other (Text :string value))
-(type Legacy (Entry :string value))
-(type number (Quantity :number value))
+const namedScopeSource = `(type Label :constructors ((Text :string value)))
+(type Other :constructors ((Text :string value)))
+(type Legacy :constructors ((Entry :string value)))
+(type number :constructors ((Quantity :number value)))
 (bind actual (Label:Text "origin"))
 (bind other (Other:Text "other"))
 (bind number-value (number:Quantity 4))
@@ -162,8 +162,8 @@ const namedScopeSource = `(type Label (Text :string value))
 (try (console:log "builtin" (numeric number-value))
   (catch error (console:log "builtin" error:name)))`;
 
-const macroScopeSource = `(type First (Item :number value))
-(type Second (Item :number value))
+const macroScopeSource = `(type First :constructors ((Item :number value)))
+(type Second :constructors ((Item :number value)))
 (macro checkers (annotation)
   \`(array
      (let (target First) (fn (,annotation item) item:value))
@@ -181,7 +181,7 @@ const macroScopeSource = `(type First (Item :number value))
   (console:log "second-cross" (second-check first))
   (catch error (console:log "second-cross" error:name)))`;
 
-const kernelEscapeSource = `(type Label (Text :string value))
+const kernelEscapeSource = `(type Label :constructors ((Text :string value)))
 (bind nominal (Label:Text "genuine"))
 (bind plain (obj :tag "Text" :value "plain"))
 (kernel:if true
@@ -190,8 +190,8 @@ const kernelEscapeSource = `(type Label (Text :string value))
     (console:log "kernel" from-kernel:value)))
 (console:log "source" nominal:value)`;
 
-const callableSource = `(type Label (Text :string value))
-(type Other (Text :string value))
+const callableSource = `(type Label :constructors ((Text :string value)))
+(type Other :constructors ((Text :string value)))
 (bind label (Label:Text "own"))
 (bind other (Other:Text "foreign"))
 (func multi
@@ -219,8 +219,8 @@ const callableSource = `(type Label (Text :string value))
 (run "anon-own" (fn () (first-yield (anon label))))
 (run "anon-other" (fn () (first-yield (anon other))))`;
 
-const selectionSource = `(type Label (Text :string value))
-(type Other (Text :string value))
+const selectionSource = `(type Label :constructors ((Text :string value)))
+(type Other :constructors ((Text :string value)))
 (bind events (array))
 (bind chosen (Label:Text "outer"))
 (bind legit (Label:Text "selected"))
@@ -248,8 +248,8 @@ const selectionSource = `(type Label (Text :string value))
   (console:log "exit" "accepted" (cases:join ","))
   (catch error (console:log "exit" error:name (cases:join ","))))`;
 
-const multiCompletionSource = `(type Label (Text :string value))
-(type Other (Text :string value))
+const multiCompletionSource = `(type Label :constructors ((Text :string value)))
+(type Other :constructors ((Text :string value)))
 (bind own (Label:Text "own"))
 (bind foreign (Other:Text "foreign"))
 (func check-return
@@ -269,8 +269,8 @@ const multiCompletionSource = `(type Label (Text :string value))
   (console:log "iterator-other" (choose (array (obj :picked foreign))))
   (catch error (console:log "iterator-other" error:name)))`;
 
-const discardedFormalExitSource = `(type Label (Text :string value))
-(type Other (Text :string value))
+const discardedFormalExitSource = `(type Label :constructors ((Text :string value)))
+(type Other :constructors ((Text :string value)))
 (bind own (Label:Text "own"))
 (bind foreign (Other:Text "foreign"))
 (func check-discard :args (:Label _) :returns :Label

@@ -148,7 +148,7 @@ Deno.test("public discard guards, defaults, rests, and schema fields", async () 
     (func default-global :args ((array (default :number _ _))) :body _)
     (func contract-global :args (:number _) :returns :number
       :pre (= _ 99) :post (= ~ 99) :body _)
-    (type Sample (Sample :number _))
+    (type Sample :constructors ((Sample :number _)))
     (console:log (accept-number 8) (accept-object (obj :_ 8))
       (accept-array #a(8)) (nested-rest #a(1 2)) (simple-rest 1 2)
       (multi-discard 8) (multi-discard "text"))

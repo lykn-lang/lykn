@@ -42,7 +42,7 @@ async function importModule(source, compile = lykn) {
 }
 
 const publicSource = `(exports (type Outcome))
-(type Outcome (Accepted :number count) Rejected)`;
+(type Outcome :constructors ((Accepted :number count) Rejected))`;
 
 Deno.test("strict Source type exports publish the namespace, token and exact cases", async () => {
   for (const compile of [lykn, compileLykn]) {
@@ -63,7 +63,7 @@ Deno.test("strict Source type exports publish the namespace, token and exact cas
 });
 
 Deno.test("explicit type export keeps owner and case polarity when names coincide", async () => {
-  const producer = await importModule(`(type Box (Box :number value))
+  const producer = await importModule(`(type Box :constructors ((Box :number value)))
 (exports (type Box))`);
   assertStrictEquals(typeof producer.Box.Box, "function");
   assertStrictEquals(producer.__lykn_adt_v2_case_Box_Box, producer.Box.Box);
@@ -74,15 +74,15 @@ Deno.test("macro-produced top-level type requests resolve the actual owner once"
   const producer = await importModule(`(macro publish-type (owner)
   \`(exports (type ,owner)))
 (publish-type Result)
-(type Result (Ready :number value) Empty)`);
+(type Result :constructors ((Ready :number value) Empty))`);
   assertEquals(Object.keys(producer.Result), ["Ready", "Empty"]);
   assertStrictEquals(producer.__lykn_adt_v2_case_Result_Ready, producer.Result.Ready);
   assertStrictEquals(typeof producer.Result.Ready(6).value, "number");
 });
 
 Deno.test("public cases preserve owner identity across equal shapes and get shadowing", async () => {
-  const producer = await importModule(`(type First (Same :number value))
-(type Second (Same :number value))
+  const producer = await importModule(`(type First :constructors ((Same :number value)))
+(type Second :constructors ((Same :number value)))
 (bind get (fn (:any target :string key) "shadowed"))
 (exports (type First) (type Second))`);
   const first = producer.First.Same(1);
@@ -99,27 +99,27 @@ Deno.test("explicit exports reject unresolved, imported, duplicate and nested ow
   assertThrows(() => lykn("(exports (type Missing))"), "unknown local type 'Missing'");
   assertThrows(() => lykn(`(import "./remote.js" Remote)
 (exports (type Remote))`), "unknown local type 'Remote'");
-  assertThrows(() => lykn(`(type Local (Here :number value))
+  assertThrows(() => lykn(`(type Local :constructors ((Here :number value)))
 (exports (type Local))
 (exports (type Local))`), "requests type 'Local' more than once");
   assertThrows(() => lykn(`(func nested :args () :body (exports (type Local)))
-(type Local (Here :number value))`), "must be a top-level Source form");
+(type Local :constructors ((Here :number value)))`), "must be a top-level Source form");
   assertThrows(() => lykn("(exports (type))"), "expects one owner name");
   assertThrows(() => lykn("(exports (type Owner Extra))"), "expects one owner name");
 });
 
 Deno.test("explicit exports reject duplicate public namespace and escaped ABI names", () => {
-  assertThrows(() => lykn(`(type Outcome (Made :number value))
+  assertThrows(() => lykn(`(type Outcome :constructors ((Made :number value)))
 (exports Outcome (type Outcome))`), "conflicts with public namespace export 'Outcome'");
-  assertThrows(() => lykn(`(type Outcome (Made :number value))
+  assertThrows(() => lykn(`(type Outcome :constructors ((Made :number value)))
 (bind \\u005f_lykn_adt_v2_owner_Outcome 1)
 (exports \\u005f_lykn_adt_v2_owner_Outcome (type Outcome))`),
   "conflicts with emitted name '__lykn_adt_v2_owner_Outcome'");
 });
 
 Deno.test("explicit type exports reject decoded namespace and ABI collisions", () => {
-  const source = `(type A (Same :number value))
-(type \\u0041 (Other :number value))
+  const source = `(type A :constructors ((Same :number value)))
+(type \\u0041 :constructors ((Other :number value)))
 (exports (type A) (type \\u0041))`;
   for (const compile of [lykn, compileLykn]) {
     assertThrows(() => compile(source), "collide at emitted name 'A'");
@@ -127,21 +127,21 @@ Deno.test("explicit type exports reject decoded namespace and ABI collisions", (
 });
 
 Deno.test("a referenced type request head remains an ordinary value form", () => {
-  const forms = read(`(type Outcome (Made :number value))
+  const forms = read(`(type Outcome :constructors ((Made :number value)))
 (exports (type Outcome))`);
   forms[1].values[1].values[0].binding = "ref";
   assertThrows(() => compile(expand(forms)), "exports expects atom names");
 });
 
 Deno.test("explicit and flat case exports remain separate lanes", async () => {
-  assertThrows(() => lykn(`(type Box (Box :number value))
+  assertThrows(() => lykn(`(type Box :constructors ((Box :number value)))
 (exports (type Box) Box)`), "cannot be combined with flat case export 'Box'");
-  const legacy = await importModule(`(type Box (Box :number value))
+  const legacy = await importModule(`(type Box :constructors ((Box :number value)))
 (bind probe (Box:Box 4))
 (exports Box)`);
   assertStrictEquals(typeof legacy.Box.Box, "function");
   assertEquals(legacy.Box.Box(4).value, 4);
-  const dormant = await importModule(`(type Legacy (Old :number value))
+  const dormant = await importModule(`(type Legacy :constructors ((Old :number value)))
 (exports Old)`);
   assertEquals(dormant.Old(8).value, 8);
 });

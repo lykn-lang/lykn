@@ -1,7 +1,7 @@
 ;; Pure compile-time named-option parsing. Roles stay private to this module.
 (type Role
-  (Required :string name)
-  (Choice :string name :array choices :string fallback))
+  :constructors ((Required :string name)
+                 (Choice :string name :array choices :string fallback)))
 
 (func required :args (:string name) :returns :any :body
   (Role:Required name))
