@@ -1,5 +1,9 @@
 # Compiler work uncovered by applied composition
 
+Implement the [approved function type spelling](function-type-spelling.md)
+as one checked signature with two source spellings. Verify this independently
+of the existing constructor callback gaps.
+
 Apply the [definition boundary](local-type-evidence.md) to checked
 expressions. Accept the inline `None` control without a spurious write
 diagnostic. Require the same unresolved parameter error at the bare
