@@ -11,7 +11,7 @@ planned-release: unassigned
 2026-12-26 · After both [Arc22 integrations](../arc22-required-constructors/release-d0ef1e3d.md)
 passed, Duncan authorised [LC-02](slice02-local-owner-selection/slice-plan.md)
 and GC-02 under the same Autonomous Mode roles below. The dedicated
-task branch is now based on d0ef1e3d. The next gate is the author review.
+task branch is based on d0ef1e3d. The author review is complete.
 
 Duncan accepted explicit lexical imports on 2026-12-26 and asked to
 implement them. This is the compiler work for [Project21 Arc02](../../project21-functional-composition/arc02-generalised-composition/arc-plan.md).
@@ -41,8 +41,12 @@ delivery or a concrete design or evidence boundary.
 
 Duncan requested examples together before choosing the library-author
 syntax. See the [runnable Option control and the two sketches](../../project21-functional-composition/arc02-generalised-composition/artifacts/lexical-imports.md#library-author-review).
-Preserve S01 independently. Hold declaration grammar, implicit dispatch
-and module changes for the review. The consumer import syntax is settled.
+The [review](slice02-local-owner-selection/artifacts/owner-review.md)
+led to one approved type-local mapping, `:implements ((>>= and-then))`.
+Infer the changing slot from the checked function, keep every other
+slot fixed and derive `>=>`. The local profile recognises operator-only
+named imports from `@lykn/fp` at compile time, including aliases.
+Reject unsupported import forms there. Hold module evidence for LC-03.
 
 ## Declaration prerequisite · 2026-12-26
 
@@ -50,4 +54,5 @@ Duncan chose a required `:constructors` list for all ADT declarations.
 [Arc22](../arc22-required-constructors/arc-plan.md) owns that change.
 Keep S01 independent. Resume LC-02 after Arc22, starting with a
 type-local `:implements` example and its exact proof obligations.
-The mapping syntax and dispatch rules are still open.
+The [implementation assignment](slice02-local-owner-selection/cc-prompt-iteration01.md)
+records the approved scope.

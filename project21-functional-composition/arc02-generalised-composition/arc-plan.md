@@ -71,7 +71,7 @@ migration work. [Project03 Arc22](../../project03-language-evolution/arc22-requi
 owns the clean syntax break. Preserve earlier trials at their original
 revisions. Use the new shape for subsequent owner examples.
 
-After Arc22, review this candidate alongside a third-party type.
+Duncan approved this form after the Arc22 review with a third-party type.
 
 ```lykn
 (type (Result T E)
@@ -80,8 +80,8 @@ After Arc22, review this candidate alongside a third-party type.
   :implements ((>>= and-then)))
 ```
 
-Only the constructor clause is settled. The final line is a sketch.
-Show how the compiler proves that the named function changes the
-payload while preserving E, when it resolves the name, and how it
-rejects duplicates or a wrong signature. Check whether the same
-declaration suffices to derive `>=>`. Keep consumer imports lexical.
+The checked signature determines which parameter changes. Here E
+stays fixed. The same declaration supplies `>=>` automatically.
+The [implementation trial](slice02-three-family-selection/cc-prompt-iteration01.md)
+requires lexical imports, including aliases, and rejection of duplicate
+or incorrect mappings. Package delivery remains separate.

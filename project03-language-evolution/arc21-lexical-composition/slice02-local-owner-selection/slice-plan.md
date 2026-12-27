@@ -1,5 +1,11 @@
 # LC-02 · Local owner selection
 
+2026-12-26 · Duncan approved the mapping, changing-slot inference
+and automatic derivation in the [review](artifacts/owner-review.md).
+[Implementation starts](cc-prompt-iteration01.md) under the same
+Autonomous Mode roles and endpoint. The local operator import is a
+compiler-provided binding. No runtime provider supplies its proof.
+
 [Arc](../arc-plan.md) · [Ledger](ledger.md) · [CC assignment](cc-prompt.md)
 · [Three-family trial](../../../project21-functional-composition/arc02-generalised-composition/slice02-three-family-selection/slice-plan.md)
 
@@ -18,8 +24,7 @@ working named functions. Prove which parameter may change from its
 occurrence in the callback and result. Keep other slots fixed. Confirm
 whether a single mapping can supply both operators. Bring the concrete
 library-author forms and the decision about dispatch back to Duncan.
-The design trial may proceed before this decision. Hold public syntax,
-implicit dispatch and module changes until that review.
+That review concluded on 2026-12-26. Module changes remain held.
 
 After the decision, implement only local resolution. Preserve ordinary
 lexical calls, shadowing, shifts and single evaluation. Require nominal
@@ -28,6 +33,5 @@ from a name or tag. Verify both compilers and browser, including refusals,
 clean packages, committed path checks and the 120 KiB pinned budget.
 Imported evidence and reusable package delivery remain LC-03 and GC-03.
 
-[LO-01 review packet](artifacts/owner-review.md) is ready for Duncan.
-The choice of mapping and proof remains open. Keep the scope of the
-verified examples distinct from the proposal.
+The [LO-01 packet](artifacts/owner-review.md) records the named controls
+that preceded approval. Verify automatic dispatch separately.

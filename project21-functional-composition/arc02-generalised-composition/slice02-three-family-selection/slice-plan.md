@@ -1,5 +1,9 @@
 # GC-02 · Three-family selection
 
+2026-12-26 · Duncan approved the type-local mapping, signature-based
+payload inference and automatic derivation of `>=>`. [Proceed](cc-prompt-iteration01.md)
+through GC-02 with LC-02, under the existing roles.
+
 [Plan](../arc-plan.md) · [Ledger](ledger.md) · [CC assignment](cc-prompt.md)
 · [LC-02](../../../project03-language-evolution/arc21-lexical-composition/slice02-local-owner-selection/slice-plan.md)
 
@@ -19,5 +23,5 @@ The current endpoint is GC-02 and LC-02, including review. Reserve
 imported evidence and published library contracts for later slices.
 
 [TF-01 results](artifacts/comparison.md) include explicit named joins
-and the original failure under D-2612-CORD. TF-02 awaits Duncan's
-decision on the [type-local proposal](../../../project03-language-evolution/arc21-lexical-composition/slice02-local-owner-selection/artifacts/owner-review.md).
+and the original failure under D-2612-CORD. TF-02 records Duncan's
+approval of the [type-local proposal](../../../project03-language-evolution/arc21-lexical-composition/slice02-local-owner-selection/artifacts/owner-review.md).
