@@ -1,5 +1,12 @@
 # Compiler work uncovered by applied composition
 
+**D-2612-NJON · named retry reader.** Reproduce the
+[named and saved reader comparison](../../../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/named-reader.md)
+alongside CSEL. Verify selection through a named parameter and applied
+return on all four routes. Include the broad-return emission failure
+and wrong input types. Once verified, replace the Book's illustrative
+fragment with a runnable named definition.
+
 Implement the [approved function type spelling](function-type-spelling.md)
 as one checked signature with two source spellings. Verify this independently
 of the existing constructor callback gaps.

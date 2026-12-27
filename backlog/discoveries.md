@@ -3539,3 +3539,14 @@ inputs. Check the literal and the lexical name in the same scope.
   routes already refuse the isolated function. A typed lambda works.
 - **Guess** · medium for checked adapters. **Kind** · gap. **Status** ·
   routed to [Project03 compiler intake, item 3](../project03-language-evolution/arc21-lexical-composition/slice04-acceptance-and-teaching/artifacts/compiler-intake.md).
+
+### D-2612-NJON — named reader cannot sequence a lookup result
+
+- **Where** · release 87359a59, Chapter 13 retry reader.
+  **How found** · probe. An exact named function using `>>=` fails
+  on all four routes where a typed closure works. A broad object
+  return passes native check and fails emission. Both JS routes
+  execute the broad form. **Guess** · high for callable parity.
+  **Kind** · gap. **Status** · open. See
+  [replay and diagnostic split](../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/named-reader.md)
+  and [Project03 intake](../project03-language-evolution/arc21-lexical-composition/slice04-acceptance-and-teaching/artifacts/compiler-intake.md).
