@@ -113,7 +113,41 @@ pub(super) fn check(
         checker.install_imported_operations(graph, operations);
     }
     checker.collect_unvalidated_ordinary_call_targets();
+    let mut callable_environments = std::collections::HashMap::new();
     for form in forms {
+        if let SurfaceForm::Func {
+            name,
+            clauses,
+            span,
+            ..
+        } = form
+            && clauses
+                .iter()
+                .any(|clause| clause.body.iter().any(contains_intrinsic))
+        {
+            if clauses.len() != 1 || !clauses[0].args.iter().all(|shape| matches!(shape,
+                crate::ast::surface::ParamShape::Simple(p) if !p.is_rest && p.default_value.is_none()))
+                || forms.iter().filter(|form| matches!(form,
+                SurfaceForm::Func { name: other, .. } | SurfaceForm::GenericFunc { name: other, .. }
+                if other == name)).count() != 1
+            {
+                checker.diagnostics.push(diagnostic(
+                    "composition in a named body requires one unique fixed clause".into(), *span, None));
+                continue;
+            }
+            // A body can use only callable contracts established before its
+            // definition. Later bindings cannot supply its evidence.
+            let stable = checker
+                .facts
+                .iter()
+                .filter(|(name, term)| {
+                    matches!(term, TypeTerm::Function { .. })
+                        && !checker.unproved_formals.contains(*name)
+                })
+                .map(|(name, term)| (name.clone(), term.clone()))
+                .collect();
+            callable_environments.insert(name.clone(), stable);
+        }
         match form {
             SurfaceForm::Bind {
                 name,
@@ -262,7 +296,7 @@ pub(super) fn check(
             }
         }
     }
-    checker.check_callable_bodies();
+    checker.check_callable_bodies(&callable_environments);
     checker.check_stored_function_uses(None);
     (checker.diagnostics, checker.fp_calls)
 }
@@ -1782,14 +1816,21 @@ impl Checker<'_> {
         }
     }
 
-    fn check_callable_bodies(&mut self) {
+    fn check_callable_bodies(
+        &mut self,
+        environments: &std::collections::HashMap<
+            String,
+            std::collections::HashMap<String, TypeTerm>,
+        >,
+    ) {
         let functions = self
             .forms
             .iter()
             .filter_map(|form| match form {
                 SurfaceForm::Func { name, clauses, .. }
                 | SurfaceForm::GenericFunc { name, clauses, .. }
-                    if self.signatures.contains_key(name) && clauses.len() == 1 =>
+                    if (self.signatures.contains_key(name) || environments.contains_key(name))
+                        && clauses.len() == 1 =>
                 {
                     Some((name.clone(), clauses[0].clone()))
                 }
@@ -1857,12 +1898,28 @@ impl Checker<'_> {
                 .generic_functions
                 .contains_key(&name)
                 .then(|| name.clone());
-            let signature = self
-                .signatures
-                .get(&name)
-                .cloned()
-                .expect("collected signature");
-            self.facts.clear();
+            let signature = self.signatures.get(&name).cloned().unwrap_or_else(|| {
+                CallableSignature {
+                    arguments: clause
+                        .args
+                        .iter()
+                        .map(|shape| match shape {
+                            crate::ast::surface::ParamShape::Simple(p) => {
+                                self.resolve_annotation(&p.type_ann)
+                            }
+                            _ => None,
+                        })
+                        .collect(),
+                    // Check an explicit scalar result, while a broad
+                    // annotation supplies no owner evidence.
+                    returns: clause
+                        .returns
+                        .as_ref()
+                        .and_then(|ann| self.resolve_annotation(ann))
+                        .filter(is_stable_scalar),
+                }
+            });
+            self.facts = environments.get(&name).cloned().unwrap_or_default();
             self.finite_number_bindings.clear();
             self.helper_results.clear();
             self.unproved_formals.clear();
@@ -1871,6 +1928,9 @@ impl Checker<'_> {
             // names in a different function cannot inherit its effects.
             let outer_invalidations = std::mem::take(&mut self.invalidated_nested_paths);
             self.checking_callable = true;
+            for parameter in clause.args.iter().flat_map(|shape| shape.typed_params()) {
+                self.facts.remove(&parameter.name);
+            }
             for (index, (shape, expected)) in
                 clause.args.iter().zip(&signature.arguments).enumerate()
             {
@@ -1884,6 +1944,7 @@ impl Checker<'_> {
                     // checked at their respective boundaries.
                     if !self.generic_functions.contains_key(&name)
                         && !self.trusted_formals.contains(&(name.clone(), index))
+                        && !(environments.contains_key(&name) && is_stable_scalar(expected))
                     {
                         self.unproved_formals.insert(parameter.name.clone());
                     } else {
@@ -4681,6 +4742,7 @@ impl Checker<'_> {
             // Infer a checked signature only at a typed callback boundary.
             if !matches!(expected, Some(TypeTerm::Function { .. }))
                 && !self.inferring_callable_argument
+                && !body.iter().any(contains_intrinsic)
             {
                 return None;
             }
@@ -8565,6 +8627,69 @@ mod tests {
         ] {
             analyze(&format!("{prefix}{producer}"))
                 .expect("unrelated declarations preserve the direct applied callable");
+        }
+    }
+
+    #[test]
+    fn test_fp_body_uses_definition_local_callable_facts() {
+        let declaration = r#"
+          (import "@lykn/fp" (>>=))
+          (type (Option T) :constructors ((Some :T value) None)
+            :implements ((>>= join-option)))
+          (func (join-option A B)
+            :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+            :returns (:Option :B)
+            :body (match option ((Option:Some v) (next v)) (Option:None Option:None)))
+        "#;
+        let stages = r#"
+          (bind (:function (:string) (:Option :number)) lookup
+            (fn (:string key) (if (= key "zero") (Option:Some 0) Option:None)))
+          (bind (:function (:number) (:Option :string)) describe
+            (fn (:number n) (Option:Some (String n))))
+        "#;
+        let reader = r#"
+          (func read :args (:string key) :returns (:Option :string)
+            :body (>>= (lookup key) describe))
+        "#;
+        let unit = analyze(&format!("{declaration}{stages}{reader}"))
+            .expect("a reader is checked without a later caller");
+        assert_eq!(unit.fp_calls.len(), 1);
+        let broad = reader.replace("(:Option :string)", ":object");
+        let unit = analyze(&format!("{declaration}{stages}{broad}"))
+            .expect("a broad return still selects its operation");
+        assert_eq!(unit.fp_calls.len(), 1);
+        let unit = analyze(&format!(
+            "{declaration}{stages}(bind read (fn (:string key) (>>= (lookup key) describe)))"
+        ))
+        .expect("a typed closure selects its operation without a later caller");
+        assert_eq!(unit.fp_calls.len(), 1);
+        for source in [
+            format!("{declaration}{reader}{stages}"),
+            format!(
+                "{declaration}{stages}{}",
+                reader.replace(":string key", ":number key")
+            ),
+            format!(
+                "{declaration}{stages}{}",
+                reader.replace("(:Option :string)", "(:Option :number)")
+            ),
+            format!(
+                "{declaration}{stages}{}",
+                reader.replace("(:Option :string)", ":number")
+            ),
+            format!(
+                "{declaration}{stages}{}",
+                reader.replace("(lookup key)", "(let (lookup 1) (lookup key))")
+            ),
+            format!(
+                "{declaration}{stages}{}",
+                reader.replace(":string key", ":any key")
+            ),
+        ] {
+            assert!(
+                analyze(&source).is_err(),
+                "unproved body accepted: {source}"
+            );
         }
     }
 

@@ -1,0 +1,95 @@
+;; A reusable configuration reader lets its caller choose the reason type.
+;; Here the caller supplies numeric bounds errors for decoded settings.
+(import "@lykn/fp" (>>> >>= >=>))
+(type (Result T E)
+  :constructors ((Ok :T value) (Err :E error))
+  :implements ((>>= and-then)))
+
+(func (and-then A B E)
+  :args ((:Result :A :E) r (:function (:A) (:Result :B :E)) next)
+  :returns (:Result :B :E)
+  :body
+  (match r
+    ((Result:Ok a) (next a))
+    ((Result:Err e) (Result:Err e))))
+
+(func (map-error A E F)
+  :args ((:Result :A :E) result (:function (:E) :F) convert)
+  :returns (:Result :A :F)
+  :body (match result
+    ((Result:Ok value) (Result:Ok value))
+    ((Result:Err problem) (Result:Err (convert problem)))))
+
+(type (BoundsError N)
+  :constructors ((BelowMinimum :N value :N minimum)
+                 (AboveMaximum :N value :N maximum)))
+(type (ConfigError E)
+  :constructors ((MissingField :string path)
+                 (InvalidType :string path :string expected)
+                 (InvalidValue :string path :E reason)))
+
+(bind trace #a())
+(bind (:function (:string) (:Result :number (:ConfigError (:BoundsError :number)))) lookup
+  (fn (:string key)
+    (trace:push "L")
+    (cond
+      ((= key "zero") (Result:Ok 0))
+      ((= key "negative") (Result:Ok -1))
+      ((= key "high") (Result:Ok 12))
+      (:else (Result:Err (ConfigError:MissingField "retries"))))))
+(bind (:function (:number) (:Result :number (:BoundsError :number))) validate
+  (fn (:number n)
+    (trace:push "V")
+    (if (< n 0)
+      (Result:Err (BoundsError:BelowMinimum n 0))
+      (if (> n 10)
+        (Result:Err (BoundsError:AboveMaximum n 10))
+        (Result:Ok n)))))
+(bind (:function ((:BoundsError :number)) (:ConfigError (:BoundsError :number))) wrap
+  (fn ((:BoundsError :number) problem)
+    (ConfigError:InvalidValue "retries" problem)))
+(bind (:function (:number) (:Result :number (:ConfigError (:BoundsError :number)))) check-count
+  (fn (:number n) (map-error (validate n) wrap)))
+(bind (:function ((:Result :number (:ConfigError (:BoundsError :number)))) (:Result :number (:ConfigError (:BoundsError :number)))) lifted
+  (fn ((:Result :number (:ConfigError (:BoundsError :number))) r)
+    (match r
+      ((Result:Ok n) (check-count n))
+      ((Result:Err e) (Result:Err e)))))
+(bind ordinary (>>> lookup lifted))
+
+;; Save two stages as a function, or name the key and handle one lookup.
+(bind run (>=> lookup check-count))
+(func read-retries
+  :args (:string key)
+  :returns (:Result :number (:ConfigError (:BoundsError :number)))
+  :body (>>= (lookup key) check-count))
+
+;; Match explicitly for the reference, then compare the three joins.
+(bind (:Result :number (:ConfigError (:BoundsError :number))) input (lookup "zero"))
+(bind reference
+  (match input
+    ((Result:Ok n) (check-count n))
+    ((Result:Err e) input)))
+(bind direct (>>= (lookup "zero") check-count))
+(console:log (JSON:stringify reference) (JSON:stringify direct)
+  (JSON:stringify (ordinary "zero")) (JSON:stringify (run "zero")))
+(console:log (JSON:stringify (run "negative")) (JSON:stringify (run "high")))
+(console:log (JSON:stringify (run "missing")))
+(console:log (trace:join ""))
+
+;; Error conversion retains the original domain value as its cause.
+(bind (:Result :number (:BoundsError :number)) failure (validate -1))
+(bind converted (map-error failure wrap))
+(bind original-reason
+  (match failure ((Result:Err reason) reason) (_ null)))
+(bind converted-reason
+  (match converted ((Result:Err (ConfigError:InvalidValue _ reason)) reason) (_ null)))
+(console:log (= original-reason converted-reason))
+
+;; Compare both readers on a validation failure and a missing field.
+(trace:splice 0)
+(console:log (= (JSON:stringify (run "high"))
+                (JSON:stringify (read-retries "high"))))
+(console:log (= (JSON:stringify (run "missing"))
+                (JSON:stringify (read-retries "missing"))))
+(console:log (trace:join ""))

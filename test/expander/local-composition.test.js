@@ -13,6 +13,42 @@ const declaration = `
   :body (match option ((Option:Some value) (next value)) (Option:None Option:None)))
 `;
 
+Deno.test("named and typed closure bodies select composition at definition", async () => {
+  const stages = `
+(bind (:function (:string) (:Option :number)) lookup
+  (fn (:string key) (if (= key "zero") (Option:Some 0) Option:None)))
+(bind (:function (:number) (:Option :string)) describe
+  (fn (:number n) (Option:Some (String n))))
+`;
+  const reader = `
+(func read :args (:string key) :returns (:Option :string)
+  :body (>>= (lookup key) describe))
+`;
+  const prefix = `(import "@lykn/fp" (>>=)) ${declaration}`;
+  for (const route of routes) {
+    for (const body of [
+      reader,
+      reader.replace("(:Option :string)", ":object"),
+      "(bind read (fn (:string key) (>>= (lookup key) describe)))",
+    ]) {
+      route(`${prefix} ${stages} ${body}`);
+    }
+    const source = `${prefix} ${stages} ${reader}
+      (exports answer)
+      (bind answer #a((read "zero") (read "missing")))`;
+    const module = await import(`data:text/javascript,${encodeURIComponent(route(source))}`);
+    assertEquals(module.answer, [{ tag: "Some", value: "0" }, { tag: "None" }]);
+    for (const body of [
+      `${reader} ${stages}`,
+      `${stages} ${reader.replace(":string key", ":number key")}`,
+      `${stages} ${reader.replace("(:Option :string)", "(:Option :number)")}`,
+      `${stages} ${reader.replace("(:Option :string)", ":number")}`,
+      `${stages} ${reader.replace("(lookup key)", "(let (lookup 1) (lookup key))")}`,
+      `${stages} ${reader.replace(":string key", ":any key")}`,
+    ]) assertThrows(() => route(`${prefix} ${body}`), Error, "parametric type");
+  }
+});
+
 Deno.test("local composition selects a checked owner and emits no provider import", () => {
   const source = `
 (import "@lykn/fp" ((alias >>= flat-map) >=>))

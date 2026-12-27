@@ -1232,6 +1232,15 @@ once and called later. `Some 0` still calls the next stage, and `None`
 skips it. Selecting the operators does not change ordinary shifts outside
 their lexical bindings.
 
+The [named reader example](../../examples/surface/applied-named-readers.lykn)
+compares `(>=> lookup check-count)`, which saves two stages for later,
+with a named function that takes a key and uses
+`(>>= (lookup key) check-count)`. The key's written type and the earlier
+stage signatures let the compiler check the operation at the function
+definition. The declared result checks the selected owner and its slots.
+Both readers preserve missing fields and validation errors. The example
+also compares their call order and the identity of the original cause.
+
 Parameterise over the things that belong to the caller. Make concrete
 the things that belong to the domain. The [retry application](../../examples/surface/applied-constructor-callback.lykn)
 knows the count is numeric and carries a concrete `RetryError` in

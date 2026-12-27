@@ -3916,6 +3916,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   }
   const selectedCalls = new WeakMap();
   const provedCalls = new WeakSet();
+  const checkedBodyCalls = new WeakSet();
   const savedCompositionCalls = new WeakSet();
   const selectedBindCalls = new WeakSet();
   const erasedAliases = new WeakSet();
@@ -3976,6 +3977,24 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (head?.type !== "atom" || head.binding === "ref") return null;
     if (env.has(head.value)) return env.get(head.value)?.fpOperation ?? null;
     return !shadowedNames.has(head.value) ? fpBindings.get(head.value) : null;
+  }
+  function containsFpCall(node, env) {
+    return node?.type === "list" && (
+      Boolean(fpOperation(node.values[0], env)) ||
+      node.values.some((child) => containsFpCall(child, env))
+    );
+  }
+  function earlierCallableFacts(env) {
+    const local = copyFactEnv(env);
+    for (const [name, signature] of instanceFunctions) {
+      if (!local.has(name)) {
+        local.set(name, {
+          inputs: signature.params.map((parameter) => parameter.expected),
+          result: signature.returnType,
+        });
+      }
+    }
+    return local;
   }
   function provedFpFact(fact) {
     if (typeof fact === "string") return fact !== "any" && fact !== "function";
@@ -4513,13 +4532,13 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     const headNode = node.values[0];
     const head = isSymbol(headNode) ? headNode.value : null;
-    if (head === "fn" && (callbackPosition || Array.isArray(expected?.inputs)) &&
+    if (head === "fn" && (callbackPosition || Array.isArray(expected?.inputs) || containsFpCall(node, env)) &&
         headNode.binding !== "ref" && !env.has(head) && !shadowedNames.has(head)) {
       const raw = node.values[1];
       if (!isArray(raw) || node.values.length < 3) {
         parametricError("application", "fixed typed callback required");
       }
-      const local = copyFactEnv(env);
+      const local = containsFpCall(node, env) ? earlierCallableFacts(env) : copyFactEnv(env);
       const inputs = [];
       for (let index = 0; index < raw.values.length; index += 2) {
         const type = raw.values[index];
@@ -4573,6 +4592,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         invalidateAfterArgument(args[index], env, null, true);
       }
       invalidateAfterArgument(node, env, null, true);
+      if (localCallable.inputs.every((input) => ["number", "string", "boolean"].includes(input))) {
+        checkedBodyCalls.add(node);
+      }
       if (pureStage(headNode, env) &&
           node.values.slice(1).every((arg) => isPureCallbackExpression(arg, new Set(env.keys())))) provedCalls.add(node);
       return localCallable.result;
@@ -5369,19 +5391,25 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       !shadowedNames.has(parts?.base) && !env?.has(parts?.base);
   };
 
-  function hasOpaqueCall(node, safeFrozenTargets = null, trackedWrites = false, env = null) {
+  function hasOpaqueCall(node, safeFrozenTargets = null, trackedWrites = false, env = null, checkedBody = false) {
     if (node?.type !== "list" || node.values.length === 0) return false;
+    // A checked call can establish a return contract without being pure.
+    // This exception is used only while validating the enclosing body.
+    if (checkedBody && (checkedBodyCalls.has(node) || selectedCalls.has(node))) {
+      return node.values.slice(1).some((child) =>
+        hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env, true));
+    }
     const head = node.values[0];
     if (head?.type === "atom" && (head.value === "quote" || head.value === "quasiquote")) return false;
     if (head?.type === "atom" && head.binding !== "ref" && !env?.has(head.value) &&
         !shadowedNames.has(head.value) && ["if", "?"].includes(head.value) &&
         isSymbol(node.values[1]) && ["true", "false"].includes(node.values[1].value)) {
       return hasOpaqueCall(node.values[node.values[1].value === "true" ? 2 : 3],
-        safeFrozenTargets, trackedWrites, env);
+        safeFrozenTargets, trackedWrites, env, checkedBody);
     }
     if (head?.type === "atom" && head.binding !== "ref" && !env?.has(head.value) &&
         !shadowedNames.has(head.value) && genericFunctions.get(head.value)?.pure) {
-      return node.values.slice(1).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env));
+      return node.values.slice(1).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env, checkedBody));
     }
     if (head?.type === "atom" && head.value === "match" && head.binding !== "ref" &&
         !shadowedNames.has("match") && !env?.has("match")) {
@@ -5392,15 +5420,15 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         if (clause?.type !== "list" || clause.values.length < 2) return true;
         const guarded = clause.values[1]?.type === "keyword" && clause.values[1].value === "when";
         return clause.values.slice(guarded ? 2 : 1)
-          .some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env));
+          .some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env, checkedBody));
       });
     }
     if (trackedWrites && ["Reflect:set", "Object:assign"].some((name) => isKnownEffectHead(head, name, env))) {
-      return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets, true, env));
+      return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets, true, env, checkedBody));
     }
     if (["Reflect:set", "Object:assign"].some((name) => isKnownEffectHead(head, name, env)) &&
         safeFrozenTargets?.has(node.values[1]?.value)) {
-      return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env));
+      return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env, checkedBody));
     }
     const parts = directMemberCallParts(head);
     const isGenericConstructor = parts && owners.get(parts.base)?.generic;
@@ -5412,7 +5440,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
           ? !isSurfaceMatch
           : !nonCallForms.has(head.value) && !macroEnv.has(head.value));
     if (isOpaqueHead) return true;
-    return node.values.slice(1).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env));
+    return node.values.slice(1).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env, checkedBody));
   }
 
   function frozenWriteTargets(body, params) {
@@ -5672,6 +5700,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     const clauses = parseKeywordClauses(form.values.slice(2));
     const rawParams = clauses.get("args")?.[0];
     const returnsFunction = clauses.get("returns")?.[0]?.values?.[0]?.value === "function";
+    const bodyHasComposition = containsFpCall(form, valueFacts);
     const params = [];
     let hasApplied = false;
     let loweredParams = rawParams;
@@ -5689,7 +5718,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
           index += 2;
         } else if (current?.type === "keyword" && rawParams.values[index + 1]?.type === "atom") {
           params.push({ name: rawParams.values[index + 1].value,
-            expected: returnsFunction && ["number", "string", "boolean"].includes(current.value) ? current.value : null });
+            expected: (returnsFunction || bodyHasComposition) &&
+              ["number", "string", "boolean"].includes(current.value) ? current.value : null });
           lowered.push(current, rawParams.values[index + 1]);
           index += 2;
         } else if (current?.type === "list") {
@@ -6293,7 +6323,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       }
       const signature = { params: callable.params, returnType: callable.returnType };
       callableSignatures.set(callable.name, signature);
-      const bodyEnv = new Map(callable.params.map(({ name, expected }) => [name, expected]));
+      const bodyEnv = containsFpCall(form, valueFacts) ? earlierCallableFacts(new Map()) : new Map();
+      for (const { name, expected } of callable.params) bodyEnv.set(name, expected);
       if (!callable.returnType) {
         for (const body of callable.body) checkValueTree(body, bodyEnv);
       } else {
@@ -6329,7 +6360,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         if (result?.owner) requireComplete(result);
         if (Array.isArray(callable.returnType?.inputs)
           ? callable.body.some((part) => hasOpaqueClosureConstruction(part, safeFrozenTargets))
-          : hasOpaqueCall(callable.body[0], safeFrozenTargets)) {
+          : hasOpaqueCall(callable.body[0], safeFrozenTargets, false, null, true)) {
           parametricError("construction", `applied return of '${callable.name}' crosses an opaque call`);
         }
         if (callable.body.some(hasMutation)) {
@@ -6337,6 +6368,12 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         }
       }
       return callable.rewritten;
+    }
+    if (form?.values?.[0]?.value === "func" && containsFpCall(form, valueFacts)) {
+      // Check a broad-result function in its definition environment. Its
+      // annotation supplies no result owner for the operation.
+      checkValueTree(form, earlierCallableFacts(valueFacts));
+      return form;
     }
     if (form?.type !== "list" || form.values[0]?.value !== "bind" ||
         form.values[0]?.binding === "ref" || shadowedNames.has("bind")) {
