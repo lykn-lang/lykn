@@ -1,9 +1,15 @@
 # project03-language-evolution ledger
 
+2026-12-27. [Arc23 S01](arc23-local-type-derivation/slice01-definition-boundary/ledger.md)
+accepted LD-01 on release 249ab927. The ten-source baseline separates
+selection missed before native emission, earlier eligibility failures,
+and singleton preservation. Next is [S02a](arc23-local-type-derivation/slice01-definition-boundary/artifacts/repair-order.md).
+No change to the released compiler from S01.
+
 2026-12-27. [LC-04 and GC-04 integrated](arc21-lexical-composition/release-249ab927.md).
 Duncan's source review is complete. Track [LD-01 through LD-08](arc23-local-type-derivation/ledger.md)
 for local type evidence, then [PV-01 through PV-07](arc24-polymorphic-values-and-partial-application/ledger.md)
-for declared schemes and partials. LD-01 is active. Preserve the original
+for declared schemes and partials. Preserve the original
 compiler findings until each independent fix and combined replay.
 
 2026-12-27. [LC-04 review](arc21-lexical-composition/slice04-acceptance-and-teaching/closing-report.md)
