@@ -18,6 +18,7 @@
 //!             SExpr::Number { value: 1.0, span: Span::default() },
 //!         ],
 //!         span: Span::default(),
+//!         origin: None,
 //!     },
 //! ];
 //! let js = emit_module_js(&forms).unwrap();

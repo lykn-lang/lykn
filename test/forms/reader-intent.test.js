@@ -1,11 +1,11 @@
 import { assertEquals, assertThrows } from "jsr:@std/assert";
-import { read, isSyntaxList } from "../../packages/lang/reader.js";
-import { lykn } from "../../packages/lang/mod.js";
-import { compileLykn } from "../../packages/browser/compiler.js";
-import { buildModules } from "../../packages/browser/modules.js";
-import { compile as compileModules } from "../../packages/lang/modules.js";
-import { createProducerCompiler } from "../../packages/lang/producer-build.js";
-import { formatSExpr, resetMacros } from "../../packages/lang/expander.js";
+import { read, isSyntaxList } from "lang/reader.js";
+import { lykn } from "lang/mod.js";
+import { compileLykn } from "browser/compiler.js";
+import { buildModules } from "browser/modules.js";
+import { compile as compileModules } from "lang/modules.js";
+import { createProducerCompiler } from "lang/producer-build.js";
+import { formatSExpr, resetMacros } from "lang/expander.js";
 
 Deno.test("reader origin belongs to each container and survives source printing", () => {
   for (const [source, origin] of [

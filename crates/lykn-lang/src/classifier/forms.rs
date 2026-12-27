@@ -2195,6 +2195,16 @@ fn classify_exports(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnosti
     })
 }
 
+fn is_reader_list(expr: &SExpr) -> bool {
+    matches!(
+        expr,
+        SExpr::List {
+            origin: Some(_),
+            ..
+        }
+    )
+}
+
 fn classify_cond(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> {
     if args.is_empty() {
         return Err(err("cond requires at least one clause", span));
@@ -2203,7 +2213,7 @@ fn classify_cond(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> 
     let mut clauses = Vec::with_capacity(args.len());
     let mut seen_else = false;
     for (index, clause) in args.iter().enumerate() {
-        if clause.as_syntax_list().is_none() {
+        if is_reader_list(clause) {
             return Err(err("cond clause must be a syntax list", clause.span()));
         }
         let SExpr::List {
@@ -3301,7 +3311,7 @@ fn parse_func_clause<'tree>(
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
     allow_applied_return: bool,
 ) -> Result<FuncClause, Diagnostic> {
-    if expr.as_syntax_list().is_none() {
+    if is_reader_list(expr) {
         return Err(err("func clause must be a syntax list", expr.span()));
     }
     match expr {
@@ -3517,7 +3527,7 @@ fn parse_genfunc_clause<'tree>(
     outer_span: Span,
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
 ) -> Result<GenfuncClause, Diagnostic> {
-    if expr.as_syntax_list().is_none() {
+    if is_reader_list(expr) {
         return Err(err("genfunc clause must be a syntax list", expr.span()));
     }
     match expr {
@@ -3633,7 +3643,7 @@ fn classify_genfn<'tree>(
     if args.len() < 2 {
         return Err(err("genfn requires params and body", span));
     }
-    if args[0].as_syntax_list().is_none() {
+    if is_reader_list(&args[0]) {
         return Err(err(
             "genfn: first argument must be a parameter syntax list",
             args[0].span(),
@@ -3697,7 +3707,7 @@ fn parse_match_clause<'tree>(
     match_span: Span,
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
 ) -> Result<ParsedMatchClause<'tree>, Diagnostic> {
-    if clause.as_syntax_list().is_none() {
+    if is_reader_list(clause) {
         return Err(err("match clause must be a syntax list", clause.span()));
     }
     let SExpr::List { values, span, .. } = clause else {
@@ -3920,7 +3930,7 @@ fn classify_if_let<'tree>(
     if args.len() < 2 || args.len() > 3 {
         return Err(err("if-let requires 2-3 arguments", span));
     }
-    if args[0].as_syntax_list().is_none() {
+    if is_reader_list(&args[0]) {
         return Err(err(
             "if-let: first argument must be (pattern expr)",
             args[0].span(),
@@ -3956,7 +3966,7 @@ fn classify_when_let<'tree>(
     if args.len() < 2 {
         return Err(err("when-let requires at least 2 arguments", span));
     }
-    if args[0].as_syntax_list().is_none() {
+    if is_reader_list(&args[0]) {
         return Err(err(
             "when-let: first argument must be (pattern expr)",
             args[0].span(),
@@ -3989,7 +3999,7 @@ fn classify_fn<'tree>(
     if args.len() < 2 {
         return Err(err("fn requires params and body", span));
     }
-    if args[0].as_syntax_list().is_none() {
+    if is_reader_list(&args[0]) {
         return Err(err(
             "fn: first argument must be a parameter syntax list",
             args[0].span(),
@@ -4020,7 +4030,7 @@ fn classify_lambda<'tree>(
     if args.len() < 2 {
         return Err(err("lambda requires params and body", span));
     }
-    if args[0].as_syntax_list().is_none() {
+    if is_reader_list(&args[0]) {
         return Err(err(
             "lambda: first argument must be a parameter syntax list",
             args[0].span(),
@@ -5113,6 +5123,155 @@ mod tests {
         let mut vals = vec![atom(head)];
         vals.extend(args);
         classify_form(&list(vals))
+    }
+
+    #[test]
+    fn ordinary_non_lists_keep_their_diagnostics_and_spans() {
+        let roles = [
+            (
+                "(cond ",
+                " (:else 0))",
+                1,
+                "cond clause must be a list: (predicate result) or (:else result)",
+                true,
+            ),
+            (
+                "(func f (:args () :body 1) ",
+                ")",
+                2,
+                "func clause must be a list",
+                false,
+            ),
+            (
+                "(genfunc f (:args () :body 1) ",
+                ")",
+                2,
+                "genfunc: multiple clauses are not supported",
+                false,
+            ),
+            (
+                "(genfn ",
+                " 1)",
+                1,
+                "genfn: first argument must be a parameter list",
+                false,
+            ),
+            (
+                "(match 1 ",
+                ")",
+                2,
+                "match clause must be a list with at least a pattern and body",
+                false,
+            ),
+            (
+                "(if-let ",
+                " 1 2)",
+                1,
+                "if-let: first argument must be (pattern expr)",
+                false,
+            ),
+            (
+                "(when-let ",
+                " 1)",
+                1,
+                "when-let: first argument must be (pattern expr)",
+                false,
+            ),
+            (
+                "(fn ",
+                " 1)",
+                1,
+                "fn: first argument must be a parameter list",
+                false,
+            ),
+            (
+                "(lambda ",
+                " 1)",
+                1,
+                "lambda: first argument must be a parameter list",
+                false,
+            ),
+        ];
+        for (before, after, index, message, at_argument) in roles {
+            for argument in ["bad", ":bad", "\"bad\""] {
+                let source = format!("{before}{argument}{after}");
+                let forms = crate::reader::read(&source).unwrap();
+                let diagnostic = classify_form(&forms[0]).unwrap_err();
+                assert_eq!(diagnostic.message, message, "{source}");
+                let expected = if at_argument {
+                    forms[0].as_list().unwrap()[index].span()
+                } else {
+                    forms[0].span()
+                };
+                assert_eq!(diagnostic.span, expected, "{source}");
+            }
+        }
+    }
+
+    #[test]
+    fn reader_lists_are_rejected_at_selected_role_spans() {
+        let roles = [
+            (
+                "(cond ",
+                " (:else 0))",
+                1,
+                "cond clause must be a syntax list",
+            ),
+            (
+                "(func f (:args () :body 1) ",
+                ")",
+                3,
+                "func clause must be a syntax list",
+            ),
+            (
+                "(genfn ",
+                " 1)",
+                1,
+                "genfn: first argument must be a parameter syntax list",
+            ),
+            ("(match 1 ", ")", 2, "match clause must be a syntax list"),
+            (
+                "(if-let ",
+                " 1 2)",
+                1,
+                "if-let: first argument must be (pattern expr)",
+            ),
+            (
+                "(when-let ",
+                " 1)",
+                1,
+                "when-let: first argument must be (pattern expr)",
+            ),
+            (
+                "(fn ",
+                " 1)",
+                1,
+                "fn: first argument must be a parameter syntax list",
+            ),
+            (
+                "(lambda ",
+                " 1)",
+                1,
+                "lambda: first argument must be a parameter syntax list",
+            ),
+        ];
+        for (before, after, index, message) in roles {
+            for argument in ["#a(bad)", "#o(bad)", "'bad", "`bad", ",bad", ",@bad"] {
+                let source = format!("{before}{argument}{after}");
+                let forms = crate::reader::read(&source).unwrap();
+                let diagnostic = classify_form(&forms[0]).unwrap_err();
+                assert_eq!(diagnostic.message, message, "{source}");
+                assert_eq!(
+                    diagnostic.span,
+                    forms[0].as_list().unwrap()[index].span(),
+                    "{source}"
+                );
+            }
+        }
+        let forms = crate::reader::read("#a(bad)").unwrap();
+        let diagnostic = parse_genfunc_clause(&forms[0], Span::default(), &mut None).unwrap_err();
+        assert_eq!(diagnostic.message, "genfunc clause must be a syntax list");
+        assert_eq!(diagnostic.span, forms[0].span());
     }
 
     // ---------------------------------------------------------------
@@ -9519,12 +9678,14 @@ mod tests {
                 .contains("only allowed at module top level")
         );
 
-        let forms = crate::reader::read("(exports (type Outcome))\n(type Outcome (Accepted))")
-            .expect("parse type export");
+        let forms = crate::reader::read(
+            "(exports (type Outcome))\n(type Outcome :constructors ((Accepted)))",
+        )
+        .expect("parse type export");
         assert!(validate_exports_declarations(&forms).is_empty());
 
         let forms = crate::reader::read(
-            "(type Outcome (Accepted))\n(exports (type Outcome))\n(exports (type Outcome))",
+            "(type Outcome :constructors ((Accepted)))\n(exports (type Outcome))\n(exports (type Outcome))",
         )
         .expect("parse duplicate type export");
         assert!(
