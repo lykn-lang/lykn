@@ -1,8 +1,10 @@
 # Compiler work uncovered by applied composition
 
-Apply the [local type evidence principle](local-type-evidence.md) to
-checked expressions. Retain the inline `None` control for diagnostic
-accuracy while the scope of contextual typing remains under review.
+Apply the [definition boundary](local-type-evidence.md) to checked
+expressions. Accept the inline `None` control without a spurious write
+diagnostic. Require the same unresolved parameter error at the bare
+binding with and without a later use. Preserve the typed success and
+conflicting callback refusal on all four routes.
 
 [Application controls](../../../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/typed-boundaries.md)
 · [Identity and comparison packet](../../../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/causes.tar.gz)

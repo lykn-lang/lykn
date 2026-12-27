@@ -32,13 +32,34 @@ or conflicting evidence and point to the smallest place the author can
 supply or correct it. Distinguish conflicting types from absent evidence.
 Stripping runtime checks must leave the static decision unchanged.
 
-## Source review 5 · Open question about scope
+## Source review 5 · The definition boundary
+
+Duncan adopted this scope rule on 2026-12-27.
+
+> Type evidence may flow in both directions within an expression.
+> A binding's type must be determined at its definition. Later uses
+> may check that type but cannot supply missing evidence for it.
+
+The definition can use signatures already in scope. Removing a use
+must never leave an earlier definition without enough type information.
 
 Given `describe-limit` with signature `(:function (:number) (:Option :string))`,
-should its input constrain `Option:None` inside the same call to `>>=`?
-Should that evidence also travel backwards across a separate local binding?
-The recommendation is to check the whole call together and settle each
-local binding at its definition. Neither scope choice is adopted yet.
+the call `(>>= Option:None describe-limit)` determines `Option.T` uniquely.
+The callback accepts a number, so the first operand has type
+`(:Option :number)`. This holds even though `None` skips the callback.
+
+Extracting the operand creates a new boundary. Write
+
+```clojure
+(bind (:Option :number) missing Option:None)
+(>>= missing describe-limit)
+```
+
+Without the annotation, diagnose unresolved `Option.T` at the definition
+of `missing`. Explain that `None` has no payload to determine `T` and
+suggest annotating the binding. The second line cannot fix the first.
+
+## Observed behaviour before implementation
 
 The [five controls](lookup-context.tar.gz) use group `inference-review02`
 and the same observer as the [constructor trial](constructor-values.md)
