@@ -1,0 +1,34 @@
+(type (Decision Reason Value)
+  :constructors ((Approve :Value value)
+                 (Decline :Reason reason)))
+
+(func (and-then E A B)
+  :args ((:Decision :E :A) decision
+         (:function (:A) (:Decision :E :B)) next)
+  :returns (:Decision :E :B)
+  :body
+  (match decision
+    ((Decision:Approve value) (next value))
+    ((Decision:Decline reason) (Decision:Decline reason))))
+
+(bind (:function (:number) (:Decision :string :boolean)) even?
+  (fn (:number n) (if (= (% n 2) 0) (Decision:Approve true) (Decision:Approve false))))
+
+(func (compose-decision X A B E)
+  :args ((:function (:X) (:Decision :E :A)) first
+         (:function (:A) (:Decision :E :B)) next)
+  :returns (:function (:X) (:Decision :E :B))
+  :body (fn (:X x) (and-then (first x) next)))
+
+(bind (:function (:number) (:Decision :string :number)) read-input
+  (fn (:number n) (if (< n 0) (Decision:Decline "early") (Decision:Approve n))))
+(bind (:function (:number) (:Decision :string :boolean)) saved
+  (compose-decision read-input even?))
+(bind (:Decision :string :boolean) result (saved 0))
+(console:log (match result
+               ((Decision:Approve answer) answer)
+               ((Decision:Decline reason) reason)))
+(bind (:Decision :string :boolean) stopped (saved -1))
+(console:log (match stopped
+               ((Decision:Approve answer) answer)
+               ((Decision:Decline reason) reason)))

@@ -17,3 +17,7 @@ outside this scope. No registry or global dispatch.
 
 The current endpoint is GC-02 and LC-02, including review. Reserve
 imported evidence and published library contracts for later slices.
+
+[TF-01 results](artifacts/comparison.md) include explicit named joins
+and the original failure under D-2612-CORD. TF-02 awaits Duncan's
+decision on the [type-local proposal](../../../project03-language-evolution/arc21-lexical-composition/slice02-local-owner-selection/artifacts/owner-review.md).

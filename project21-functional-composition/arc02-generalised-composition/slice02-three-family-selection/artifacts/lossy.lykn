@@ -1,0 +1,20 @@
+(type (Decision Reason Value)
+  :constructors ((Approve :Value value)
+                 (Decline :Reason reason)))
+
+(func (lossy E A B)
+  :args ((:Decision :E :A) decision
+         (:function (:A) (:Decision :number :B)) next)
+  :returns (:Decision :number :B)
+  :body
+  (match decision
+    ((Decision:Approve value) (next value))
+    ((Decision:Decline _) (Decision:Decline 42))))
+
+(bind (:function (:number) (:Decision :number :boolean)) check-even
+  (fn (:number n) (if (= (% n 2) 0) (Decision:Approve true) (Decision:Approve false))))
+(bind (:Decision :string :number) original (Decision:Decline "early"))
+(bind (:Decision :number :boolean) after (lossy original check-even))
+(console:log (match after
+               ((Decision:Approve answer) answer)
+               ((Decision:Decline reason) reason)))

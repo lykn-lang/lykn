@@ -1,0 +1,68 @@
+(type (Option T) :constructors ((Some :T value) None))
+(type (Result T E) :constructors ((Ok :T value) (Err :E error)))
+(type (Writer T) :constructors ((Note :T value :string notes)))
+
+(func (join-option A B)
+  :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+  :returns (:Option :B)
+  :body
+  (match option
+    ((Option:Some value) (next value))
+    (Option:None Option:None)))
+
+(func (join-result A B E)
+  :args ((:Result :A :E) result (:function (:A) (:Result :B :E)) next)
+  :returns (:Result :B :E)
+  :body
+  (match result
+    ((Result:Ok value) (next value))
+    ((Result:Err problem) (Result:Err problem))))
+
+(func (prepend B)
+  :args (:string prefix (:Writer :B) written)
+  :returns (:Writer :B)
+  :body
+  (match written
+    ((Writer:Note out suffix) (Writer:Note out (template prefix suffix)))))
+
+(func (join-writer A B)
+  :args ((:Writer :A) writer (:function (:A) (:Writer :B)) next)
+  :returns (:Writer :B)
+  :body
+  (match writer
+    ((Writer:Note value left) (prepend left (next value)))))
+
+(func (option-step A)
+  :args (:A value) :returns (:Option :A)
+  :body (Option:Some value))
+
+(bind (:function (:number) (:Option :string)) number-option
+  (fn (:number value) (Option:Some (template "n=" value))))
+(bind (:function (:number) (:Result :string :string)) number-result
+  (fn (:number value) (if (= value 12) (Result:Err "later") (Result:Ok (template "r=" value)))))
+(bind (:function (:number) (:Writer :string)) number-writer
+  (fn (:number value) (Writer:Note (template "w=" value) "g")))
+
+(bind (:Option :number) present (Option:Some 3))
+(bind (:Option :number) generic (join-option present option-step))
+(console:log (match generic ((Option:Some n) n) (Option:None "none")))
+(bind (:Option :number) another (Option:Some 3))
+(bind (:Option :string) opt-ok (join-option another number-option))
+(console:log (match opt-ok ((Option:Some s) s) (Option:None "none")))
+(bind (:Option :number) absent Option:None)
+(bind (:Option :string) opt-none (join-option absent number-option))
+(console:log (match opt-none ((Option:Some s) s) (Option:None "none")))
+
+(bind (:Result :number :string) success (Result:Ok 4))
+(bind (:Result :string :string) result-ok (join-result success number-result))
+(console:log (match result-ok ((Result:Ok s) s) ((Result:Err e) e)))
+(bind (:Result :number :string) early (Result:Err "early"))
+(bind (:Result :string :string) result-early (join-result early number-result))
+(console:log (match result-early ((Result:Ok s) s) ((Result:Err e) e)))
+(bind (:Result :number :string) late-input (Result:Ok 12))
+(bind (:Result :string :string) result-late (join-result late-input number-result))
+(console:log (match result-late ((Result:Ok s) s) ((Result:Err e) e)))
+
+(bind (:Writer :number) written (Writer:Note 5 "f"))
+(bind (:Writer :string) writer-out (join-writer written number-writer))
+(console:log (match writer-out ((Writer:Note s notes) (template s notes))))

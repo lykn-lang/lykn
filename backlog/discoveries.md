@@ -3489,3 +3489,20 @@ inputs. Check the literal and the lexical name in the same scope.
 - **Guess** · medium for composition. **Kind** · gap. **Status** · open.
   Establish the checked profile for first-class constructor references.
   Separate direct argument checking, stored signatures and imported owners.
+
+### D-2612-CORD — two local joins lose evidence on Public and browser
+
+- **Where** · ac262de0 and d0ef1e3d. [GC-02 comparison](../project21-functional-composition/arc02-generalised-composition/slice02-three-family-selection/artifacts/comparison.md).
+- **How found** · Lead replay of the proposed three-family controls.
+  Bind a present numeric Option and an absent numeric Option. Call the
+  same checked generic join on each with a stored number-to-Option-of-string
+  function. Calling the first join after binding both inputs causes
+  Public and browser to reject the second call. Move the absent binding
+  between calls and it passes. Separately, matching the first result
+  after the second call requires a fallback on those routes. Moving the
+  match before the second call passes. Native checked and stripped accept
+  both pairs. The four-route logs match across revisions.
+- **Guess** · medium for composability. **Kind** · parity gap. **Status** · open.
+  Compare proof invalidation before broadening any rule. Include real
+  mutation, escaping callbacks, aliasing, independent inputs and direct
+  and derived joins. Preserve soundness if a call can change the proof.

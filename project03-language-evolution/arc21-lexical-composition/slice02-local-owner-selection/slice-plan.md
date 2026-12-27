@@ -27,3 +27,7 @@ identity and exact signatures. Do not infer an implementation merely
 from a name or tag. Verify both compilers and browser, including refusals,
 clean packages, committed path checks and the 120 KiB pinned budget.
 Imported evidence and reusable package delivery remain LC-03 and GC-03.
+
+[LO-01 review packet](artifacts/owner-review.md) is ready for Duncan.
+The choice of mapping and proof remains open. Keep the scope of the
+verified examples distinct from the proposal.
