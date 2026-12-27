@@ -110,7 +110,7 @@ Use a function type in the parameter list when the result depends on
 what the callback returns. A bare `:function` cannot express this.
 
 ```lykn
-(type (Result T E) (Ok :T value) (Err :E error))
+(type (Result T E) :constructors ((Ok :T value) (Err :E error)))
 
 (func (map-result A B E)
   :args ((:Result :A :E) result

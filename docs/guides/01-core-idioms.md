@@ -498,7 +498,7 @@ names and for `class` names; refer to a case through its owner, such as
 (bind MAX-CONNECTIONS 100)
 (func compute-total :args (:array items) :returns :number :body
   (items:reduce (fn (:number a :number b) (+ a b)) 0))
-(type HttpClient (Client :string base-url))
+(type HttpClient :constructors ((Client :string base-url)))
 
 ;; Bad
 (bind maxRetries 3)       ;; camelCase — let the compiler do this
@@ -1082,8 +1082,9 @@ exhaustive pattern matching.
 (import "@lykn/consl" consl)
 ;; Define a tagged union
 (type Result
-  (Ok :any value)
-  (Err :string message))
+  :constructors
+  ((Ok :any value)
+   (Err :string message)))
 
 ;; Exhaustive pattern matching
 (func handle-result :args (:any r) :returns :string :body
@@ -1107,8 +1108,9 @@ exhaustive pattern matching.
 ```lykn
 (import "@lykn/consl" consl)
 (type Result
-  (Ok :any value)
-  (Err :string message))
+  :constructors
+  ((Ok :any value)
+   (Err :string message)))
 
 (func handle-result :args (:any r) :returns :string :body
   (match r

@@ -482,10 +482,10 @@ code, JSDoc annotations may still be useful.
 ```lykn,skip
 ;; Good — type constructors for shared shapes
 ;; shared/types.lykn
-(export (type User (Usr :string id :string name :string email)))
-(export (type ApiResult
-  (Ok :any data)
-  (Err :string message)))
+(type User :constructors ((Usr :string id :string name :string email)))
+(type ApiResult
+  :constructors ((Ok :any data) (Err :string message)))
+(exports (type User) (type ApiResult))
 ```
 
 **Compatibility scope:** these snippets show top-level exported declaration

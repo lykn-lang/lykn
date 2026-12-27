@@ -121,9 +121,10 @@ This is lykn's native algebraic data type — no JSDoc `@typedef`, no
 ```lykn
 ;; Define variants with typed fields
 (type Shape
-  (Circle :number radius)
-  (Rect :number width :number height)
-  (Triangle :number base :number height))
+  :constructors
+  ((Circle :number radius)
+   (Rect :number width :number height)
+   (Triangle :number base :number height)))
 
 ;; Qualified constructors validate fields automatically
 (Shape:Circle 5)
@@ -142,7 +143,7 @@ A JavaScript caller using `Reflect.set` on a frozen field gets `false`.
 Construct a replacement to update a value.
 
 ```lykn
-(type Reading (Sample :object measurement) Missing)
+(type Reading :constructors ((Sample :object measurement) Missing))
 (bind scale (obj :grams 17))
 (bind original (Reading:Sample scale))
 (bind updated (Reading:Sample (obj :grams 23)))
@@ -154,10 +155,48 @@ This prints `19 23`. Freezing the case preserves the reference to
 `scale`. An alias can still change the ordinary object that it names.
 Do not infer deep immutability or trust a foreign value from its tag.
 
-A local generic owner such as `(type (Option T) (Some :T value) None)`
+A local generic owner such as `(type (Option T) :constructors ((Some :T value) None))`
 uses the same rule for every application. Type arguments guide source
 checking. At runtime all applications share one namespace and one
 empty case per evaluated declaration.
+
+The required `:constructors` list holds the alternatives. A single
+fielded case still has its own list, so
+`(type Counter :constructors ((Count :number count)))` has two
+levels of grouping after the clause name. Construct a value with
+`(Counter:Count 3)` and select its case with a pattern such as
+`(Counter:Count n)`. Export the existing owner with
+`(exports (type Counter))`.
+
+Read a nested field type from the inside out. For a parameter `:A`,
+`(:Option :A)` describes an optional value. Putting it in
+`(:Result (:Option :A) :string)` describes a result whose success
+contains that optional value. The complete type precedes the field name
+`answer` in this declaration.
+
+```lykn
+(type (Option T) :constructors ((Some :T value) None))
+(type (Result T E) :constructors ((Ok :T value) (Err :E error)))
+(type (Response A)
+  :constructors
+  ((Reply
+     (:Result (:Option :A) :string) answer)))
+(bind (:Response :number) response
+  (Response:Reply (Result:Ok (Option:Some 17))))
+(console:log response:answer)
+```
+
+The native checker currently cannot establish `Pocket.T` from a
+monomorphic local `Parcel` payload, even with an explicit expected type.
+This example is rejected at the argument to `Pocket:Packed`.
+
+```lykn,skip
+(type Parcel :constructors ((Box :number mass) Unsent))
+(type (Pocket T) :constructors ((Packed :T item) Empty))
+(bind (:Pocket :Parcel) wrapped (Pocket:Packed (Parcel:Box 7)))
+```
+
+The nested `:number` example above checks successfully.
 
 Use a source manifest for newly built imports. See the module examples
 in guide 15. The explicit v1 interface route below describes producers
@@ -268,9 +307,10 @@ before passing it to a typed consumer.
 ```lykn
 (import "@lykn/consl" consl)
 (type Shape
-  (Circle :number radius)
-  (Rect :number width :number height)
-  (Triangle :number base :number height))
+  :constructors
+  ((Circle :number radius)
+   (Rect :number width :number height)
+   (Triangle :number base :number height)))
 
 (func area :args (:any shape) :returns :number :body
   (match shape
@@ -284,9 +324,10 @@ before passing it to a typed consumer.
 (import "@lykn/consl" consl)
 
 (type Shape
-  (Circle :number radius)
-  (Rect :number width :number height)
-  (Triangle :number base :number height))
+  :constructors
+  ((Circle :number radius)
+   (Rect :number width :number height)
+   (Triangle :number base :number height)))
 
 (func area :args (:any shape) :returns :number :body
   (match shape
@@ -674,7 +715,8 @@ with runtime validation, not just documentation annotations.
 
 ```lykn
 (type ServerConfig
-  (Config :string host :number port))
+  :constructors
+  ((Config :string host :number port)))
 
 (func start-server :args (:any config) :returns :void :body
   (match config
@@ -695,7 +737,7 @@ variants.
 ```lykn
 (import "@lykn/consl" consl)
 ;; Good — type replaces frozen enum objects
-(type LogLevel Debug Info Warn ErrorLevel)
+(type LogLevel :constructors (Debug Info Warn ErrorLevel))
 
 (func log :args (:string message :any level) :returns :void :body
   (match level
@@ -724,9 +766,9 @@ share a type, introduce a parameter once and refer to its slot twice.
 Check these declarations in a file of their own.
 
 ```lykn
-(type T Token)
-(type (Change T) (Revised :T before :T after))
-(type (History A) Empty (Entry :T id (:Change :A) edit (:History :A) rest))
+(type T :constructors (Token))
+(type (Change T) :constructors ((Revised :T before :T after)))
+(type (History A) :constructors (Empty (Entry :T id (:Change :A) edit (:History :A) rest)))
 ```
 
 `Change` binds its own `T`. The `:T` in `History` refers to the first
@@ -743,7 +785,7 @@ A qualified constructor can infer only the slots its payloads determine.
 Give a complete expected type when an argument is missing.
 
 ```lykn
-(type (Result T E) (Ok :T value) (Err :E error))
+(type (Result T E) :constructors ((Ok :T value) (Err :E error)))
 (bind (:Result :number :string) reading (Result:Ok 42))
 (console:log reading:value)
 ```
@@ -792,7 +834,7 @@ modeling.
 
 ```lykn
 ;; Good — type models presence explicitly
-(type Option (Some :any value) None)
+(type Option :constructors ((Some :any value) None))
 
 (func find-config :args (:string key) :returns :any :body
   (bind val (config:get key))
@@ -861,9 +903,10 @@ variants and values outside them are handled.
 ```lykn
 ;; lykn — native ADT
 (type Shape
-  (Circle :number radius)
-  (Rect :number width :number height)
-  (Triangle :number base :number height))
+  :constructors
+  ((Circle :number radius)
+   (Rect :number width :number height)
+   (Triangle :number base :number height)))
 
 (func area :args (:any shape) :returns :number :body
   (match shape
@@ -938,7 +981,7 @@ enforce element type and are faster.
 (bind scores #a(95 87 92))
 
 ;; Good — array of typed records
-(type UserScore (US :string name :number score))
+(type UserScore :constructors ((US :string name :number score)))
 (bind results #a((UserScore:US "Alice" 95) (UserScore:US "Bob" 87)))
 ```
 

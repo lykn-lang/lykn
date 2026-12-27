@@ -108,7 +108,7 @@ Here `grams` is a number. Changing `(bind :number amount grams)` to
 `(bind :string amount grams)` is rejected at the use of `grams`.
 
 ```lykn
-(type (Reading T) (Measured :T grams) Missing)
+(type (Reading T) :constructors ((Measured :T grams) Missing))
 (bind (:Reading :number) reading (Reading:Measured 0))
 (match reading
   ((Reading:Measured grams) (do (bind :number amount grams) amount))
@@ -636,18 +636,26 @@ flat bindings. A zero-field case is a value such as `Shape:Point`.
 ```lykn
 (import "@lykn/consl" consl)
 
-(type Option (Some :any value) None)
+(type Option :constructors ((Some :any value) None))
 ```
 
 With typed fields:
 
 ```lykn
 (type Shape
-  (Circle :number radius)
-  (Rect :number width :number height)
-  (Point))
+  :constructors
+  ((Circle :number radius)
+   (Rect :number width :number height)
+   Point))
 (bind circle (Shape:Circle 5))
 ```
+
+The `:constructors` clause is required and its list must be nonempty.
+Each fielded case is a list inside that list. Even a family with one
+fielded case needs both pairs of parentheses, as in
+`(type Counter :constructors ((Count :number count)))`.
+The outer list holds the alternatives and the inner list names the case
+and its type-first fields.
 
 Fielded case constructors validate their fields. The zero-field case is the
 singleton `Shape:Point`, not a function call.
@@ -664,22 +672,30 @@ Introduce each name once and use its keyword form in field types.
 The following file checks as a unit.
 
 ```lykn
-(type (Option T) (Some :T value) None)
-(type (Result T E) (Ok :T value) (Err :E error))
-(type (Response A) (Reply (:Result (:Option :A) :string) answer))
+(type (Option T) :constructors ((Some :T value) None))
+(type (Result T E) :constructors ((Ok :T value) (Err :E error)))
+(type (Response A)
+  :constructors
+  ((Reply
+     (:Result (:Option :A) :string) answer)))
+(bind (:Response :number) response
+  (Response:Reply (Result:Ok (Option:Some 17))))
+(console:log response:answer)
 ```
 
-`:A` supplies the one argument to `Option`. The resulting type and
-`:string` supply the two arguments to `Result`. Each parameter stands for
+`:A` supplies the one argument to `Option`, giving `(:Option :A)`.
+That type and `:string` supply the two arguments to `Result`, giving
+`(:Result (:Option :A) :string)`. This complete type comes before the
+field name `answer`. Each parameter stands for
 one complete type. Applying `:A` or `:number` to an argument is an error.
-Write `(type Color Red Blue)` for a family with no parameters.
+Write `(type Color :constructors (Red Blue))` for a family with no parameters.
 
 Use an owner-qualified constructor to create a local value. A complete
 payload may supply the arguments. Use a typed `bind` when the payload
 leaves a slot empty.
 
 ```lykn
-(type (Option T) (Some :T value) None)
+(type (Option T) :constructors ((Some :T value) None))
 (bind weight (Option:Some 0))
 (bind (:Option :number) missing Option:None)
 (console:log weight:value missing:tag)
@@ -726,7 +742,7 @@ visible to later expressions in the same clause.
 **ADT constructor patterns:**
 
 ```lykn
-(type Option (Some :any value) None)
+(type Option :constructors ((Some :any value) None))
 (match opt
   ((Option:Some v) v)
   (Option:None 0)
@@ -744,7 +760,7 @@ visible to later expressions in the same clause.
 **Guard clauses** (`:when`):
 
 ```lykn
-(type Option (Some :any value) None)
+(type Option :constructors ((Some :any value) None))
 (match opt
   ((Option:Some v) :when (> v 10) "big")
   ((Option:Some v) "small")
@@ -783,7 +799,7 @@ Simple binding (null check):
 ADT pattern:
 
 ```lykn
-(type Option (Some :any value) None)
+(type Option :constructors ((Some :any value) None))
 (if-let ((Option:Some v) (find-user id))
   (greet v)
   "none")
@@ -799,7 +815,7 @@ ADT pattern:
 **Putting it together:**
 
 ```lykn
-(type Option (Some :any value) None)
+(type Option :constructors ((Some :any value) None))
 
 (bind a (Option:Some 42))
 (bind b Option:None)
@@ -1697,6 +1713,13 @@ admitted as `kernel:class` or `kernel:class-expr` escapes.
 ---
 
 ## Misc Kernel Forms
+
+Parentheses in a declaration, parameter list, or match clause group source
+syntax. Reader shorthands such as `#a(1 2)` and `#o((name "x"))`
+produce array and object values. They also work in supported destructuring
+patterns. Use ordinary parentheses for a `:constructors` list or a function
+parameter group. The names `array` and `object` remain available as ordinary
+names where the surrounding form permits them.
 
 | lykn | JS | Notes |
 |---|---|---|

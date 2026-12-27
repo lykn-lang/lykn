@@ -365,6 +365,9 @@ See [returned closures](../../examples/surface/returned-closures.lykn) and
 ## Types & Pattern Matching
 
 - **`type` for algebraic data types**: local owner namespaces with named cases and typed fields. **SHOULD**
+- **Exporting an owner**: `(exports (type Counter))` names an existing monomorphic declaration. For a parameterized owner, see the source-backed producer setup in guide 15. **MUST**
+- **Constructor lists**: every `type` requires `:constructors` followed by a nonempty list of cases. A bare case is a singleton. A fielded case has its own parentheses inside the list, as in `(type Counter :constructors ((Count :number count)))`. Construct with `(Counter:Count 3)` and select a case with a `match` pattern such as `(Counter:Count n)`. **MUST**
+- **Parameterized owners**: write the parameters in the head, such as `(type (Option T) :constructors ((Some :T value) None))`. **MUST**
 - **`match` for exhaustive pattern matching**: for a proved local family, include its variants or an unguarded wildcard `_`; a direct `:any` input needs an open-value fallback. **MUST**
 - **`match` is an expression**: returns a value. **SHOULD** use as expression rather than statement when possible.
 - **`cond` for ordered predicate/result decisions** (D-2608-COND): use `:else` in value position. **SHOULD** for three or more non-structural branches.
@@ -375,8 +378,7 @@ See [returned closures](../../examples/surface/returned-closures.lykn) and
 (import "@lykn/consl" consl)
 ;; Define a type
 (type Option
-  (Some :any value)
-  None)
+  :constructors ((Some :any value) None))
 
 ;; Construct values
 (bind found (Option:Some 42))
@@ -660,12 +662,11 @@ Classes are available but de-emphasized in surface lykn. Prefer `type` + `func` 
       (return greeting))))
 
 ;; Prefer type + func for new designs
-(type Counter
-  (Counter :number count))
+(type Counter :constructors ((Count :number count)))
 
 (func increment
   :args (:Counter c)
-  :body (Counter (+ c:count 1)))
+  :body (Counter:Count (+ c:count 1)))
 ```
 
 ---
@@ -683,6 +684,10 @@ Classes are available but de-emphasized in surface lykn. Prefer `type` + `func` 
 | `(template "hi " name)` | `` `hi ${name}` `` | Template literal |
 | `(tag html (template ...))` | `` html`...` `` | Tagged template |
 | `(regex "^hello" "gi")` | `/^hello/gi` | Regular expression |
+
+Use ordinary parentheses for structural groups such as `:constructors`
+and `:args`. `#a` and `#o` introduce array and object literals and can
+also appear in supported destructuring patterns.
 
 ---
 
@@ -957,7 +962,7 @@ When mixing, surface forms can contain kernel forms freely. The compiler handles
 
 1. **Load**: `docs/guides/05-type-discipline.md`, `docs/guides/06-functions-closures.md`
 2. **Apply**:
-   - `(type Result (Ok :any value) (Err :string message))` — local algebraic data type
+   - `(type Result :constructors ((Ok :any value) (Err :string message)))` — local algebraic data type
    - `(func map-result :args (:Result r :function f) :returns :Result :body (match r ((Result:Ok v) (Result:Ok (f v))) ((Result:Err e) (Result:Err e))))` — owner-qualified match and construction
    - `(func unwrap :args (:Result r) :returns :any :body (match r ((Result:Ok v) v) ((Result:Err e) (do (throw (new Error e))))))` — unwrap or throw
 

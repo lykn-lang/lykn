@@ -710,7 +710,7 @@ use `type` with `Some`/`None`. Reserve `throw` for unexpected failures.
   (users:get id))
 
 ;; Better — type makes absence explicit
-(type Option (Some :any value) None)
+(type Option :constructors ((Some :any value) None))
 
 (func find-user :args (:string id) :returns :any :body
   (bind user (users:get id))
@@ -829,9 +829,10 @@ This is safer than `instanceof` chains.
 (import "@lykn/consl" consl)
 ;; Define error variants
 (type AppError
-  (NotFound :string resource)
-  (Forbidden :string reason)
-  (ServerError :number status :string message))
+  :constructors
+  ((NotFound :string resource)
+   (Forbidden :string reason)
+   (ServerError :number status :string message)))
 
 ;; Dispatch known variants and name an open-input fallback
 (func handle-error :args (:any err) :returns :void :body
@@ -851,9 +852,10 @@ This is safer than `instanceof` chains.
 ```lykn
 (import "@lykn/consl" consl)
 (type AppError
-  (NotFound :string resource)
-  (Forbidden :string reason)
-  (ServerError :number status :string message))
+  :constructors
+  ((NotFound :string resource)
+   (Forbidden :string reason)
+   (ServerError :number status :string message)))
 
 (func handle-error :args (:any err) :returns :void :body
   (match err

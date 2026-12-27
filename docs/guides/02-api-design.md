@@ -131,8 +131,9 @@ different kinds of results.
 
 ;; Better — use type for explicit variants
 (type SearchResult
-  (Found :array items)
-  (Empty))
+  :constructors
+  ((Found :array items)
+   (Empty)))
 
 (func search
   :args (:string query)
@@ -340,15 +341,16 @@ reconstructed before it can match as a local ADT.
 
 ```lykn
 ;; Good — type constructor for structured data
-(type Point (Pt :number x :number y))
+(type Point :constructors ((Pt :number x :number y)))
 
 (bind origin (Point:Pt 0 0))
 (bind p (Point:Pt 3 4))
 
 ;; Good — type with variants (replaces factory + class hierarchy)
 (type Shape
-  (Circle :number radius)
-  (Rect :number width :number height))
+  :constructors
+  ((Circle :number radius)
+   (Rect :number width :number height)))
 
 (func area :args (:any shape) :returns :number :body
   (match shape
@@ -470,7 +472,7 @@ or manual checks in the constructor.
 
 ```lykn
 ;; Good — type constructor validates automatically
-(type Range (Rng :number start :number end))
+(type Range :constructors ((Rng :number start :number end)))
 
 (Range:Rng 0 10)       ;; ok
 (Range:Rng "a" 10)    ;; A field type mismatch raises TypeError.
@@ -750,7 +752,7 @@ empty," distinct from `undefined`'s "nothing here." Or better yet, use
 
 ```lykn
 ;; Good — type models presence explicitly
-(type Option (Some :any value) None)
+(type Option :constructors ((Some :any value) None))
 
 (func find-override :args (:string key) :returns :any :body
   (if (not (in key overrides))
@@ -866,8 +868,9 @@ them, instead of class inheritance hierarchies.
 ```lykn
 ;; Good — type + func: data and operations are separate
 (type Shape
-  (Circle :number radius)
-  (Rect :number width :number height))
+  :constructors
+  ((Circle :number radius)
+   (Rect :number width :number height)))
 
 (func area :args (:any shape) :returns :number :body
   (match shape

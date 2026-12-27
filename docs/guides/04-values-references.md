@@ -625,7 +625,7 @@ Use testing libraries for tests; implement manually for production.
 
 ;; In production — compare domain fields for value equality.
 ;; This checks coordinates; it does not establish Point-family membership.
-(type Point (Pt :number x :number y))
+(type Point :constructors ((Pt :number x :number y)))
 
 (func point-equal? :args (:any a :any b) :returns :boolean :body
   (and (= a:x b:x) (= a:y b:y)))

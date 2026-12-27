@@ -427,7 +427,7 @@ kernel forms at compile time.
 
 | lykn | JS |
 |---|---|
-| `(type Option (Some :any value) None)` | Declares the local `Option` family and its cases |
+| `(type Option :constructors ((Some :any value) None))` | Declares the local `Option` family and its cases |
 | `(match opt ((Option:Some v) v) (Option:None fallback))` | Match the declared owner and case |
 | `(if-let ((Option:Some user) (find id)) (greet user) "none")` | Owner-and-case check + binding + branch |
 | `(when-let ((Option:Some user) (find id)) (greet user))` | Same without else branch |

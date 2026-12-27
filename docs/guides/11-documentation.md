@@ -240,7 +240,7 @@ what conditions with comments.
 ```lykn
 ;; Look up a user by email.
 ;; Returns Option:Some(user) if found, Option:None if no user has this email.
-(type Option (Some :any value) None)
+(type Option :constructors ((Some :any value) None))
 
 (func find-user-by-email
   :args (:string email)
