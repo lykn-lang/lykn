@@ -4,7 +4,7 @@
 
 | ID | Evidence required | State |
 | --- | --- | --- |
-| T1 | API, syntax, module and cost inventory including unused erasure | open |
-| T2 | Runnable examples, guides, teaching and independent route checks | open |
-| T3 | Verified source and release gates and Project21 handback | open |
-| T4 | Duncan's source review | open |
+| T1 | API, syntax, module and cost inventory including unused erasure | [Verified](artifacts/api-and-cost.md) |
+| T2 | Runnable examples, guides, teaching and independent route checks | [Verified subset](cdc-verification.md) |
+| T3 | Verified source and release gates and Project21 handback | [Verified](closing-report.md) |
+| T4 | Duncan's source review | Open with [compiler findings](artifacts/compiler-intake.md) |

@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-27. [LC-04 review](arc21-lexical-composition/slice04-acceptance-and-teaching/closing-report.md)
+verified the examples and guides locally. Source review and the
+[applied compiler cases](arc21-lexical-composition/slice04-acceptance-and-teaching/artifacts/compiler-intake.md)
+remain open. No compiler edit in this teaching pass.
+
 2026-12-27. [LC-03 landed](arc21-lexical-composition/release-87359a59.md)
 with all six hosted jobs green. [LC-04](arc21-lexical-composition/slice04-acceptance-and-teaching/ledger.md)
 is active. Keep new compiler findings separate from the teaching changes.

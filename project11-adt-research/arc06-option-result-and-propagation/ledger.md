@@ -1,5 +1,10 @@
 # Arc06 Option, Result and propagation ledger
 
+2026-12-27. [Project21 returns the applied comparison](../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/project11-handoff.md).
+Keep RP-01 and RP-03 open. A typed adapter inside the next stage
+works. The generic constructor callback and ordinary payload proofs
+still need compiler work. The three-argument helper remains on hold.
+
 2026-12-23. RP-01 and RP-03 retain [the FP comparison](../../project21-functional-composition/artifacts/design.md)
 as design input. Hold `and-then-with`. Review the typed retry case
 when Project21 returns. Keep every RP row open.
