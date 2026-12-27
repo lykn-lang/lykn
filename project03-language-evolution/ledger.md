@@ -1,5 +1,11 @@
 # project03-language-evolution ledger
 
+2026-12-27. [LC-04 and GC-04 integrated](arc21-lexical-composition/release-249ab927.md).
+Duncan's source review is complete. Track [LD-01 through LD-08](arc23-local-type-derivation/ledger.md)
+for local type evidence, then [PV-01 through PV-07](arc24-polymorphic-values-and-partial-application/ledger.md)
+for declared schemes and partials. LD-01 is active. Preserve the original
+compiler findings until each independent fix and combined replay.
+
 2026-12-27. [LC-04 review](arc21-lexical-composition/slice04-acceptance-and-teaching/closing-report.md)
 verified the examples and guides locally. Source review and the
 [applied compiler cases](arc21-lexical-composition/slice04-acceptance-and-teaching/artifacts/compiler-intake.md)

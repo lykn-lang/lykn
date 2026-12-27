@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.135"
+version: "1.136"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,14 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 ---
 
 # Language evolution
+
+2026-12-27. After [the integrated source review](arc21-lexical-composition/release-249ab927.md),
+open [Arc23 · Local type derivation and callable evidence](arc23-local-type-derivation/arc-plan.md).
+Its [first slice](arc23-local-type-derivation/slice01-definition-boundary/slice-plan.md)
+pins the definition boundary for the named and saved readers.
+Queue [Arc24 · Polymorphic values and partial application](arc24-polymorphic-values-and-partial-application/arc-plan.md)
+to preserve declared schemes through immutable aliases and partials.
+Use the release branch for the baseline. No separate release assignment.
 
 2026-12-26. [Arc22](arc22-required-constructors/closing-report.md)
 passed local acceptance at d0ef1e3d and Book 5618abd. The pre-0.6.0
@@ -1422,6 +1430,8 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-27 v1.136 — Open Arc23 and queue Arc24 from the applied composition review.
 
 - 2026-12-26 v1.135 — Accept Arc22 locally and hand the grammar to Arc21.
 

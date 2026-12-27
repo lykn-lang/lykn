@@ -1,5 +1,10 @@
 # Project21 acceptance ledger
 
+2026-12-27. [Teaching and return assistance landed](../project03-language-evolution/arc21-lexical-composition/release-249ab927.md).
+Use [LD-02 through LD-05](../project03-language-evolution/arc23-local-type-derivation/ledger.md) to revisit the
+named reader and generic constructor. [PV-07](../project03-language-evolution/arc24-polymorphic-values-and-partial-application/ledger.md)
+owns the later comparison with partial application. Keep GC-04 A2 open.
+
 2026-12-27. [GC-04 review](arc02-generalised-composition/slice04-applied-composition/closing-report.md)
 records the verified subset for FP-04, FP-06 and FP-07 and the
 [FP-08 recommendation](arc02-generalised-composition/slice04-applied-composition/artifacts/project11-handoff.md).

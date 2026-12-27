@@ -1,5 +1,10 @@
 # Arc06 Option, Result and propagation ledger
 
+2026-12-27. [LD-04 and LD-05](../../project03-language-evolution/arc23-local-type-derivation/ledger.md) own the
+payload and constructor cases. [PV-02 and PV-05](../../project03-language-evolution/arc24-polymorphic-values-and-partial-application/ledger.md)
+own singleton and partial preservation. These are separate from the
+open package and propagation decisions below.
+
 2026-12-27. [Final source decision](../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/source-review.md) supersedes the hold below.
 Drop `and-then-with`. Keep conversion explicit in the next stage.
 The policy for constructor callbacks is settled. Implementation evidence
