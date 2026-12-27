@@ -1446,7 +1446,7 @@ Some prose here.
         let result = generate_test_file_with_fences("test.md", &blocks, md, config, &["lisp"]);
         assert!(result.contains("(type Color :constructors (Red Green Blue))"));
         assert!(result.contains("(bind x 1)"));
-        assert!(!result.contains("Color Red Green Blue)\n(bind x 1)"));
+        assert!(!result.contains("(type Color :constructors (Red Green Blue))\n(bind x 1)"));
     }
 
     #[test]
