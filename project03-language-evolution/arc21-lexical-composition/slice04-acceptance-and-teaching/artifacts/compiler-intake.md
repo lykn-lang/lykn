@@ -4,11 +4,14 @@ Implement the [approved function type spelling](function-type-spelling.md)
 as one checked signature with two source spellings. Verify this independently
 of the existing constructor callback gaps.
 
-Apply the [definition boundary](local-type-evidence.md) to checked
-expressions. Accept the inline `None` control without a spurious write
-diagnostic. Require the same unresolved parameter error at the bare
-binding with and without a later use. Preserve the typed success and
-conflicting callback refusal on all four routes.
+Apply the [definition boundary and polymorphic value rule](local-type-evidence.md)
+on all four routes. Accept inline `None` without a spurious write diagnostic.
+Accept the bare binding with and without later uses. Exercise one alias at
+number and string in both orders, including through a second immutable
+alias. Check singleton identity. Reject calls to the singleton and
+incompatible reuse of an explicitly specialised binding. Preserve the
+typed success and conflicting callback refusal. Keep the original
+rejections as pre-implementation evidence.
 
 [Application controls](../../../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/typed-boundaries.md)
 · [Identity and comparison packet](../../../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/causes.tar.gz)

@@ -48,16 +48,42 @@ the call `(>>= Option:None describe-limit)` determines `Option.T` uniquely.
 The callback accepts a number, so the first operand has type
 `(:Option :number)`. This holds even though `None` skips the callback.
 
-Extracting the operand creates a new boundary. Write
+## Source review 8 · Polymorphic values
+
+On 2026-12-27 Duncan revised the bare binding example from review 5
+and retained the definition boundary.
+
+> Immutable zero-field constructors of parametric ADTs are polymorphic
+> values. Immutable bindings preserve their declared polymorphism unless
+> explicitly specialised.
+
+The [singleton](constructor-values.md) has the complete type scheme
+`∀ T. Option T` at its declaration. An immutable alias inherits that
+scheme even if the program never uses the alias.
 
 ```clojure
-(bind (:Option :number) missing Option:None)
+(bind missing Option:None)
+(bind (:Option :number) retries missing)
+(bind (:Option :string) username missing)
 (>>= missing describe-limit)
 ```
 
-Without the annotation, diagnose unresolved `Option.T` at the definition
-of `missing`. Explain that `None` has no payload to determine `T` and
-suggest annotating the binding. The second line cannot fix the first.
+Each use instantiates the scheme independently. Removing or reordering
+uses cannot change the definition. All uses share the immutable singleton
+from the same evaluated declaration. Calling `(Option:None)` remains invalid.
+
+An annotation can deliberately specialise the binding. In this separate
+example the second line must fail, even through another immutable alias.
+
+```clojure
+(bind (:Option :number) missing Option:None)
+(bind (:Option :string) username missing)
+```
+
+The earlier requirement to reject an unannotated `missing` is superseded.
+This rule preserves existing quantifiers. It grants no generalisation
+of arbitrary unresolved types or mutable storage. See the related
+[partial application principle](../../../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/partial-polymorphism.md).
 
 ## Observed behaviour before implementation
 
@@ -70,7 +96,7 @@ each yield the following results.
 | --- | --- |
 | `typed.lykn` | An explicit `(:Option :number)` binding executes and returns `None`. |
 | `conflict.lykn` | An explicit `(:Option :string)` binding conflicts with the callback input. |
-| `isolated.lykn` | An unannotated `None` binding lacks `Option.T`. |
+| `isolated.lykn` | The compiler reports unresolved `Option.T` at the unannotated binding. |
 | `bare.lykn` | A later call using that binding leaves the same error. |
 | `inline.lykn` | `(>>= Option:None describe-limit)` is rejected. Native reports a directly checked bind restriction. Public and browser report a forbidden write despite no such write in the source. |
 
