@@ -1,5 +1,9 @@
 # Project21 acceptance ledger
 
+2026-12-26. [Arc02 GC-02](arc02-generalised-composition/slice02-three-family-selection/closing-report.md)
+verified automatic selection for three local families at 9bfb6d09.
+Imported library consumers and the Project11 handback remain open.
+
 2026-12-26. [Project03 Arc22](../project03-language-evolution/arc22-required-constructors/closing-report.md)
 delivered the grammar locally for the next [Arc02 owner trial](../project03-language-evolution/arc22-required-constructors/slice04-teaching-and-acceptance/artifacts/composition-handoff.md).
 No composition criterion closes from the declaration work.

@@ -7,6 +7,11 @@ version: "1.2"
 
 # Generalised composition
 
+2026-12-26 · [GC-02](slice02-three-family-selection/closing-report.md)
+passed at 9bfb6d09 on the task branch. GC-03 and LC-03 own the module
+boundary. GC-04 owns the consumer walkthrough and the dedicated Book
+section on threading, forward composition and contextual composition.
+
 [Project](../project-plan.md) · [Language contract](../artifacts/design.md#shared-language-contract) · [Ledger](ledger.md)
 
 On 2026-12-26 Duncan authorized Arc02 generalisation in Autonomous Mode
@@ -60,8 +65,8 @@ Keep these proposals distinct from the approved consumer syntax.
 
 ## Author review
 
-2026-12-26 · [GC-02](slice02-three-family-selection/slice-plan.md) is
-open together with LC-02 from d0ef1e3d. Retain the existing Autonomous
+2026-12-26 · [GC-02](slice02-three-family-selection/slice-plan.md)
+opened together with LC-02 from d0ef1e3d. Retain the existing Autonomous
 Mode roles. The current assignment ends at those two criteria or a
 design decision requiring Duncan. Both Arc22 hosted gates passed.
 

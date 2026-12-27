@@ -35,3 +35,14 @@ Imported evidence and reusable package delivery remain LC-03 and GC-03.
 
 The [LO-01 packet](artifacts/owner-review.md) records the named controls
 that preceded approval. Verify automatic dispatch separately.
+
+## Correction record
+
+- [01](cc-prompt-iteration02.md) covers occurrence storage and the
+  four failures in the independent composition matrix.
+- [02](cc-prompt-iteration03.md) restores constructor diagnostics.
+  The remaining suite exposed the bare suffix variant of the same
+  regression on Public. Preserve the original diagnostic for all
+  non-implementation suffixes on both compilers.
+- [03](cc-prompt-iteration04.md) covers delayed matching across a
+  second invocation of a checked composition with observable effects.

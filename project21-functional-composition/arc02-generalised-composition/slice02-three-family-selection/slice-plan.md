@@ -25,3 +25,7 @@ imported evidence and published library contracts for later slices.
 [TF-01 results](artifacts/comparison.md) include explicit named joins
 and the original failure under D-2612-CORD. TF-02 records Duncan's
 approval of the [type-local proposal](../../../project03-language-evolution/arc21-lexical-composition/slice02-local-owner-selection/artifacts/owner-review.md).
+
+The [joint correction record](../../../project03-language-evolution/arc21-lexical-composition/slice02-local-owner-selection/slice-plan.md#correction-record)
+covers both assignments. The [replay](artifacts/automatic-trial.md)
+distinguishes ordinary functions from automatic selection.

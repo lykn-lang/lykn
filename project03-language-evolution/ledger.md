@@ -1,5 +1,9 @@
 # project03-language-evolution ledger
 
+2026-12-26. [Arc21 LC-02](arc21-lexical-composition/slice02-local-owner-selection/closing-report.md)
+verified local owner selection and derived composition at 9bfb6d09.
+Imported evidence, release integration and final teaching work remain open.
+
 2026-12-26. [Arc22 shipped to the named branches](arc22-required-constructors/release-d0ef1e3d.md)
 at release/0.6.x d0ef1e3d and Book main 5618abd. Both exact GitHub
 workflows passed. LC-02 and GC-02 may resume with the owner review.

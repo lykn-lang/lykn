@@ -1,0 +1,33 @@
+(import "@lykn/fp" (>>= >=>))
+
+(type (Verdict Left Value Right)
+  :constructors ((Low :Left reason)
+                 (Ok :Value value)
+                 (High :Right reason))
+  :implements ((>>= continue-with)))
+
+(func (continue-with A R B L)
+  :args ((:Verdict :L :A :R) item
+         (:function (:A) (:Verdict :L :B :R)) next)
+  :returns (:Verdict :L :B :R)
+  :body
+  (match item
+    ((Verdict:Low reason) (Verdict:Low reason))
+    ((Verdict:High reason) (Verdict:High reason))
+    ((Verdict:Ok value) (next value))))
+
+(bind (:function (:number) (:Verdict :string :number :string)) read
+  (fn (:number n) (if (< n 0) (Verdict:Low "low") (Verdict:Ok n))))
+(bind (:function (:number) (:Verdict :string :string :string)) show
+  (fn (:number n) (if (> n 9) (Verdict:High "high") (Verdict:Ok (template "v=" n)))))
+(bind (:function (:number) (:Verdict :string :string :string)) saved (>=> read show))
+(bind (:Verdict :string :string :string) left (saved -1))
+(console:log (match left
+  ((Verdict:Low why) why) ((Verdict:High why) why) ((Verdict:Ok out) out)))
+(bind (:Verdict :string :string :string) mid (saved 5))
+(console:log (match mid
+  ((Verdict:Low why) why) ((Verdict:High why) why) ((Verdict:Ok out) out)))
+(bind (:Verdict :string :number :string) large (Verdict:Ok 12))
+(bind (:Verdict :string :string :string) right (>>= large show))
+(console:log (match right
+  ((Verdict:Low why) why) ((Verdict:High why) why) ((Verdict:Ok out) out)))

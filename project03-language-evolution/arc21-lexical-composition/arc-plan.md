@@ -8,6 +8,11 @@ planned-release: unassigned
 
 # Lexical composition
 
+2026-12-26 · [LC-02](slice02-local-owner-selection/closing-report.md)
+passed at 9bfb6d09 on the task branch. Continue with LC-03 module proof
+after separate integration review. LC-04 owns the runnable examples,
+Rust API audit and author guides in the [teaching handoff](slice02-local-owner-selection/artifacts/local-contract.md).
+
 2026-12-26 · After both [Arc22 integrations](../arc22-required-constructors/release-d0ef1e3d.md)
 passed, Duncan authorised [LC-02](slice02-local-owner-selection/slice-plan.md)
 and GC-02 under the same Autonomous Mode roles below. The dedicated

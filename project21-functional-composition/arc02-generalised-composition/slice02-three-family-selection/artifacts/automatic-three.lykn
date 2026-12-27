@@ -1,0 +1,98 @@
+(import "@lykn/fp" (>>= >=>))
+(type (Option T) :constructors ((Some :T value) None) :implements ((>>= join-option)))
+(type (Result T E) :constructors ((Ok :T value) (Err :E error)) :implements ((>>= join-result)))
+(type (Writer T) :constructors ((Note :T value :string notes)) :implements ((>>= join-writer)))
+
+(func (join-option A B)
+  :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+  :returns (:Option :B)
+  :body
+  (match option
+    ((Option:Some value) (next value))
+    (Option:None Option:None)))
+
+(func (join-result A B E)
+  :args ((:Result :A :E) result (:function (:A) (:Result :B :E)) next)
+  :returns (:Result :B :E)
+  :body
+  (match result
+    ((Result:Ok value) (next value))
+    ((Result:Err problem) (Result:Err problem))))
+
+(func (prepend B)
+  :args (:string prefix (:Writer :B) written)
+  :returns (:Writer :B)
+  :body
+  (match written
+    ((Writer:Note out suffix) (Writer:Note out (template prefix suffix)))))
+
+(func (join-writer A B)
+  :args ((:Writer :A) writer (:function (:A) (:Writer :B)) next)
+  :returns (:Writer :B)
+  :body
+  (match writer
+    ((Writer:Note value left) (prepend left (next value)))))
+
+(func (option-step A)
+  :args (:A value) :returns (:Option :A)
+  :body (Option:Some value))
+
+(bind (:function (:number) (:Option :string)) number-option
+  (fn (:number value) (Option:Some (template "n=" value))))
+(bind (:function (:number) (:Result :string :string)) number-result
+  (fn (:number value) (if (= value 12) (Result:Err "later") (Result:Ok (template "r=" value)))))
+(bind (:function (:number) (:Writer :string)) number-writer
+  (fn (:number value) (Writer:Note (template "w=" value) "g")))
+
+(bind (:Option :number) present (Option:Some 3))
+(bind (:Option :number) generic (>>= present option-step))
+(console:log (match generic ((Option:Some n) n) (Option:None "none")))
+(bind (:Option :number) another (Option:Some 3))
+(bind (:Option :string) opt-ok (>>= another number-option))
+(console:log (match opt-ok ((Option:Some s) s) (Option:None "none")))
+(bind (:Option :number) absent Option:None)
+(bind (:Option :string) opt-none (>>= absent number-option))
+(console:log (match opt-none ((Option:Some s) s) (Option:None "none")))
+
+(bind (:Result :number :string) success (Result:Ok 4))
+(bind (:Result :string :string) result-ok (>>= success number-result))
+(console:log (match result-ok ((Result:Ok s) s) ((Result:Err e) e)))
+(bind (:Result :number :string) early (Result:Err "early"))
+(bind (:Result :string :string) result-early (>>= early number-result))
+(console:log (match result-early ((Result:Ok s) s) ((Result:Err e) e)))
+(bind (:Result :number :string) late-input (Result:Ok 12))
+(bind (:Result :string :string) result-late (>>= late-input number-result))
+(console:log (match result-late ((Result:Ok s) s) ((Result:Err e) e)))
+
+(bind (:Writer :number) written (Writer:Note 5 "f"))
+(bind (:Writer :string) writer-out (>>= written number-writer))
+(console:log (match writer-out ((Writer:Note s notes) (template s notes))))
+
+(bind (:function (:number) (:Option :number)) start-option
+  (fn (:number x) (if (= x -1) Option:None (Option:Some x))))
+(bind (:function (:number) (:Option :string)) saved-option
+  (>=> start-option number-option))
+(bind (:Option :string) saved-success (saved-option 2))
+(console:log (match saved-success ((Option:Some s) s) (Option:None "none")))
+(bind (:Option :string) saved-missing (saved-option -1))
+(console:log (match saved-missing ((Option:Some s) s) (Option:None "none")))
+
+(bind (:function (:number) (:Result :number :string)) start-result
+  (fn (:number x) (if (< x 0) (Result:Err "early") (Result:Ok x))))
+(bind (:function (:number) (:Result :string :string)) saved-result
+  (>=> start-result number-result))
+(bind (:Result :string :string) first-out (saved-result 8))
+(console:log (match first-out ((Result:Ok s) s) ((Result:Err e) e)))
+(bind (:Result :string :string) early-out (saved-result -1))
+(console:log (match early-out ((Result:Ok s) s) ((Result:Err e) e)))
+(bind (:Result :string :string) late-out (saved-result 12))
+(console:log (match late-out ((Result:Ok s) s) ((Result:Err e) e)))
+
+(bind (:function (:number) (:Writer :number)) start-writer
+  (fn (:number x) (Writer:Note x "f")))
+(bind (:function (:number) (:Writer :string)) saved-writer
+  (>=> start-writer number-writer))
+(bind (:Writer :string) written-out (saved-writer 9))
+(console:log (match written-out ((Writer:Note s notes) (template s notes))))
+(bind (:Writer :string) written-again (saved-writer 11))
+(console:log (match written-again ((Writer:Note s notes) (template s notes))))

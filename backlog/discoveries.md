@@ -3502,7 +3502,11 @@ inputs. Check the literal and the lexical name in the same scope.
   after the second call requires a fallback on those routes. Moving the
   match before the second call passes. Native checked and stripped accept
   both pairs. The four-route logs match across revisions.
-- **Guess** · medium for composability. **Kind** · parity gap. **Status** · open.
+- **Guess** · medium for composability. **Kind** · parity gap. **Status** · resolved locally for the recorded scalar examples.
+  [GC-02](../project21-functional-composition/arc02-generalised-composition/slice02-three-family-selection/closing-report.md) at 9bfb6d09 includes the
+  original call orders, selected bind, delayed saved results and
+  observable effects. The scope excludes general reference preservation.
+  The original investigation request follows.
   Compare proof invalidation before broadening any rule. Include real
   mutation, escaping callbacks, aliasing, independent inputs and direct
   and derived joins. Preserve soundness if a call can change the proof.
