@@ -26,6 +26,10 @@ records the current compiler gaps. This is a design decision, with
 
 ## Diagnostic requirement
 
+For the optional CLI operation that writes proven return types, see
+[return assistance](return-assistance.md). An omitted optional annotation
+can remain absent when the tool cannot prove it.
+
 When a required type cannot be determined uniquely, stop before emission.
 Identify the relevant expression and unresolved parameter, show missing
 or conflicting evidence and point to the smallest place the author can

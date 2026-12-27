@@ -32,7 +32,11 @@ passed. No standalone whole-Book rerun or publication.
   named-review09b, rejected loop variable in named-review09f and
   explicit literal calls in named-review09g. No compiler repair here.
 
-## Optional annotation assistance · discussion only
+## Optional annotation assistance · initial discussion
+
+Subsequent decision and implementation are recorded in
+[return assistance](../../../../project03-language-evolution/arc21-lexical-composition/slice04-acceptance-and-teaching/artifacts/return-assistance.md).
+The initial discussion below predates the returns-only decision.
 
 The proposed tool would derive source edits from checked definitions,
 preview them and use the formatter to print them. No flag or implementation
