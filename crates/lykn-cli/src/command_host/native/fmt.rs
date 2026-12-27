@@ -14,6 +14,9 @@ pub(crate) struct FmtArgs {
     /// Check formatting without writing (exit 1 if unformatted)
     #[arg(short, long)]
     check: bool,
+    /// Insert proven :returns annotations in the preview (use --write to save)
+    #[arg(long)]
+    add_missing_returns: bool,
     /// Maximum display columns (overrides fmt.lineWidth in project.json)
     #[arg(long, value_name = "N")]
     line_width: Option<NonZeroUsize>,
@@ -55,7 +58,13 @@ fn run(args: &FmtArgs, context: &NativeInvocation) -> CommandOutcome {
                 return CommandOutcome::new(1);
             }
         };
-        let formatted = match lykn_cli::formatter::format_source_with_width(&source, width) {
+        let formatted = if args.add_missing_returns {
+            crate::return_annotations::format(&source, &file, width)
+        } else {
+            lykn_cli::formatter::format_source_with_width(&source, width)
+                .map_err(crate::compile::CompileError::from)
+        };
+        let formatted = match formatted {
             Ok(formatted) => formatted,
             Err(error) => {
                 eprintln!("{}: {error}", path.display());

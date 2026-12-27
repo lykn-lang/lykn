@@ -120,14 +120,18 @@ pub fn compile_file_with_module_specifier_resolver(
 /// Used by `lykn check` so it enforces the same semantic checks as
 /// `lykn compile`/`build` while retaining its no-emission behavior.
 pub fn check_strict(source: &str, file_path: &Path) -> Result<(), CompileError> {
-    prepare_source_with_frozen_outer(
+    analyze_source(source, file_path).map(|_| ())
+}
+
+pub(crate) fn analyze_source(
+    source: &str,
+    file_path: &Path,
+) -> Result<analysis::AnalyzedUnit, CompileError> {
+    prepare_source(
         source,
         Some(file_path),
         classifier_options_for(Some(file_path)),
-        None,
-        false,
     )
-    .map(|_| ())
 }
 
 /// Check strict Source with the opt-in frozen-outer producer profile.

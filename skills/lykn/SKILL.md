@@ -815,6 +815,12 @@ lykn check main.lykn
 # Format
 lykn fmt -w main.lykn
 
+# Preview provable missing :returns annotations. Keep :args as authored.
+lykn fmt --add-missing-returns main.lykn
+
+# Save the reviewed edits and normal formatting
+lykn fmt --add-missing-returns --write main.lykn
+
 # Publish to JSR / npm
 lykn publish --jsr
 lykn publish --npm

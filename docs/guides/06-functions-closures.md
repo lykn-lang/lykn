@@ -47,6 +47,10 @@ declare a type parameter called `raw`. Value parameters go in `:args`.
   #a(key (val:trim)))
 ```
 
+For simple scalar results you can ask the compiler to suggest an omitted
+`:returns` contract. See [the CLI guide](15-lykn-cli.md#fill-in-a-missing-return-annotation).
+The tool never derives parameter names or types from later calls.
+
 ### Preserve a type across a call
 
 Use a local named generic function when two positions must have the

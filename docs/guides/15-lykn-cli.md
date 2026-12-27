@@ -166,6 +166,7 @@ lykn compile packages/myapp/main.lykn --kernel-json
 | `-o`, `--output FILE` | Write to file (default: stdout) |
 | `--strip-assertions` | Remove type checks and contracts |
 | `--kernel-json` | Output kernel S-expression JSON |
+| `--add-missing-returns` | Suggest proven `:returns` annotations on stderr without editing source or changing compiled output |
 
 **Note**: `lykn compile` operates on a single file and is best treated as a
 low-level command reference. For normal multi-file projects, use `lykn build`.
@@ -342,6 +343,44 @@ precedence over `--write` when both are supplied.
 require Deno. Compiled JavaScript is compiler-owned output; users do not run a
 separate formatter over it. Use `-c` / `--check` to check formatting without
 writing; `-w` / `--write` writes formatted source in place.
+
+### Fill in a missing return annotation
+
+For a single source file, try the following commands in order.
+
+```sh
+lykn compile --add-missing-returns limits.lykn
+lykn fmt --add-missing-returns limits.lykn
+lykn fmt --add-missing-returns --write limits.lykn
+lykn fmt --add-missing-returns --check limits.lykn
+```
+
+The compiler reports each suggestion with its source location. The
+formatter previews the edited source, including normal formatting.
+Only `--write` saves it. With `--check`, pending edits count as formatting
+changes. Plain compilation and formatting never request suggestions.
+
+```lykn
+(func retry-limit :args (:number n) :body (if (< n 0) 0 n))
+```
+
+Both branches return a number. The formatter can insert `:returns :number`
+before `:body`. The parameter list stays as written. A zero-argument
+shorthand such as `(func limit 10)` gains the required `:body` marker
+along with its return annotation. It still has no `:args` clause.
+
+The first implementation checks single-expression clauses of ordinary
+top-level `func` declarations with simple parameters. It recognises
+scalar literals, checked number, string and boolean parameters, comparisons,
+some arithmetic with finite literals, string concatenation and agreeing
+branches. It leaves explicit annotations, calls, uncertain results and
+complex signatures alone. For example, `(Number "absent")` can yield
+`NaN`, which fails Lykn's number contract.
+
+Use ordinary strict source for this feature. Kernel files and files with
+user macro declarations or macro imports receive no suggestions. The
+formatter does not run macros. The compiler option is unavailable with
+module manifests, type interfaces, producer profiles or lax mode.
 
 ---
 

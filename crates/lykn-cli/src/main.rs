@@ -12,6 +12,7 @@ mod interface_sources;
 mod lint;
 mod plugins;
 mod resolved_modules;
+mod return_annotations;
 mod test_compiler;
 mod validation;
 
@@ -189,6 +190,9 @@ enum Commands {
     Compile {
         /// Input .lykn file
         file: PathBuf,
+        /// Suggest proven :returns annotations on stderr. Leave source and output unchanged.
+        #[arg(long, conflicts_with_all = ["type_interfaces", "resolved_modules", "producer_modules", "adt_producer_profile", "no_strict"])]
+        add_missing_returns: bool,
         /// Resolve imported ADTs against a v1 graph and matching local JS dependencies
         #[arg(long, value_name = "PATH", conflicts_with_all = ["adt_producer_profile", "adt_producer_owner", "adt_producer_out_dir", "no_strict", "source_context_path"])]
         type_interfaces: Option<PathBuf>,
@@ -438,6 +442,7 @@ fn dispatch(
         }
         Commands::Compile {
             file,
+            add_missing_returns,
             type_interfaces,
             resolved_modules,
             producer_modules,
@@ -469,9 +474,12 @@ fn dispatch(
             }
             cmd_compile(
                 &file,
-                output.as_deref(),
-                strip_assertions,
-                kernel_json,
+                CompileOutput {
+                    output: output.as_deref(),
+                    strip_assertions,
+                    kernel_json,
+                    add_missing_returns,
+                },
                 source_context_path.as_deref(),
                 no_strict,
                 AdtProducerSelection {
@@ -754,15 +762,26 @@ fn resolve_adt_producer_owner(selection: AdtProducerSelection) -> Result<Option<
     }
 }
 
-fn cmd_compile(
-    file: &std::path::Path,
-    output: Option<&std::path::Path>,
+struct CompileOutput<'a> {
+    output: Option<&'a Path>,
     strip_assertions: bool,
     kernel_json: bool,
+    add_missing_returns: bool,
+}
+
+fn cmd_compile(
+    file: &std::path::Path,
+    options: CompileOutput<'_>,
     source_context_path: Option<&std::path::Path>,
     no_strict: bool,
     mut selection: AdtProducerSelection,
 ) {
+    let CompileOutput {
+        output,
+        strip_assertions,
+        kernel_json,
+        add_missing_returns,
+    } = options;
     let interfaces = selection.interfaces.take();
     // Synthetic-path routing for --source-context-path.
     //
@@ -855,14 +874,11 @@ fn cmd_compile(
         process::exit(0);
     }
 
+    let source = std::fs::read_to_string(file).unwrap_or_else(|e| {
+        eprintln!("error reading {}: {e}", file.display());
+        process::exit(1);
+    });
     if let Some(out_path) = output {
-        let source = match std::fs::read_to_string(file) {
-            Ok(s) => s,
-            Err(e) => {
-                eprintln!("error reading {}: {e}", file.display());
-                process::exit(1);
-            }
-        };
         let compiled = if let Some(graph) = &interfaces {
             interface_sources::analyze(graph, file, Some(out_path), &source).and_then(|unit| {
                 compile::emit_with_dts(&unit, Some(file), strip_assertions, kernel_json)
@@ -898,13 +914,6 @@ fn cmd_compile(
             }
         }
     } else {
-        let source = match std::fs::read_to_string(file) {
-            Ok(s) => s,
-            Err(e) => {
-                eprintln!("error reading {}: {e}", file.display());
-                process::exit(1);
-            }
-        };
         let compiled = if let Some(graph) = &interfaces {
             interface_sources::analyze(graph, file, None, &source).and_then(|unit| {
                 compile::emit_with_dts(&unit, Some(file), strip_assertions, kernel_json)
@@ -928,6 +937,9 @@ fn cmd_compile(
                 process::exit(1);
             }
         }
+    }
+    if add_missing_returns {
+        return_annotations::report(&source, file);
     }
 }
 
