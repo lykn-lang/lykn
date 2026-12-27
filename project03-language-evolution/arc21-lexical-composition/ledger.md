@@ -1,5 +1,8 @@
 # Lexical composition acceptance
 
+[LC-02 landed](release-9bfb6d09.md) at 9bfb6d09. [LC-03](slice03-imported-owner-selection/ledger.md)
+is active with GC-03.
+
 [Plan](arc-plan.md)
 
 LC-02 can use [required constructor lists](../arc22-required-constructors/closing-report.md)

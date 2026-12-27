@@ -8,6 +8,11 @@ planned-release: unassigned
 
 # Lexical composition
 
+2026-12-26 · [Release integration](release-9bfb6d09.md) completed with
+six green jobs. Duncan opened [LC-03](slice03-imported-owner-selection/slice-plan.md)
+and GC-03 jointly. Retain the same roles and worktrees. The endpoint
+is the paired local implementation and review.
+
 2026-12-26 · [LC-02](slice02-local-owner-selection/closing-report.md)
 passed at 9bfb6d09 on the task branch. Continue with LC-03 module proof
 after separate integration review. LC-04 owns the runnable examples,

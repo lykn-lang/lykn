@@ -1,5 +1,8 @@
 # Arc02 acceptance
 
+[GC-02 landed](../../project03-language-evolution/arc21-lexical-composition/release-9bfb6d09.md) at 9bfb6d09.
+[GC-03](slice03-imported-composition/ledger.md) is active with LC-03.
+
 [Plan](arc-plan.md) · [Project ledger](../ledger.md)
 
 GC-02 can use the [Project03 Arc22 handoff](../../project03-language-evolution/arc22-required-constructors/slice04-teaching-and-acceptance/artifacts/composition-handoff.md)
