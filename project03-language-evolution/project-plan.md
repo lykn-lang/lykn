@@ -14,7 +14,8 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 passed local acceptance at d0ef1e3d and Book 5618abd. The pre-0.6.0
 break requires `:constructors` on every surface ADT declaration.
 [Arc21 owner selection](arc22-required-constructors/slice04-teaching-and-acceptance/artifacts/composition-handoff.md)
-can now use the reviewed grammar. Release integration remains separate.
+can now use the reviewed grammar. [Compiler CI and Book deployment](arc22-required-constructors/release-d0ef1e3d.md)
+passed at those revisions.
 
 2026-12-26. [Arc21](arc21-lexical-composition/arc-plan.md) owns the
 compiler support for Project21's explicitly imported composition

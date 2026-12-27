@@ -12,7 +12,20 @@ planned-release: "0.6.0"
 
 [Accepted locally](closing-report.md) on 2026-12-26 at compiler d0ef1e3d
 and Book 5618abd. [Retrospective](retrospective.md) · [Handoff](slice04-teaching-and-acceptance/artifacts/composition-handoff.md).
-No promotion or publication.
+
+## Release integration assignment · 2026-12-26
+
+After local acceptance Duncan authorised fast-forward integration,
+validation, pushes of the two named refs and waiting for green CI.
+The lead owns Git and full checks in lang/.worktrees/0.6.x and Book
+main at /Users/oubiwann/lab/cnbb/lykn. Sol 6.1 High CDC independently
+checks the integrated result. The Book workflow deploys Pages and
+refreshes its rolling EPUB. Keep the local review and release record
+separate. Open the LC-02 and GC-02 work only after the two hosted gates
+pass. The same Sol CDC directs Luna 6 High CC for the follow-on work.
+Planning records stay in lang/.worktrees/planning.
+
+[Both pushes and hosted gates passed](release-d0ef1e3d.md).
 
 ## Decision · 2026-12-26
 

@@ -3424,6 +3424,14 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Guess** · medium. **Kind** · bug. **Status** · open. This affects
   literal value dispatch under shadowing. S02b addresses list grouping.
 
+2026-12-26 · [Arc22 integration](../project03-language-evolution/arc22-required-constructors/release-d0ef1e3d.md)
+extends RVAL to constructor names. Compare the old positional declaration
+of Names with `(type Names :constructors (array object quote))`.
+Following either with `(bind ordinary #a(1 2))` and a length read emits
+`array(1, 2)` and fails with TypeError. The CDC variant also references
+the qualified cases and raises ReferenceError on d0ef1e3d. Keep both
+inputs. Check the literal and the lexical name in the same scope.
+
 ### D-2612-RKEY — surface-form names as object keys
 
 - **Where** · Native 2400fa8b, `(bind item #o((cond #a(1 2))))`.
@@ -3466,3 +3474,18 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Guess** · medium. **Kind** · gap. **Status** · open. Determine the
   intended rule for owner-qualified chains, including imported owners,
   with explicit binding and ordinary property chains as controls.
+
+### D-2612-TCRF — checked binding of a constructor reference
+
+- **Where** · Native ac262de0 and d0ef1e3d. See the
+  [integration packet](../project03-language-evolution/arc22-required-constructors/release-d0ef1e3d.md)
+  under cdc/inputs/typed-callback-{old,new}.lykn.
+- **How found** · Independent integration control. Given
+  `(type Marker :constructors ((Count :number value)))`, binding
+  `(bind (:function (:number) :Marker) create Marker:Count)` fails with
+  missing checked construction evidence. Using the constructor reference
+  via an unannotated binding with Array.map works. Both compiler revisions
+  reject the exact typed binding.
+- **Guess** · medium for composition. **Kind** · gap. **Status** · open.
+  Establish the checked profile for first-class constructor references.
+  Separate direct argument checking, stored signatures and imported owners.

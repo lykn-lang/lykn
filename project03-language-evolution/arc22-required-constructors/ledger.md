@@ -6,7 +6,8 @@ Duncan settled the required clause and clean break on 2026-12-26.
 [S01 review](slice01-declaration-grammar/closing-report.md) covers RC-01
 and RC-02 locally. S02 completed RC-03. The [source review](artifacts/source-review.md)
 extended RC-02 with reader intent. [All six checks passed locally](closing-report.md).
-Hosted checks and release integration remain separate.
+The [subsequent release integration](release-d0ef1e3d.md) passed both
+hosted gates at d0ef1e3d and 5618abd.
 
 | ID | Required observation | Status |
 | --- | --- | --- |

@@ -1,5 +1,9 @@
 # project03-language-evolution ledger
 
+2026-12-26. [Arc22 shipped to the named branches](arc22-required-constructors/release-d0ef1e3d.md)
+at release/0.6.x d0ef1e3d and Book main 5618abd. Both exact GitHub
+workflows passed. LC-02 and GC-02 may resume with the owner review.
+
 2026-12-26. [Arc22](arc22-required-constructors/closing-report.md)
 verified locally through RC-06 at d0ef1e3d and Book 5618abd. This
 includes S02b reader intent and S04 teaching. The [handoff](arc22-required-constructors/slice04-teaching-and-acceptance/artifacts/composition-handoff.md)
