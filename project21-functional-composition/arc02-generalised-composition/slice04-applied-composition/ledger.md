@@ -8,4 +8,4 @@
 | A2 | Result success, two failure sites, details, cause identity, callback and wrong joins | [Typed wrapper and concrete callback verified](artifacts/trace.md), [generic constructor open](artifacts/typed-boundaries.md) |
 | A3 | Direct, ordinary and contextual comparison, clean consumer and dedicated Book section | [Verified](artifacts/gates.md) |
 | A4 | Project11 recommendation and remaining compiler or package gaps | [Delivered](artifacts/project11-handoff.md) |
-| A5 | Duncan's source review | [Application and library distinction](artifacts/adapter-review.md) and [fielded constructor principle](../../../project03-language-evolution/arc21-lexical-composition/slice04-acceptance-and-teaching/artifacts/constructor-values.md) adopted. Zero-field cases and inference remain under review. |
+| A5 | Duncan's source review | [Application and library distinction](artifacts/adapter-review.md) and [both constructor principles](../../../project03-language-evolution/arc21-lexical-composition/slice04-acceptance-and-teaching/artifacts/constructor-values.md) adopted. Local inference remains under review. |
