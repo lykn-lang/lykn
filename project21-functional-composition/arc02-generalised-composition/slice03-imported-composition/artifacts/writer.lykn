@@ -1,0 +1,17 @@
+(type (Writer T) :constructors ((Note :T value :string notes)) :implements ((>>= and-then)))
+
+(func (prepend B)
+  :args (:string prefix (:Writer :B) written)
+  :returns (:Writer :B)
+  :body
+  (match written
+    ((Writer:Note out suffix) (Writer:Note out (template prefix suffix)))))
+
+(func (and-then A B)
+  :args ((:Writer :A) writer (:function (:A) (:Writer :B)) next)
+  :returns (:Writer :B)
+  :body
+  (match writer
+    ((Writer:Note value left) (prepend left (next value)))))
+
+(exports (type Writer) and-then)

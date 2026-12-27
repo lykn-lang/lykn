@@ -1,0 +1,11 @@
+(import "@lykn/fp" ((alias >>= join) (alias >=> chain)))
+(import "./barrel.js" ((alias Maybe Box) (alias chain attach) (alias present pack)))
+
+(bind (:function (:number) (:Box :string)) show
+  (fn (:number n) (Box:Some (template "n=" n))))
+(bind (:Box :number) start (pack 5))
+(bind (:Box :number) direct (join start pack))
+(console:log (match direct ((Box:Some v) v) (Box:None "empty")))
+(bind (:function (:number) (:Box :string)) composed (chain pack show))
+(bind (:Box :string) other (composed 6))
+(console:log (match other ((Box:Some v) v) (Box:None "empty")))

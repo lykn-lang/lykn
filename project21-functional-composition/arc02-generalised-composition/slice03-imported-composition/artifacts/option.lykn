@@ -1,0 +1,13 @@
+(type (Option T)
+  :constructors ((Some :T value) None)
+  :implements ((>>= and-then)))
+
+(func (and-then A B)
+  :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+  :returns (:Option :B)
+  :body
+  (match option
+    ((Option:Some value) (next value))
+    (Option:None Option:None)))
+
+(exports (type Option) and-then)

@@ -11,3 +11,8 @@ Check typed unary stages and generic helper use, direct and saved
 paths, earlier errors and skip behavior, evaluation order, aliases,
 barrels, adversarial mismatches, emitted code and declaration shape.
 Reserve retry/Option application teaching and handback for GC-04.
+
+See the [trial](artifacts/module-trial.md), [replay instructions](artifacts/replay.md)
+and [shared correction](../../../project03-language-evolution/arc21-lexical-composition/slice03-imported-owner-selection/cc-prompt-iteration02.md).
+Keep the earlier source-level refusals separate from supported
+shadowing and value exports.

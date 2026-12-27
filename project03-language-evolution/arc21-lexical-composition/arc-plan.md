@@ -8,6 +8,10 @@ planned-release: unassigned
 
 # Lexical composition
 
+2026-12-26 · [LC-03](slice03-imported-owner-selection/closing-report.md)
+verified checked imports on the task branch at 87359a59. Retain the
+release boundary, API impact audit, guides and human review in LC-04.
+
 2026-12-26 · [Release integration](release-9bfb6d09.md) completed with
 six green jobs. Duncan opened [LC-03](slice03-imported-owner-selection/slice-plan.md)
 and GC-03 jointly. Retain the same roles and worktrees. The endpoint

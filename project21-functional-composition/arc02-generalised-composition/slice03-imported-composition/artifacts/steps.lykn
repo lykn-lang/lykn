@@ -1,0 +1,6 @@
+(import "./option.js" (Option))
+(func (wrap T)
+  :args (:T value)
+  :returns (:Option :T)
+  :body (Option:Some value))
+(exports wrap)

@@ -1,0 +1,10 @@
+(type (Result T E) :constructors ((Ok :T value) (Err :E error)) :implements ((>>= and-then)))
+(func (and-then A B E)
+  :args ((:Result :A :E) result (:function (:A) (:Result :B :E)) next)
+  :returns (:Result :B :E)
+  :body
+  (match result
+    ((Result:Ok value) (next value))
+    ((Result:Err problem) (Result:Err problem))))
+
+(exports (type Result) and-then)

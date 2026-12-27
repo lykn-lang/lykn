@@ -1,5 +1,10 @@
 # Project21 acceptance ledger
 
+2026-12-26. [GC-02 landed](../project03-language-evolution/arc21-lexical-composition/release-9bfb6d09.md)
+on release/0.6.x. [GC-03](arc02-generalised-composition/slice03-imported-composition/closing-report.md)
+verified three source-backed modules locally at 87359a59. Preserve the
+Project11 handback, application walkthrough and Book work in GC-04.
+
 2026-12-26. [Arc02 GC-02](arc02-generalised-composition/slice02-three-family-selection/closing-report.md)
 verified automatic selection for three local families at 9bfb6d09.
 Imported library consumers and the Project11 handback remain open.

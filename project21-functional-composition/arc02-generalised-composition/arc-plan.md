@@ -7,6 +7,10 @@ version: "1.2"
 
 # Generalised composition
 
+2026-12-26 · [GC-03](slice03-imported-composition/closing-report.md)
+verified three imported libraries together at 87359a59. GC-04 owns the
+applied comparison, teaching and Project11 handback.
+
 2026-12-26 · [Release CI](../../project03-language-evolution/arc21-lexical-composition/release-9bfb6d09.md)
 passed. [GC-03](slice03-imported-composition/slice-plan.md) is open
 with LC-03 for imported owners and stages on the existing task branch.

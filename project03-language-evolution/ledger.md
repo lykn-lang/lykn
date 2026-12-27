@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-26. [LC-02 landed](arc21-lexical-composition/release-9bfb6d09.md)
+with six green jobs. [LC-03](arc21-lexical-composition/slice03-imported-owner-selection/closing-report.md)
+passed locally at 87359a59. Keep the import changes off the release branch
+until the next integration decision. LC-04 remains open.
+
 2026-12-26. [Arc21 LC-02](arc21-lexical-composition/slice02-local-owner-selection/closing-report.md)
 verified local owner selection and derived composition at 9bfb6d09.
 Imported evidence, release integration and final teaching work remain open.

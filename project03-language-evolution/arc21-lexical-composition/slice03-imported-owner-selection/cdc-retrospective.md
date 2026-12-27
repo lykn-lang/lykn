@@ -1,0 +1,15 @@
+# LC-03 CDC retrospective
+
+Sol 6.1 High CDC coordinated independent native and Public Luna 6 High implementations of imported owner selection through source `87359a591d72bade70838067f93ed3122d4316d3`, validated tree `fec3ff608d415d51f87be325b99d541f86d233bd`. The useful early constraint was canonical identity from rebuilt checked source. It kept ordinary exports usable while keeping the mapping out of JS, declarations and versioned wire. Explicit consumer imports made the proof path reviewable through aliases and forwarding units.
+
+The erased representation made the overlapping-build control especially valuable. Mapped and unmapped producers can have identical products. Comparing only products would permit conflicting source authority under one module ID. The final native path authenticates one borrowed view and compares source, options and edges before merging. Genuine duplicate paths remain usable.
+
+The first overlap fixture also exposed a process failure. Native temporarily pruned detached modules to fit the fixture. Lead review identified the behavior change. Correction01 removed pruning and used a proper one-unit overlap fixture with a separate detached rejection. Future fixture work should first respect the established graph contract and make the intended root explicit.
+
+CDC made a separate verification mistake. Public products have JS and type interfaces, with no declaration field. Comparing two absent fields produced a vacuous equality. The failed source and receipts remain in `p21-cdc/modules/authority-vacuous-declaration.*`. Corrected checks require positive actual shapes. Fresh native production separately verifies real declarations. This distinction is recorded in both verification reports.
+
+The two lanes helped preserve independent checking behavior, but the contract needed early agreement on mixed-unit profiles, private helper descriptions, generic stage direction and export roles. The unchanged full producer suite caught the lost explicit-owner diagnostic. Correction02 restored it and added bounded static callable evidence for unannotated saved stages. Running established malformed-export controls earlier would have reduced the correction cost.
+
+CDC also proposed an exploratory applied-owner-input monomorphic helper beyond the native verified-helper profile. When that limit became apparent, the proposed implementation expansion was stopped and the refusal retained. The supported local typed second-stage witness supplied the requested inference coverage. Evidence should test the agreed profile before it becomes a reason to enlarge that profile.
+
+The final packet retains baseline limits, handoff failures, both correction passes, scorer mistakes, exact artifact hashes and independent final results. Subsequent work should retain the full canonical identity path and existing graph refusals, pair every erasure equality with a positive product-shape check, and rerun export-role negatives as soon as admission changes. LC-04 receives documentation and packaging work through the explicit planning handoff.
