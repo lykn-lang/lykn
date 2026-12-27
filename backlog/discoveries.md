@@ -3510,3 +3510,32 @@ inputs. Check the literal and the lexical name in the same scope.
   Compare proof invalidation before broadening any rule. Include real
   mutation, escaping callbacks, aliasing, independent inputs and direct
   and derived joins. Preserve soundness if a call can change the proof.
+
+### D-2612-CSEL — checked closure reaches emission without a selected operation
+
+- **Where** · native 87359a59, checked and stripped. **How found** ·
+  probe during the retry comparison. In a function bound without a
+  result annotation, `(>>= (lookup-limit k) describe-limit)` passes
+  check but fails emission. Both JS routes run. An exact callable
+  annotation restores all four routes.
+- **Guess** · high for reliable diagnostics. **Kind** · bug.
+  **Status** · routed to [Project03 compiler intake, item 1](../project03-language-evolution/arc21-lexical-composition/slice04-acceptance-and-teaching/artifacts/compiler-intake.md).
+
+### D-2612-BLOS — a saved composition can obscure an earlier owner
+
+- **Where** · Public and browser 87359a59. **How found** · cdc-review
+  and lead isolation. A typed Option from a lookup is usable by bind.
+  Inserting only an unrelated saved composition or an explicit match
+  makes the same bind lose proof. A second lookup alone does not.
+- **Guess** · medium for value reuse. **Kind** · gap. **Status** ·
+  routed to [Project03 compiler intake, item 2](../project03-language-evolution/arc21-lexical-composition/slice04-acceptance-and-teaching/artifacts/compiler-intake.md).
+  Retain D-2612-CORD's earlier, narrower result.
+
+### D-2612-APNG — generic neighbours change a concrete producer
+
+- **Where** · release 87359a59. **How found** · probe. A function
+  wrapping its numeric argument in Fault of number works natively
+  until a separate generic identity function is declared. Both JS
+  routes already refuse the isolated function. A typed lambda works.
+- **Guess** · medium for checked adapters. **Kind** · gap. **Status** ·
+  routed to [Project03 compiler intake, item 3](../project03-language-evolution/arc21-lexical-composition/slice04-acceptance-and-teaching/artifacts/compiler-intake.md).

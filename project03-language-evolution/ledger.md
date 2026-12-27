@@ -1,5 +1,9 @@
 # project03-language-evolution ledger
 
+2026-12-27. [LC-03 landed](arc21-lexical-composition/release-87359a59.md)
+with all six hosted jobs green. [LC-04](arc21-lexical-composition/slice04-acceptance-and-teaching/ledger.md)
+is active. Keep new compiler findings separate from the teaching changes.
+
 2026-12-26. [LC-02 landed](arc21-lexical-composition/release-9bfb6d09.md)
 with six green jobs. [LC-03](arc21-lexical-composition/slice03-imported-owner-selection/closing-report.md)
 passed locally at 87359a59. Keep the import changes off the release branch

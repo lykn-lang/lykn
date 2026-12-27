@@ -1,5 +1,11 @@
 # Project21 acceptance ledger
 
+2026-12-27. [GC-03 landed](../project03-language-evolution/arc21-lexical-composition/release-87359a59.md)
+at 87359a59. [GC-04](arc02-generalised-composition/slice04-applied-composition/ledger.md)
+is active. The [typed comparison](arc02-generalised-composition/slice04-applied-composition/artifacts/trace.md)
+preserves failure identity. Retain the checked constructor and ordinary
+ADT payload gaps for review.
+
 2026-12-26. [GC-02 landed](../project03-language-evolution/arc21-lexical-composition/release-9bfb6d09.md)
 on release/0.6.x. [GC-03](arc02-generalised-composition/slice03-imported-composition/closing-report.md)
 verified three source-backed modules locally at 87359a59. Preserve the
