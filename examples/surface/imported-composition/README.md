@@ -7,7 +7,8 @@ with that owner. The explicit `attach` call demonstrates the ordinary
 imported function.
 
 Copy the source files and `modules.json` to an empty directory. From that
-directory run
+directory, create a `project.json` containing `{}` so `lykn run` can find
+its project configuration. Then run
 
 ```sh
 lykn compile option.lykn --producer-modules modules.json -o option.js
