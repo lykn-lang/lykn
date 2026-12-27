@@ -1,5 +1,9 @@
 # GC-04 · Typed retry and Option comparison
 
+**Subsequent disposition.** [Duncan approved the source and dropped the helper](artifacts/source-review.md).
+The [integrated check](../../../project03-language-evolution/arc21-lexical-composition/release-249ab927.md) corrected
+the standalone consumer instructions. A2 remains open. The original review follows.
+
 [Plan](slice-plan.md) · [Ledger](ledger.md) · [Independent review](cdc-verification.md) · [Retrospective](cdc-retrospective.md) · [Gates](artifacts/gates.md)
 
 2026-12-27. The release branch compiler at 87359a59 executes the

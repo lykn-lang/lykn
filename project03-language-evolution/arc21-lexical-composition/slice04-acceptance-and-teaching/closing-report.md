@@ -1,5 +1,9 @@
 # LC-04 · Verified teaching subset, review pending
 
+**Subsequent disposition.** [Integration and independent review](../release-249ab927.md)
+and [Duncan's source review](../../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/source-review.md)
+supersede the local status below. Preserve the original subset and compiler gaps.
+
 [Plan](slice-plan.md) · [Ledger](ledger.md) · [Independent review](cdc-verification.md) · [Retrospective](cdc-retrospective.md)
 
 The [release integration](../release-87359a59.md) passed before this work.
