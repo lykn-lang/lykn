@@ -28,6 +28,7 @@ or accept these discrepancies. Keep them separate from package design.
    Check bad inputs, bad return slots and lexical masking. Do not implement
    this by granting every callable a checked signature.
 4. **D-2612-LBDG then D-2612-TCRF · restore the preferred API.**
+   Follow the [adopted fielded constructor principle](constructor-values.md).
    Establish ordinary nominal payload evidence before passing a checked
    unary constructor to generic map-error. Separate direct use, stored
    callbacks and polymorphic constructors. Preserve arity, distinct owners,
