@@ -1,0 +1,71 @@
+;; A retry limit can be zero. A missing key is a separate outcome.
+(import "@lykn/fp" ((alias >>> compose) >>= >=>))
+(type (Option T)
+  :constructors ((Some :T value) None)
+  :implements ((>>= join-option)))
+
+(func (join-option A B)
+  :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+  :returns (:Option :B)
+  :body
+  (match option
+    ((Option:Some value) (next value))
+    (Option:None Option:None)))
+
+(bind calls #a())
+(bind (:function (:string) (:Option :number)) lookup-limit
+  (fn (:string key)
+    (calls:push "lookup")
+    (if (= key "fast") (Option:Some 0)
+      (if (= key "normal") (Option:Some 3) Option:None))))
+(bind (:function (:number) (:Option :string)) describe-limit
+  (fn (:number limit)
+    (calls:push "describe")
+    (Option:Some (template "retries=" limit))))
+
+;; The match is the reference for the selected operation.
+(bind (:Option :number) input (lookup-limit "fast"))
+(bind reference
+  (match input
+    ((Option:Some value) (describe-limit value))
+    (Option:None Option:None)))
+(bind (:function ((:Option :number)) (:Option :string)) lift-description
+  (fn ((:Option :number) wrapped)
+    (match wrapped
+      ((Option:Some value) (describe-limit value))
+      (Option:None Option:None))))
+(bind ordinary (compose lookup-limit lift-description))
+(bind saved (>=> lookup-limit describe-limit))
+(if (not (= (calls:join ",") "lookup,describe")) (throw (new Error "early stage")))
+(calls:splice 0)
+(bind fast (saved "fast"))
+(bind normal (saved "normal"))
+(bind missing (saved "missing"))
+(bind direct (>>= (lookup-limit "fast") describe-limit))
+(bind ordinary-fast (ordinary "fast"))
+(bind ordinary-missing (ordinary "missing"))
+
+(func show-option :args (:object option) :returns :string :body
+  (match option
+    ((Option:Some value) value)
+    (_ "missing")))
+
+(if (not (= (show-option fast) "retries=0")) (throw (new Error "zero lost")))
+(if (not (= (show-option normal) "retries=3")) (throw (new Error "normal lost")))
+(if (not (= (show-option missing) "missing")) (throw (new Error "missing lost")))
+(if
+  (not (= (show-option direct) (show-option reference)))
+  (throw (new Error "match differs")))
+(if
+  (not (= (show-option ordinary-fast) "retries=0"))
+  (throw (new Error "ordinary hit")))
+(if
+  (not (= (show-option ordinary-missing) "missing"))
+  (throw (new Error "ordinary miss")))
+(if
+  (not
+    (=
+      (calls:join ",")
+      "lookup,describe,lookup,describe,lookup,lookup,describe,lookup,describe,lookup"))
+  (throw (new Error "unexpected stage calls")))
+(console:log (show-option fast) (show-option normal) (show-option missing))

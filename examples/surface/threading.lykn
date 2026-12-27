@@ -27,6 +27,11 @@
 (bind computed (-> 5 (add 3) (multiply 2)))
 (consl:log "5 + 3 then * 2:" computed)
 
+;; Threading computes now. A closure saves the sequence for later calls.
+(bind add-then-double (fn (:number n) (-> n (add 3) (multiply 2))))
+(if (not (= (add-then-double 5) 16)) (throw (new Error "saved sequence")))
+(if (not (= (add-then-double 8) 22)) (throw (new Error "saved sequence")))
+
 ;; --- Thread-last: ->> ---
 
 (bind numbers #a(1 2 3 4 5 6 7 8 9 10))

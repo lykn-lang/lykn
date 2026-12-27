@@ -1,0 +1,21 @@
+;; The owner and its callable come from the same checked source.
+(import "@lykn/fp" (>>= >=>))
+(import "./option.js" (Option (alias and-then attach)))
+(bind (:function (:number) (:Option :number)) lookup
+  (fn (:number key) (if (= key 0) (Option:Some 0) Option:None)))
+(bind (:function (:number) (:Option :string)) describe
+  (fn (:number n) (Option:Some (template "limit=" n))))
+(bind saved (>=> lookup describe))
+(bind direct (>>= (lookup 0) describe))
+(bind hit (saved 0))
+(bind miss (saved 1))
+(func label :args (:object option) :returns :string :body
+  (match option ((Option:Some value) value) (_ "missing")))
+(if (not (= (label hit) "limit=0")) (throw (new Error "hit")))
+(if (not (= (label direct) "limit=0")) (throw (new Error "direct")))
+(if (not (= (label miss) "missing")) (throw (new Error "miss")))
+;; The imported operator selects the owner's checked implementation.
+;; The ordinary callable remains available under its alias.
+(bind explicit (attach (lookup 0) describe))
+(if (not (= (label explicit) "limit=0")) (throw (new Error "alias")))
+(console:log "imported composition passed")

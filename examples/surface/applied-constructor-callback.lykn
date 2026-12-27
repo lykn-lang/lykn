@@ -1,0 +1,15 @@
+;; Array.map can call this monomorphic constructor directly.
+(type ConfigError :constructors ((InvalidRetries :number reason)))
+(bind values #a(-1 12))
+(bind converted (values:map ConfigError:InvalidRetries))
+(bind first
+  (match (get converted 0)
+    ((ConfigError:InvalidRetries n) n)
+    (_ null)))
+(bind second
+  (match (get converted 1)
+    ((ConfigError:InvalidRetries n) n)
+    (_ null)))
+(if (not (= first -1)) (throw (new Error "negative conversion")))
+(if (not (= second 12)) (throw (new Error "high conversion")))
+(console:log "constructor callback passed")

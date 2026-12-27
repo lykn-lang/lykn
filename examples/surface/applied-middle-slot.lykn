@@ -1,0 +1,30 @@
+;; M and E remain fixed while T changes from number to string.
+(import "@lykn/fp" (>>= (alias >=> then-compose)))
+(type (Envelope M T E)
+  :constructors ((Ok :M metadata :T value) (Err :E error))
+  :implements ((>>= chain-envelope)))
+(func (chain-envelope M A B E)
+  :args ((:Envelope :M :A :E) current
+         (:function (:A) (:Envelope :M :B :E)) next)
+  :returns (:Envelope :M :B :E)
+  :body
+  (match current
+    ((Envelope:Ok _ value) (next value))
+    ((Envelope:Err reason) (Envelope:Err reason))))
+(bind (:function (:number) (:Envelope :string :number :number)) read-count
+  (fn (:number n) (Envelope:Ok "retries" n)))
+(bind (:function (:number) (:Envelope :string :string :number)) describe
+  (fn (:number n) (Envelope:Ok "retries" (String n))))
+(bind saved (then-compose read-count describe))
+(bind zero (saved 0))
+(bind three (saved 3))
+(bind direct (>>= (read-count 3) describe))
+(func is-label :args (:object envelope :string expected) :returns :boolean :body
+  (match envelope
+    ((Envelope:Ok metadata value) (and (= metadata "retries") (= value expected)))
+    (_ false)))
+(if (not (is-label zero "0")) (throw (new Error "zero")))
+(if (not (is-label three "3")) (throw (new Error "three")))
+(if (not (is-label direct "3")) (throw (new Error "direct")))
+(if (not (= (>> 8 1) 4)) (throw (new Error "right shift")))
+(console:log "middle slot passed")

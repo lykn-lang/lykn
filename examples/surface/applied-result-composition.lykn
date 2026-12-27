@@ -1,0 +1,116 @@
+;; Read a decoded retry setting from configuration and validate its range.
+(import "@lykn/fp" (>>> >>= >=>))
+(type (Result T E)
+  :constructors ((Ok :T value) (Err :E error))
+  :implements ((>>= and-then)))
+
+(func (and-then A B E)
+  :args ((:Result :A :E) r (:function (:A) (:Result :B :E)) next)
+  :returns (:Result :B :E)
+  :body
+  (match r
+    ((Result:Ok a) (next a))
+    ((Result:Err e) (Result:Err e))))
+
+(func (map-error A E F)
+  :args ((:Result :A :E) result (:function (:E) :F) convert)
+  :returns (:Result :A :F)
+  :body (match result
+    ((Result:Ok value) (Result:Ok value))
+    ((Result:Err problem) (Result:Err (convert problem)))))
+
+(type (RetryError N)
+  :constructors ((NegativeRetries :N value)
+                 (ExcessiveRetries :N value :N maximum)))
+(type (ConfigError E)
+  :constructors ((MissingField :string path)
+                 (InvalidRetries :E reason)))
+
+
+(bind trace #a())
+(bind
+  (:function (:string) (:Result :number (:ConfigError (:RetryError :number))))
+  lookup
+  (fn
+    (:string key)
+    (trace:push "L")
+    (cond
+      ((= key "zero") (Result:Ok 0))
+      ((= key "negative") (Result:Ok -1))
+      ((= key "high") (Result:Ok 12))
+      (:else (Result:Err (ConfigError:MissingField "retries"))))))
+(bind (:function (:number) (:Result :number (:RetryError :number))) validate
+  (fn (:number n)
+    (trace:push "V")
+    (if (< n 0)
+      (Result:Err (RetryError:NegativeRetries n))
+      (if (> n 10)
+        (Result:Err (RetryError:ExcessiveRetries n 10))
+        (Result:Ok n)))))
+(bind (:function ((:RetryError :number)) (:ConfigError (:RetryError :number))) wrap
+  (fn ((:RetryError :number) problem)
+    (ConfigError:InvalidRetries problem)))
+(bind
+  (:function (:number) (:Result :number (:ConfigError (:RetryError :number))))
+  check-count
+  (fn (:number n) (map-error (validate n) wrap)))
+(bind (:function
+        ((:Result :number (:ConfigError (:RetryError :number))))
+        (:Result :number (:ConfigError (:RetryError :number)))) lifted
+  (fn ((:Result :number (:ConfigError (:RetryError :number))) r)
+    (match r
+      ((Result:Ok n) (check-count n))
+      ((Result:Err e) (Result:Err e)))))
+(bind ordinary (>>> lookup lifted))
+(bind run (>=> lookup check-count))
+(if trace:length (throw (new Error "early")))
+
+;; Match explicitly for the reference, then compare the three joins.
+(bind (:Result :number (:ConfigError (:RetryError :number))) input (lookup "zero"))
+(bind reference
+  (match input
+    ((Result:Ok n) (check-count n))
+    ((Result:Err e) input)))
+(bind direct (>>= (lookup "zero") check-count))
+(bind zero (run "zero"))
+(bind negative (run "negative"))
+(bind high (run "high"))
+(bind missing (run "missing"))
+(bind ordinary-zero (ordinary "zero"))
+(bind ordinary-missing (ordinary "missing"))
+
+(func is-zero :args (:object result) :returns :boolean :body
+  (match result ((Result:Ok n) (= n 0)) (_ false)))
+(func is-negative :args (:object result) :returns :boolean :body
+  (match result
+    ((Result:Err (ConfigError:InvalidRetries (RetryError:NegativeRetries n))) (= n -1))
+    (_ false)))
+(func is-high :args (:object result) :returns :boolean :body
+  (match result
+    ((Result:Err (ConfigError:InvalidRetries (RetryError:ExcessiveRetries n maximum)))
+      (and (= n 12) (= maximum 10)))
+    (_ false)))
+(func is-missing :args (:object result) :returns :boolean :body
+  (match result
+    ((Result:Err (ConfigError:MissingField path)) (= path "retries"))
+    (_ false)))
+(if (not (is-zero reference)) (throw (new Error "reference")))
+(if (not (is-zero direct)) (throw (new Error "direct")))
+(if (not (is-zero zero)) (throw (new Error "zero")))
+(if (not (is-zero ordinary-zero)) (throw (new Error "ordinary")))
+(if (not (is-negative negative)) (throw (new Error "negative")))
+(if (not (is-high high)) (throw (new Error "high")))
+(if (not (is-missing missing)) (throw (new Error "missing")))
+(if (not (is-missing ordinary-missing)) (throw (new Error "ordinary missing")))
+(if (not (= (trace:join "") "LVLVLVLVLVLLVL"))
+  (throw (new Error "unexpected stage calls")))
+
+;; Error conversion retains the original domain value as its cause.
+(bind (:Result :number (:RetryError :number)) failure (validate -1))
+(bind converted (map-error failure wrap))
+(bind original-reason
+  (match failure ((Result:Err reason) reason) (_ null)))
+(bind converted-reason
+  (match converted ((Result:Err (ConfigError:InvalidRetries reason)) reason) (_ null)))
+(if (not (= original-reason converted-reason)) (throw (new Error "cause changed")))
+(console:log "retry composition checks passed")
