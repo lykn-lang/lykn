@@ -8,6 +8,10 @@ planned-release: unassigned
 
 # Lexical composition
 
+2026-12-27 · [LC-03 landed](release-87359a59.md) with six green jobs.
+Duncan opened [LC-04](slice04-acceptance-and-teaching/slice-plan.md)
+with GC-04. Review delivery and author experience together.
+
 2026-12-26 · [LC-03](slice03-imported-owner-selection/closing-report.md)
 verified checked imports on the task branch at 87359a59. Retain the
 release boundary, API impact audit, guides and human review in LC-04.

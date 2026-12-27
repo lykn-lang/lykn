@@ -1,8 +1,7 @@
 # Lexical composition acceptance
 
-[LC-02 landed](release-9bfb6d09.md) at 9bfb6d09. [LC-03](slice03-imported-owner-selection/closing-report.md)
-passed on the task branch at 87359a59 with GC-03. Release integration
-of the imported path and LC-04 remain open.
+[LC-03 landed](release-87359a59.md) at 87359a59 with GC-03.
+[LC-04](slice04-acceptance-and-teaching/ledger.md) is active.
 
 [Plan](arc-plan.md)
 

@@ -1,8 +1,8 @@
 # Arc02 acceptance
 
-[GC-02 landed](../../project03-language-evolution/arc21-lexical-composition/release-9bfb6d09.md) at 9bfb6d09.
-[GC-03](slice03-imported-composition/closing-report.md) passed with LC-03
-at 87359a59 on the task branch. GC-04 remains open.
+[GC-03 landed](../../project03-language-evolution/arc21-lexical-composition/release-87359a59.md)
+at 87359a59 with LC-03. [GC-04](slice04-applied-composition/ledger.md)
+is active.
 
 [Plan](arc-plan.md) · [Project ledger](../ledger.md)
 

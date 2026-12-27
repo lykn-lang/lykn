@@ -7,6 +7,10 @@ version: "1.2"
 
 # Generalised composition
 
+2026-12-27 · [Release CI](../../project03-language-evolution/arc21-lexical-composition/release-87359a59.md)
+passed at 87359a59. Duncan opened
+[GC-04](slice04-applied-composition/slice-plan.md) with LC-04.
+
 2026-12-26 · [GC-03](slice03-imported-composition/closing-report.md)
 verified three imported libraries together at 87359a59. GC-04 owns the
 applied comparison, teaching and Project11 handback.
