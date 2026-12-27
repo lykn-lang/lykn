@@ -1640,20 +1640,14 @@ impl Checker<'_> {
             if self
                 .forms
                 .iter()
-                .filter(
-                    |form| matches!(form, SurfaceForm::Func { name: other, .. } if other == &name),
-                )
+                .filter(|form| {
+                    matches!(form, SurfaceForm::Func { name: other, .. }
+                        | SurfaceForm::GenericFunc { name: other, .. } if other == &name)
+                })
                 .count()
                 != 1
                 || self.callable_name_is_shadowed(&name)
-                || self.callable_name_escapes(
-                    &name,
-                    clause.returns.as_ref().is_some_and(|ann| {
-                        ann.application
-                            .as_deref()
-                            .is_some_and(|reference| reference.name == "function")
-                    }),
-                )
+                || self.callable_name_escapes(&name)
             {
                 self.diagnostics.push(diagnostic(
                     format!(
@@ -2546,6 +2540,11 @@ impl Checker<'_> {
             match form {
                 SurfaceForm::Exports { .. } if self.verified_helper_exports => {}
                 SurfaceForm::KernelPassthrough { raw, .. }
+                    if let Some(bindings) = crate::fp::import_bindings(raw) =>
+                {
+                    shadowed |= bindings.iter().any(|(_, local)| local == name);
+                }
+                SurfaceForm::KernelPassthrough { raw, .. }
                     if self.verified_helper_exports
                         && raw
                             .as_list()
@@ -2613,7 +2612,7 @@ impl Checker<'_> {
         shadowed
     }
 
-    fn callable_name_escapes(&self, name: &str, allow_generic_neighbor: bool) -> bool {
+    fn callable_name_escapes(&self, name: &str) -> bool {
         fn allowed_calls(expr: &SExpr, name: &str) -> bool {
             match expr {
                 SExpr::Atom(_) => {
@@ -2658,7 +2657,7 @@ impl Checker<'_> {
                     .iter()
                     .flat_map(|clause| clause.body.iter())
                     .collect(),
-                SurfaceForm::GenericFunc { clauses, .. } if allow_generic_neighbor => clauses
+                SurfaceForm::GenericFunc { clauses, .. } => clauses
                     .iter()
                     .flat_map(|clause| clause.body.iter())
                     .collect(),
@@ -2673,6 +2672,11 @@ impl Checker<'_> {
                 }
                 SurfaceForm::Obj { pairs, .. } => pairs.iter().map(|(_, value)| value).collect(),
                 SurfaceForm::Type { .. } => continue,
+                SurfaceForm::KernelPassthrough { raw, .. }
+                    if crate::fp::import_bindings(raw).is_some() =>
+                {
+                    continue;
+                }
                 SurfaceForm::KernelPassthrough { raw, .. }
                     if !self.local_types.imported().is_empty()
                         && raw
@@ -8536,6 +8540,129 @@ mod tests {
             failure
                 .to_string()
                 .contains("not a checked direct local callable")
+        );
+    }
+
+    #[test]
+    fn test_applied_callable_with_generic_neighbor_and_fp_import() {
+        analyze(
+            "(import \"@lykn/fp\" ((alias >>= wrap-it)))\n\
+             (type (Fault T) :constructors ((Bad :T value)))\n\
+             (func wrapIt :args (:number n) :returns (:Fault :number) :body (Fault:Bad n))\n\
+             (wrapIt -1)",
+        )
+        .expect("distinct source names do not shadow the compiler-only FP import");
+        let producer = "(type (Fault T) :constructors ((Bad :T value)))\n\
+            (func wrap :args (:number n) :returns (:Fault :number) :body (Fault:Bad n))\n\
+            (console:log (JSON:stringify (wrap -1)))";
+        let generic = "(func (identity A) :args (:A a) :returns :A :body a)\n";
+        let import = "(import \"@lykn/fp\" (>>=))\n";
+        for prefix in [
+            String::new(),
+            generic.into(),
+            import.into(),
+            format!("{import}{generic}"),
+        ] {
+            analyze(&format!("{prefix}{producer}"))
+                .expect("unrelated declarations preserve the direct applied callable");
+        }
+    }
+
+    #[test]
+    fn test_applied_callable_rejects_generic_body_escape_and_collisions() {
+        let producer = "(type (Fault T) :constructors ((Bad :T value)))\n\
+            (func wrap :args (:number n) :returns (:Fault :number) :body (Fault:Bad n))\n";
+        for neighbor in [
+            "(func (identity A) :args (:A a) :returns :A :body (do wrap a))",
+            "(func (identity A) :args (:A wrap) :returns :A :body wrap)",
+            "(func wrap :args (:number n) :returns (:Fault :number) :body (Fault:Bad n))",
+            "(func (wrap A) :args (:A a) :returns :A :body a)",
+            "(bind alias wrap)",
+            "(import \"@lykn/fp\" ((alias >>= wrap)))",
+        ] {
+            let failure = analyze(&format!("{producer}{neighbor}"))
+                .expect_err("a real escape or collision cannot retain a direct signature");
+            assert!(
+                failure
+                    .to_string()
+                    .contains("not a checked direct local callable"),
+                "{neighbor}: {failure}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_applied_callable_keeps_contract_and_rejects_invalid_imports() {
+        let prefix = "(type (Fault T) :constructors ((Bad :T value)))\n\
+            (func wrap :args (:number n) :returns (:Fault :number) :body (Fault:Bad n))\n";
+        for (call, reason) in [
+            (
+                "(wrap \"wrong\")",
+                "constructor payload type :string does not match expected :number",
+            ),
+            (
+                "(wrap)",
+                "applied-signature function `wrap` expects 1 arguments, got 0",
+            ),
+            (
+                "(wrap 1 2)",
+                "applied-signature function `wrap` expects 1 arguments, got 2",
+            ),
+        ] {
+            let failure = analyze(&format!("{prefix}{call}"))
+                .expect_err("direct calls still check the argument contract");
+            assert!(failure.to_string().contains(reason), "{call}: {failure}");
+        }
+        let wrong_result = analyze(
+            "(type (Fault T) :constructors ((Bad :T value)))\n\
+             (func wrap :args (:number n) :returns (:Fault :number) :body (Fault:Bad \"wrong\"))",
+        )
+        .expect_err("the declared result remains checked");
+        assert!(
+            wrong_result.to_string().contains("Fault.T"),
+            "{wrong_result}"
+        );
+        for import in [
+            "(import \"@lykn/fp\" (unknown))",
+            "(import \"@lykn/fp\" (>>= >>=))",
+            "(kernel:import \"@lykn/fp\" (>>=))",
+        ] {
+            let parsed = crate::reader::read(&format!("{import}\n{prefix}"))
+                .expect("malformed import still reads");
+            let resolved = crate::resolver::resolve(&parsed);
+            match crate::classifier::classify_with_options(
+                &resolved,
+                crate::classifier::ClassifierOptions {
+                    strict: true,
+                    kernel_only: false,
+                },
+            ) {
+                Err(diagnostics) => assert!(
+                    diagnostics
+                        .iter()
+                        .any(|diagnostic| diagnostic.message.contains("import")
+                            || diagnostic.message.contains("@lykn/fp")),
+                    "{import}: {diagnostics:?}"
+                ),
+                Ok(forms) => {
+                    let failure = super::super::analyze_strict_source(forms)
+                        .expect_err("unsupported import cannot establish eligibility");
+                    assert!(
+                        failure
+                            .to_string()
+                            .contains("not a checked direct local callable"),
+                        "{import}: {failure}"
+                    );
+                }
+            }
+        }
+        let unknown = analyze(&format!("(kernel:debugger)\n{prefix}"))
+            .expect_err("unrecognised passthrough remains conservative");
+        assert!(
+            unknown
+                .to_string()
+                .contains("not a checked direct local callable"),
+            "{unknown}"
         );
     }
 
