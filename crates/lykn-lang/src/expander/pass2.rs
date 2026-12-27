@@ -303,10 +303,10 @@ pub(super) fn validate_reader_groups(form: &SExpr) -> Result<(), LyknError> {
         ) {
             return Some(node);
         }
-        if let Some(inner) = &member.inner {
-            if let Some(node) = check_member(form, inner) {
-                return Some(node);
-            }
+        if let Some(inner) = &member.inner
+            && let Some(node) = check_member(form, inner)
+        {
+            return Some(node);
         }
         member
             .params_path

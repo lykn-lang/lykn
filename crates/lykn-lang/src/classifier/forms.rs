@@ -1616,10 +1616,10 @@ fn classify_form_inner<'tree>(
             // (`as_form_head` → `None`) falls through to the plain-call path.
             if let Some(head_name) = values[0].as_form_head() {
                 let args = &values[1..];
-                if matches!(head_name, "import" | "kernel:import") {
-                    if let Some((message, span)) = crate::semantic_roles::import_group_error(expr) {
-                        return Err(err(message, span));
-                    }
+                if matches!(head_name, "import" | "kernel:import")
+                    && let Some((message, span)) = crate::semantic_roles::import_group_error(expr)
+                {
+                    return Err(err(message, span));
                 }
                 if head_name == "let" && is_legacy_kernel_let(args) {
                     return classify_kernel_escape("let", values, *span)
