@@ -3,8 +3,9 @@
 2026-12-27. [GC-04 review](arc02-generalised-composition/slice04-applied-composition/closing-report.md)
 records the verified subset for FP-04, FP-06 and FP-07 and the
 [FP-08 recommendation](arc02-generalised-composition/slice04-applied-composition/artifacts/project11-handoff.md).
-Keep final disposition pending Duncan's source review and the
-compiler findings. FP-05 is independently queued.
+[Duncan completed the source review](arc02-generalised-composition/slice04-applied-composition/artifacts/source-review.md) and dropped
+`and-then-with`. Keep final disposition pending the compiler findings.
+FP-05 is independently queued.
 
 2026-12-27. [GC-03 landed](../project03-language-evolution/arc21-lexical-composition/release-87359a59.md)
 at 87359a59. [GC-04](arc02-generalised-composition/slice04-applied-composition/ledger.md)

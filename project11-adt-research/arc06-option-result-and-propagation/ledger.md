@@ -1,5 +1,10 @@
 # Arc06 Option, Result and propagation ledger
 
+2026-12-27. [Final source decision](../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/source-review.md) supersedes the hold below.
+Drop `and-then-with`. Keep conversion explicit in the next stage.
+The policy for constructor callbacks is settled. Implementation evidence
+and the remaining RP decisions are outstanding.
+
 2026-12-27. [Source review 1](../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/adapter-review.md)
 settles the example's two concrete error types and the distinct generic
 reader. Apply the caller and domain principle to future library design.

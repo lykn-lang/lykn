@@ -43,7 +43,7 @@ to Result of number and ConfigError of RetryError of number.
   successes. Use ordinary composition when the next function should
   inspect the entire wrapped answer. Preserve the separately reviewed
   fold and eager and lazy fallback decisions.
-- Keep and-then-with on hold. A private three-argument research control
+- [Drop `and-then-with`](source-review.md). A private three-argument research control
   `(adapt-next (lookup "high") validate wrap)` produced exactly the
   same outputs and calls as the two-argument method, selected bind
   and saved composition on all four routes. Its implementation still

@@ -1,7 +1,7 @@
 ---
 project: project21-functional-composition
 status: active
-version: "1.6"
+version: "1.7"
 planned-release: unassigned
 depends-on: []
 blocks: []
@@ -60,7 +60,7 @@ packages to start.
   A generic export or unbounded type-system change cannot silently become
   a prerequisite for all FP work.
 - Project11 Arc06 retains the API decisions, nominal identity, optional
-  packages and `try!`. Leave `and-then-with` on hold. Project07 owns the
+  packages and `try!`. [Drop `and-then-with`](arc02-generalised-composition/slice04-applied-composition/artifacts/source-review.md). Project07 owns the
   actual file workflow. No changes to existing filesystem or ADT contracts.
 - This is a sequencing pause on the current Arc06 work. It does not
   block other sessions or add a circular dependency to Project11.
@@ -105,6 +105,7 @@ history throughout.
 
 ## Version history
 
+- 2026-12-27 v1.7 — Record the applied source review and remove the proposed helper.
 - 2026-12-26 v1.6 — Sequence owner selection after required constructor lists.
 
 - 2026-12-26 v1.5 — Adopt lexical imports and open the compiler work.

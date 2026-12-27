@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.63"
+version: "1.64"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem, project21-functional-composition]
 ---
@@ -9,6 +9,10 @@ related: [project03-language-evolution, project07-core-library-research, project
 # Lykn ADT research
 
 ## Current assignment
+
+2026-12-27. [Duncan closed the comparison](../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/source-review.md)
+and dropped `and-then-with`. Keep stage-local conversion and two-argument
+sequencing. Arc06 still owns package and propagation decisions.
 
 2026-12-23. Pause this Arc06 design thread for [Project21](../project21-functional-composition/project-plan.md).
 Hold `and-then-with`. Return with a working comparison of closures,
@@ -388,6 +392,7 @@ is preserved in the audit. Implementation remains on hold.
 
 ## Version history
 
+- 2026-12-27 v1.64 — Record the sequencing decision and retain outstanding compiler work.
 - 2026-12-23 v1.63 — Route the composition questions to Project21 and retain the Arc06 decision point.
 
 - 2026-12-23 v1.62 — Submit the S01 reader, explicit controls and draft decisions for review.

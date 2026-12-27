@@ -17,6 +17,10 @@ direction. Package names and the public API remain proposals. [Project07 package
 
 ## Recommended first surface
 
+**Sequencing decision, 2026-12-27.** [Drop `and-then-with`](../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/source-review.md).
+Adapt the next stage with `map-error` and use ordinary two-argument
+`and-then`. Keep the lexical `>>=` and derived `>=>` examples alongside it.
+
 **Arc06 walkthrough decision.** Duncan selected both `unwrap-or` and
 `unwrap-or-else` for the initial Option API. The names follow the Rust
 convention. The [Book outline](../arc06-option-result-and-propagation/slice01-local-result-design/artifacts/option-walkthrough.md)

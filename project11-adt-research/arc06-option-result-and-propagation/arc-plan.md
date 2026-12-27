@@ -2,12 +2,16 @@
 project: project11-adt-research
 arc: arc06-option-result-and-propagation
 status: active
-version: "0.5"
+version: "0.6"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project15-named-options-and-filesystem, project21-functional-composition]
 ---
 
 # Option, Result and structured propagation
+
+2026-12-27. [Applied review](../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/source-review.md) resolves the helper question.
+Drop `and-then-with`. Revisit the checked constructor and nominal
+payload cases after compiler delivery. Keep the remaining S01 decisions open.
 
 2026-12-23. Pause the next design step for [Project21](../../project21-functional-composition/project-plan.md).
 Duncan placed `and-then-with` on hold. Compare adapting a stage's
@@ -147,6 +151,7 @@ with runnable examples, a corrected diagnostic and rendered review.
 
 ## Version history
 
+- 2026-12-27 v0.6 — Drop the helper after the applied comparison.
 - 2026-12-23 v0.5 — Hold the additional sequencing helper for the FP comparison.
 
 - 2026-12-23 v0.4 — Record S01 controls and hold for API and completion decisions.
