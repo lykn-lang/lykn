@@ -471,9 +471,15 @@ supplied independently. `(>>> first next)` saves ordinary composition.
 common kind of container. `(>>= wrapped next)` binds a wrapped value to
 the next function. For Result and Option, `Err` and `None` skip the next
 stage, while `Ok` and `Some` pass their payloads, including zero or false.
-These names are intended for reusable language-level operations. The
-lesson defines local helpers for particular types. See
-[saved composition](../../examples/surface/saved-composition.lykn).
+Select the compiler-provided lexical bindings with
+`(import "@lykn/fp" (>>> >>= >=>))`. The import is erased from output.
+For contextual selection, the checked owner declares its implementation
+with `:implements ((>>= and-then))` and supplies the matching generic
+`and-then` function. An imported owner also requires its checked
+callable from the same source through a resolved module manifest.
+The guide contrasts a local composer with the checked lexical form.
+See [Guide 06, ID-27](../../docs/guides/06-functions-closures.md#id-27-threading-and-saved-composition)
+and [saved composition](../../examples/surface/saved-composition.lykn).
 Explicit partials fix arguments in a closure. Bind a scalar snapshot
 outside the body for one-time evaluation, and read a cell with `express`
 inside the body for current state. A parameter `_` discards its argument.

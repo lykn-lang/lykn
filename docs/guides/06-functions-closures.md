@@ -1174,9 +1174,9 @@ one fixed sequence.
 | `some->` | First arg | Yes | Safe property traversal |
 | `some->>` | Last arg | Yes | Safe data pipelines |
 
-The helper is local lesson source. Its returned function retains one
-proved scalar signature. `->` takes a value now, while `(>>> first second)`
-returns a function for later. The order is first, then second.
+The helper above is local lesson source. Its returned function retains
+one proved scalar signature. `->` takes a value now, while `(>>> first
+second)` returns a function for later. The order is first, then second.
 
 For functions that return a Result or Option, `>=>` saves a function that
 joins the wrapped results. `(>>= wrapped next)` takes a wrapped value and
@@ -1185,11 +1185,62 @@ For Result, `Ok` passes its payload on and `Err` skips the next stage.
 For Option, `Some` passes its payload on and `None` skips it. Zero and
 false can be payloads. Nil-safe threading checks `null` and `undefined`.
 
-These names are intended for reusable language-level operations. The
-examples define local helpers for particular types. A local `:function`
+The local helper above checks a scalar signature. A bare `:function`
 annotation checks callability without proving that the stages fit.
-See [saved composition](../../examples/surface/saved-composition.lykn)
-for a Result example, stage timing, explicit partials and receiver wrappers.
+For checked composition, select the operators with a lexical import.
+The compiler supplies these bindings and erases this import from the
+output. A type declares its checked bind implementation with
+`:implements`. The import and the declaration are both needed for
+contextual selection.
+
+```lykn
+(import "@lykn/fp" ((alias >>> compose) >>= >=>))
+(type (Option T)
+  :constructors ((Some :T value) None)
+  :implements ((>>= join-option)))
+(func (join-option A B)
+  :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+  :returns (:Option :B)
+  :body (match option
+    ((Option:Some value) (next value))
+    (Option:None Option:None)))
+(bind (:function (:number) (:Option :number)) lookup
+  (fn (:number key) (if (= key 0) (Option:Some 0) Option:None)))
+(bind (:function (:number) (:Option :string)) describe
+  (fn (:number n) (Option:Some (String n))))
+(bind (:function ((:Option :number)) (:Option :string)) lifted
+  (fn ((:Option :number) option)
+    (match option
+      ((Option:Some n) (describe n))
+      (Option:None Option:None))))
+(bind ordinary (compose lookup lifted))
+(bind contextual (>=> lookup describe))
+(bind direct (>>= (lookup 0) describe))
+(console:log (JSON:stringify direct)
+             (JSON:stringify (ordinary 0))
+             (JSON:stringify (contextual 1)))
+```
+
+Ordinary composition passes the entire result to `lifted`, which
+matches both cases. Contextual composition uses the owner's checked
+implementation to pass only the payload onward. The stages are captured
+once and called later. `Some 0` still calls the next stage, and `None`
+skips it. Selecting the operators does not change ordinary shifts outside
+their lexical bindings.
+
+See [the Option application](../../examples/surface/applied-option-composition.lykn),
+[the retry application](../../examples/surface/applied-result-composition.lykn),
+[the changing middle slot](../../examples/surface/applied-middle-slot.lykn),
+and [saved composition](../../examples/surface/saved-composition.lykn)
+for traces, explicit error conversion, partials and receiver wrappers.
+
+For an imported owner, import its callable from the same checked source,
+and use a resolved module manifest when checking and compiling the consumer.
+The [imported example](../../examples/surface/imported-composition/README.md)
+shows an ordinary callable alias alongside contextual selection.
+An interface or a matching name alone cannot establish that relationship.
+The lexical import provides no runtime package. Ordinary source imports
+still carry their normal module cost.
 
 ---
 
