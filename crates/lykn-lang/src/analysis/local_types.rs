@@ -1285,6 +1285,7 @@ impl LocalTypes {
                         name_span: span,
                         parameters: Vec::new(),
                         constructors,
+                        implements: Vec::new(),
                         span,
                     },
                 );
@@ -1400,6 +1401,7 @@ pub(super) fn direct_type(form: &SurfaceForm) -> Option<TypeDeclaration<'_>> {
             parameters,
             constructors,
             span,
+            ..
         } => Some(TypeDeclaration {
             name,
             name_span: *name_span,

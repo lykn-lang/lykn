@@ -432,6 +432,8 @@ fn emit_form_inner(
     registry: &TypeRegistry,
 ) -> Vec<SExpr> {
     match form {
+        SurfaceForm::KernelPassthrough { raw, .. } if crate::fp::reserved_import(raw) => Vec::new(),
+        SurfaceForm::Bind { value, .. } if is_fp_reference(value) => Vec::new(),
         SurfaceForm::Bind {
             name,
             type_ann,
@@ -765,6 +767,18 @@ fn emit_expr_inner_mode(
     registry: &TypeRegistry,
     callable_mode: CallableStageMode,
 ) -> SExpr {
+    if let Some(parts) = expr.as_syntax_list()
+        && parts.first().is_some_and(is_fp_reference)
+    {
+        return emit_fp_call(&parts[0], &parts[1..], expr.span(), ctx, registry);
+    }
+    if is_fp_reference(expr) {
+        ctx.record_fatal(codegen_error(
+            "intrinsic operator requires a checked call",
+            expr.span(),
+        ));
+        return atom("undefined");
+    }
     // A statically resolved imported case uses the producer's actual ABI
     // binding. Read the source qualifier first to retain lexical TDZ behavior.
     let linked_case = |head: &SExpr, ctx: &EmitterContext| {
@@ -8456,6 +8470,9 @@ fn emit_function_call(
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
 ) -> SExpr {
+    if is_fp_reference(head) {
+        return emit_fp_call(head, args, head.span(), ctx, registry);
+    }
     let saved_ctx = ctx.expr_context;
     let mut items = vec![emit_expr(head, ctx, registry)];
     ctx.expr_context = ExprContext::Value;
@@ -8464,6 +8481,68 @@ fn emit_function_call(
     }
     ctx.expr_context = saved_ctx;
     list(items)
+}
+
+fn is_fp_reference(expr: &SExpr) -> bool {
+    matches!(
+        expr.name_res(),
+        NameRes::IntrinsicBind | NameRes::IntrinsicKleisli | NameRes::IntrinsicForward
+    )
+}
+
+fn emit_fp_call(
+    head: &SExpr,
+    args: &[SExpr],
+    span: Span,
+    ctx: &mut EmitterContext,
+    registry: &TypeRegistry,
+) -> SExpr {
+    // Calls classified at top level carry the head span; nested calls carry
+    // the list span. Both begin at the same source position for ordinary calls.
+    let Some(selection) = head
+        .intrinsic_id()
+        .and_then(|id| ctx.fp_calls.get(&id))
+        .cloned()
+    else {
+        ctx.record_fatal(codegen_error(
+            "intrinsic call has no checked selection",
+            span,
+        ));
+        return atom("undefined");
+    };
+    let [first, second] = args else {
+        ctx.record_fatal(codegen_error("intrinsic call requires two arguments", span));
+        return atom("undefined");
+    };
+    let first = emit_expr(first, ctx, registry);
+    let second = emit_expr(second, ctx, registry);
+    let capture = selection
+        .as_ref()
+        .and_then(|name| ctx.fp_captures.get(name))
+        .cloned();
+    if head.name_res() == NameRes::IntrinsicBind {
+        if let Some(capture) = capture {
+            return list(vec![atom(&capture), first, second]);
+        }
+        ctx.record_fatal(codegen_error("missing checked implementation", span));
+        return atom("undefined");
+    }
+    let a = atom(&ctx.gensym.next("fp_first"));
+    let b = atom(&ctx.gensym.next("fp_second"));
+    let x = atom(&ctx.gensym.next("fp_value"));
+    let applied = list(vec![a.clone(), x.clone()]);
+    let body = if head.name_res() == NameRes::IntrinsicKleisli {
+        let Some(capture) = capture else {
+            ctx.record_fatal(codegen_error("missing checked implementation", span));
+            return atom("undefined");
+        };
+        list(vec![atom(&capture), applied, b.clone()])
+    } else {
+        list(vec![b.clone(), applied])
+    };
+    let closure = list(vec![atom("=>"), list(vec![x]), body]);
+    let factory = list(vec![atom("=>"), list(vec![a, b]), closure]);
+    list(vec![factory, first, second])
 }
 
 // ---------------------------------------------------------------------------
@@ -9575,6 +9654,7 @@ mod tests {
             name: "Color".into(),
             name_span: s(),
             parameters: vec![],
+            implements: vec![],
             constructors: vec![Constructor {
                 name: "Red".into(),
                 name_span: s(),
@@ -9603,6 +9683,7 @@ mod tests {
             name: "Pair".into(),
             name_span: s(),
             parameters: vec![],
+            implements: vec![],
             constructors: vec![Constructor {
                 name: "Pair".into(),
                 name_span: s(),
@@ -9631,6 +9712,7 @@ mod tests {
             name: "Color".into(),
             name_span: s(),
             parameters: vec![],
+            implements: vec![],
             constructors: vec![
                 Constructor {
                     name: "Red".into(),
@@ -12806,6 +12888,7 @@ mod tests {
             name: "Pair".into(),
             name_span: s(),
             parameters: vec![],
+            implements: vec![],
             constructors: vec![Constructor {
                 name: "Pair".into(),
                 name_span: s(),

@@ -66,6 +66,7 @@ use type_registry::TypeRegistry;
 /// ```
 #[derive(Debug)]
 pub struct AnalyzedUnit {
+    fp_calls: parametric_construction::FpCalls,
     forms: Vec<SurfaceForm>,
     type_registry: TypeRegistry,
     local_types: LocalTypes,
@@ -76,6 +77,9 @@ pub struct AnalyzedUnit {
 }
 
 impl AnalyzedUnit {
+    pub(crate) fn fp_calls(&self) -> &parametric_construction::FpCalls {
+        &self.fp_calls
+    }
     pub(crate) fn is_producer_unit(&self) -> bool {
         self.producer_unit
     }
@@ -503,8 +507,9 @@ fn analyze_inner(
         })
         .unwrap_or_else(|| match_subject::observe_forms_with_frozen_locals(&forms, &collected));
     collected.diagnostics.extend(profile_diagnostics);
+    let mut fp_calls = Default::default();
     if strict_source {
-        collected.diagnostics.extend(parametric_construction::check(
+        let (diagnostics, calls) = parametric_construction::check(
             &forms,
             &collected,
             &observations,
@@ -516,7 +521,9 @@ fn analyze_inner(
                 InterfaceMode::Resolved(_, _, refs) => refs,
                 _ => None,
             },
-        ));
+        );
+        collected.diagnostics.extend(diagnostics);
+        fp_calls = calls;
     }
     let mut match_observations = observations.into_iter().peekable();
 
@@ -607,6 +614,7 @@ fn analyze_inner(
         .collect();
 
     Ok(AnalyzedUnit {
+        fp_calls,
         forms,
         type_registry: collected.registry,
         local_types: collected.local_types,
@@ -2389,6 +2397,7 @@ mod tests {
             name: "Color".into(),
             name_span: span(),
             parameters: vec![],
+            implements: vec![],
             constructors: vec![
                 Constructor {
                     name: "Red".into(),

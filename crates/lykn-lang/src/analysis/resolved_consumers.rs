@@ -49,6 +49,12 @@ pub(super) fn imports(forms: &[SExpr]) -> Result<NamedImports, String> {
         };
         match parts.first().and_then(SExpr::as_atom) {
             Some("import") => {
+                if crate::fp::reserved_import(form) {
+                    if crate::fp::import_bindings(form).is_none() {
+                        return Err("@lykn/fp requires unique named operator imports".into());
+                    }
+                    continue;
+                }
                 if let Some((message, span)) = crate::semantic_roles::import_group_error(form) {
                     return Err(format!("{message} at {span}"));
                 }

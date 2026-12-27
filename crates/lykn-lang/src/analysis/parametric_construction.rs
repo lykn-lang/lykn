@@ -6,7 +6,7 @@
 
 use crate::{
     ast::{
-        sexpr::{NameRes, SExpr},
+        sexpr::{IntrinsicId, NameRes, SExpr},
         surface::{MatchClause, Pattern, SurfaceForm, TypeAnnotation, TypeReference},
     },
     diagnostics::{Diagnostic, Severity},
@@ -57,7 +57,7 @@ pub(super) fn check(
     observations: &[MatchObservation],
     graph: Option<&crate::type_interfaces::versioned::InterfaceGraph>,
     imported_refs: Option<&std::collections::HashSet<(u32, u32)>>,
-) -> Vec<Diagnostic> {
+) -> (Vec<Diagnostic>, FpCalls) {
     let mut checker = Checker {
         forms,
         local_types: &collected.local_types,
@@ -93,11 +93,14 @@ pub(super) fn check(
         imported_names: std::collections::HashSet::new(),
         helper_results: std::collections::HashSet::new(),
         finite_number_bindings: std::collections::HashSet::new(),
+        fp_owners: std::collections::HashMap::new(),
+        fp_calls: FpCalls::new(),
     };
     if let Some(graph) = graph {
         checker.install_imported_callables(graph);
     }
     checker.collect_callable_signatures();
+    checker.collect_fp_owners();
     checker.collect_unvalidated_ordinary_call_targets();
     for form in forms {
         match form {
@@ -111,6 +114,13 @@ pub(super) fn check(
             }
             SurfaceForm::BindGroup { bindings, .. } => {
                 for binding in bindings {
+                    if is_intrinsic(binding.value.name_res()) {
+                        checker.diagnostics.push(diagnostic(
+                            "intrinsic aliases require a single direct bind".into(),
+                            binding.value.span(),
+                            None,
+                        ));
+                    }
                     checker.check_initializer(
                         &binding.name,
                         &binding.value,
@@ -120,6 +130,10 @@ pub(super) fn check(
             }
             SurfaceForm::Let { bindings, body, .. }
                 if !checker.imported_names.is_empty()
+                    || bindings
+                        .iter()
+                        .any(|binding| contains_intrinsic(&binding.value))
+                    || body.iter().any(contains_intrinsic)
                     || bindings
                         .iter()
                         .any(|binding| checker.contains_generic_match(&binding.value))
@@ -155,12 +169,16 @@ pub(super) fn check(
                     values,
                     span: *span,
                 };
+                checker.check_fp_uses(&expression);
                 checker.checking_stored_host_operands = true;
                 checker.check_direct_call(head, args, *span);
                 checker.checking_stored_host_operands = false;
                 checker.clear_invalidated_facts_after(&expression);
             }
             SurfaceForm::KernelPassthrough { raw, .. } => {
+                if !crate::fp::reserved_import(raw) {
+                    checker.check_fp_uses(raw);
+                }
                 checker.check_stored_function_uses(Some(raw));
                 if checker.has_opaque_call(raw) {
                     checker.clear_invalidated_facts_after(raw);
@@ -174,6 +192,7 @@ pub(super) fn check(
                     values,
                     span: *span,
                 };
+                checker.check_fp_uses(&expression);
                 checker.check_stored_function_uses(Some(&expression));
                 if checker.has_opaque_call(&expression) {
                     checker.clear_invalidated_facts_after(&expression);
@@ -228,10 +247,43 @@ pub(super) fn check(
     }
     checker.check_callable_bodies();
     checker.check_stored_function_uses(None);
-    checker.diagnostics
+    (checker.diagnostics, checker.fp_calls)
+}
+
+pub(super) type FpCalls = std::collections::HashMap<IntrinsicId, Option<String>>;
+
+fn is_intrinsic(res: NameRes) -> bool {
+    matches!(
+        res,
+        NameRes::IntrinsicBind | NameRes::IntrinsicKleisli | NameRes::IntrinsicForward
+    )
+}
+
+fn contains_intrinsic(expr: &SExpr) -> bool {
+    is_intrinsic(expr.name_res())
+        || match expr {
+            SExpr::List { values, .. } => values.iter().any(contains_intrinsic),
+            SExpr::Cons { car, cdr, .. } => contains_intrinsic(car) || contains_intrinsic(cdr),
+            _ => false,
+        }
+}
+
+fn proved_fp_term(term: &TypeTerm) -> bool {
+    match term {
+        TypeTerm::Builtin(BuiltinDtsType::Any | BuiltinDtsType::Function)
+        | TypeTerm::PartialApplication { .. }
+        | TypeTerm::Parameter { .. } => false,
+        TypeTerm::Application { arguments, .. } => arguments.iter().all(proved_fp_term),
+        TypeTerm::Function { arguments, result } => {
+            arguments.iter().all(proved_fp_term) && proved_fp_term(result)
+        }
+        _ => true,
+    }
 }
 
 struct Checker<'a> {
+    fp_owners: std::collections::HashMap<DeclarationId, (String, usize)>,
+    fp_calls: FpCalls,
     /// Bindings descended from a helper call, including unproved shadowed
     /// calls and invalidated results. Membership alone never supplies a type.
     helper_results: std::collections::HashSet<String>,
@@ -661,6 +713,181 @@ fn collect_surface_deferred_calls(
 }
 
 impl Checker<'_> {
+    fn check_fp_uses(&mut self, expression: &SExpr) {
+        if matches!(
+            expression.name_res(),
+            NameRes::IntrinsicBind | NameRes::IntrinsicKleisli | NameRes::IntrinsicForward
+        ) {
+            self.diagnostics.push(diagnostic(
+                "intrinsic operator may only be called or bound as an immutable alias".into(),
+                expression.span(),
+                None,
+            ));
+            return;
+        }
+        let Some(parts) = expression.as_syntax_list() else {
+            return;
+        };
+        if parts.first().and_then(SExpr::as_form_head) == Some("bind")
+            && matches!(parts, [_, name, value] if name.as_atom().is_some() && matches!(value.name_res(), NameRes::IntrinsicBind | NameRes::IntrinsicKleisli | NameRes::IntrinsicForward))
+        {
+            return;
+        }
+        if let Some(head) = parts.first()
+            && matches!(
+                head.name_res(),
+                NameRes::IntrinsicBind | NameRes::IntrinsicKleisli | NameRes::IntrinsicForward
+            )
+        {
+            if head
+                .intrinsic_id()
+                .is_none_or(|id| !self.fp_calls.contains_key(&id))
+            {
+                self.infer_fp_call(head, &parts[1..], None);
+            }
+            return;
+        }
+        for part in parts {
+            self.check_fp_uses(part);
+        }
+    }
+
+    fn collect_fp_owners(&mut self) {
+        let mut imports = std::collections::HashSet::new();
+        for form in self.forms {
+            if let SurfaceForm::KernelPassthrough { raw, .. } = form
+                && crate::fp::reserved_import(raw)
+                && let Some(bindings) = crate::fp::import_bindings(raw)
+            {
+                for (_, local) in bindings {
+                    let key = crate::codegen::names::emitted_identifier_key(&local);
+                    if !imports.insert(key) {
+                        self.diagnostics.push(diagnostic(
+                            "duplicate intrinsic local binding".into(),
+                            raw.span(),
+                            None,
+                        ));
+                    }
+                }
+            }
+        }
+        for (ordinal, form) in self.forms.iter().enumerate() {
+            let SurfaceForm::Type { implements, .. } = form else {
+                continue;
+            };
+            let Some((name, reference)) = implements.first() else {
+                continue;
+            };
+            let valid = self.local_types.owner_at(ordinal).and_then(|owner| {
+                let signature = self.signatures.get(name)?;
+                let parameters = self.generic_functions.get(name)?;
+                if !self.forms.iter().any(|form| {
+                    matches!(form,
+                    SurfaceForm::GenericFunc { name: target, .. } if target == name)
+                }) || parameters.len() < 2
+                {
+                    return None;
+                }
+                let key = crate::codegen::names::emitted_identifier_key(name);
+                let conflicts = self.forms.iter().any(|form| match form {
+                    SurfaceForm::KernelPassthrough { raw, .. } => {
+                        crate::binding::bindings_introduced(raw).iter().any(|site| {
+                            crate::codegen::names::emitted_identifier_key(&site.name) == key
+                        })
+                    }
+                    SurfaceForm::Func { name: other, .. }
+                    | SurfaceForm::GenericFunc { name: other, .. } => {
+                        other != name && crate::codegen::names::emitted_identifier_key(other) == key
+                    }
+                    SurfaceForm::Bind { name: other, .. } => other.as_atom().is_some_and(|other| {
+                        crate::codegen::names::emitted_identifier_key(other) == key
+                    }),
+                    SurfaceForm::BindGroup { bindings, .. } => bindings.iter().any(|binding| {
+                        binding.name.as_atom().is_some_and(|other| {
+                            crate::codegen::names::emitted_identifier_key(other) == key
+                        })
+                    }),
+                    _ => false,
+                });
+                if conflicts {
+                    return None;
+                }
+                let [
+                    Some(TypeTerm::Application {
+                        owner: input_owner,
+                        arguments: input,
+                    }),
+                    Some(TypeTerm::Function {
+                        arguments: callback,
+                        result: callback_result,
+                    }),
+                ] = signature.arguments.as_slice()
+                else {
+                    return None;
+                };
+                let Some(TypeTerm::Application {
+                    owner: output_owner,
+                    arguments: output,
+                }) = signature.returns.as_ref()
+                else {
+                    return None;
+                };
+                if input_owner != &owner.declaration
+                    || output_owner != input_owner
+                    || input.is_empty()
+                    || input.len() != output.len()
+                    || parameters.len() != input.len() + 1
+                    || callback.len() != 1
+                    || signature.returns.as_ref() != Some(callback_result.as_ref())
+                {
+                    return None;
+                }
+                let mut seen = Vec::new();
+                for term in input {
+                    let TypeTerm::CallableParameter {
+                        owner: binder,
+                        slot,
+                    } = term
+                    else {
+                        return None;
+                    };
+                    if binder != name || seen.contains(slot) {
+                        return None;
+                    }
+                    seen.push(*slot);
+                }
+                let changed = input
+                    .iter()
+                    .zip(output)
+                    .enumerate()
+                    .filter(|(_, (a, b))| a != b)
+                    .collect::<Vec<_>>();
+                let [(slot, (old, fresh))] = changed.as_slice() else {
+                    return None;
+                };
+                let TypeTerm::CallableParameter {
+                    owner: binder,
+                    slot: fresh_slot,
+                } = fresh
+                else {
+                    return None;
+                };
+                if binder != name || seen.contains(fresh_slot) || callback[0] != **old {
+                    return None;
+                }
+                Some((owner.declaration, *slot))
+            });
+            if let Some((owner, slot)) = valid {
+                self.fp_owners.insert(owner, (name.clone(), slot));
+            } else {
+                self.diagnostics.push(diagnostic(
+                    format!(">>= implementation `{name}` requires a unique checked local generic function with one changing owner slot"),
+                    reference.span(), None,
+                ));
+            }
+        }
+    }
+
     /// Install signatures only on the freshly rebuilt resolved route.
     fn install_imported_callables(
         &mut self,
@@ -2356,6 +2583,15 @@ impl Checker<'_> {
         value: &SExpr,
         annotation: Option<&TypeAnnotation>,
     ) {
+        if name.as_atom().is_some()
+            && annotation.is_none()
+            && matches!(
+                value.name_res(),
+                NameRes::IntrinsicBind | NameRes::IntrinsicKleisli | NameRes::IntrinsicForward
+            )
+        {
+            return;
+        }
         let diagnostic_count = self.diagnostics.len();
         let unproved_source =
             !self.imported_names.is_empty() && self.contains_unproved_source(value);
@@ -2509,6 +2745,13 @@ impl Checker<'_> {
         let mut reachable = true;
         let mut result = None;
         for binding in bindings {
+            if is_intrinsic(binding.value.name_res()) {
+                self.diagnostics.push(diagnostic(
+                    "intrinsic aliases require a single direct bind".into(),
+                    binding.value.span(),
+                    None,
+                ));
+            }
             self.check_initializer(&binding.name, &binding.value, binding.type_ann.as_ref());
             effectful |= self.has_opaque_call(&binding.value);
         }
@@ -4278,6 +4521,26 @@ impl Checker<'_> {
     }
 
     fn infer_expr(&mut self, expr: &SExpr, expected: Option<&TypeTerm>) -> Option<TypeTerm> {
+        if let Some(parts) = expr.as_syntax_list()
+            && let Some(head) = parts.first()
+            && matches!(
+                head.name_res(),
+                NameRes::IntrinsicBind | NameRes::IntrinsicKleisli | NameRes::IntrinsicForward
+            )
+        {
+            return self.infer_fp_call(head, &parts[1..], expected);
+        }
+        if matches!(
+            expr.name_res(),
+            NameRes::IntrinsicBind | NameRes::IntrinsicKleisli | NameRes::IntrinsicForward
+        ) {
+            self.diagnostics.push(diagnostic(
+                "intrinsic operator may only be called or bound as an immutable alias".into(),
+                expr.span(),
+                None,
+            ));
+            return None;
+        }
         match crate::classifier::classify_nested_statement(expr) {
             Some(SurfaceForm::ThreadFirst { initial, steps, .. }) => {
                 let expanded = crate::ast::surface::thread_application(&initial, &steps, true);
@@ -4635,6 +4898,201 @@ impl Checker<'_> {
                 }
             }
         }
+    }
+
+    fn record_fp_call(&mut self, head: &SExpr, selection: Option<String>) -> bool {
+        let Some(id) = head.intrinsic_id() else {
+            self.diagnostics.push(diagnostic(
+                "intrinsic reference lacks a resolved identity".into(),
+                head.span(),
+                None,
+            ));
+            return false;
+        };
+        if let Some(previous) = self.fp_calls.get(&id) {
+            if previous != &selection {
+                self.diagnostics.push(diagnostic(
+                    "intrinsic reference selects conflicting owners".into(),
+                    head.span(),
+                    None,
+                ));
+                return false;
+            }
+        } else {
+            self.fp_calls.insert(id, selection);
+        }
+        true
+    }
+
+    fn infer_fp_call(
+        &mut self,
+        head: &SExpr,
+        args: &[SExpr],
+        expected: Option<&TypeTerm>,
+    ) -> Option<TypeTerm> {
+        let operation = head.name_res();
+        let span = head.span();
+        let fail = |checker: &mut Self, message: &str| {
+            checker
+                .diagnostics
+                .push(diagnostic(message.into(), span, None));
+        };
+        let [first, second] = args else {
+            fail(self, "composition requires exactly two arguments");
+            return None;
+        };
+        let previous = self.inferring_callable_argument;
+        self.inferring_callable_argument = true;
+        let first_type = self.infer_expr(first, None);
+        self.inferring_callable_argument = previous;
+        if first_type
+            .as_ref()
+            .is_some_and(|term| !proved_fp_term(term))
+        {
+            fail(self, "composition requires exact first-argument evidence");
+            return None;
+        }
+        if operation == NameRes::IntrinsicBind {
+            let Some(TypeTerm::Application { owner, .. }) = first_type else {
+                fail(self, ">>= requires a proved local owner");
+                return None;
+            };
+            let Some((name, _)) = self.fp_owners.get(&owner).cloned() else {
+                fail(self, ">>= has no checked implementation for this owner");
+                return None;
+            };
+            if !self.record_fp_call(head, Some(name.clone())) {
+                return None;
+            }
+            let result = self.infer_generic_call(&name, args, expected, span);
+            if result.is_none() {
+                fail(
+                    self,
+                    ">>= requires arguments matching the selected implementation",
+                );
+            }
+            return result;
+        }
+        let Some(TypeTerm::Function { arguments, result }) = first_type else {
+            fail(self, "composition requires a proved first function");
+            return None;
+        };
+        if arguments.len() != 1 {
+            fail(self, "composition requires unary functions");
+            return None;
+        }
+        let selected = if operation == NameRes::IntrinsicKleisli {
+            let TypeTerm::Application { owner, .. } = result.as_ref() else {
+                fail(self, ">=> requires a proved local result owner");
+                return None;
+            };
+            let Some((name, slot)) = self.fp_owners.get(owner).cloned() else {
+                fail(self, ">=> has no checked implementation for this owner");
+                return None;
+            };
+            Some((name, slot))
+        } else {
+            None
+        };
+        let second_type = if let Some((name, _)) = selected.as_ref()
+            && let Some(callback) = second.as_atom()
+            && second.name_res() == NameRes::BindingRef
+            && self.generic_functions.contains_key(callback)
+        {
+            let signature = self.signatures.get(name)?.clone();
+            let mut slots = vec![None; self.generic_functions.get(name)?.len()];
+            let formal = signature.arguments.first()?.as_ref()?;
+            if !unify_callable(formal, &result, name, &mut slots) {
+                fail(
+                    self,
+                    ">=> first stage conflicts with the selected implementation",
+                );
+                return None;
+            }
+            let TypeTerm::Function {
+                arguments: input,
+                result: output,
+            } = signature.arguments.get(1)?.as_ref()?
+            else {
+                return None;
+            };
+            self.infer_named_callback(callback, input, output, name, &slots, second.span())
+        } else {
+            let previous = self.inferring_callable_argument;
+            self.inferring_callable_argument = true;
+            let inferred = self.infer_expr(second, None);
+            self.inferring_callable_argument = previous;
+            inferred
+        };
+        let Some(TypeTerm::Function {
+            arguments: second_args,
+            result: second_result,
+        }) = second_type
+        else {
+            fail(self, "composition requires a proved second function");
+            return None;
+        };
+        if !second_args.iter().all(proved_fp_term) || !proved_fp_term(&second_result) {
+            fail(self, "composition requires exact second-function evidence");
+            return None;
+        }
+        if second_args.len() != 1 {
+            fail(self, "composition requires unary functions");
+            return None;
+        }
+        let output = if let Some((name, slot)) = selected {
+            let TypeTerm::Application {
+                owner: first_owner,
+                arguments: first_slots,
+            } = result.as_ref()
+            else {
+                return None;
+            };
+            let TypeTerm::Application {
+                owner: second_owner,
+                arguments: second_slots,
+            } = second_result.as_ref()
+            else {
+                fail(self, ">=> requires a result of the same owner");
+                return None;
+            };
+            if first_owner != second_owner
+                || first_slots.len() != second_slots.len()
+                || first_slots.get(slot) != second_args.first()
+                || first_slots
+                    .iter()
+                    .zip(second_slots)
+                    .enumerate()
+                    .any(|(i, (a, b))| i != slot && a != b)
+            {
+                fail(
+                    self,
+                    ">=> requires matching payload and invariant owner slots",
+                );
+                return None;
+            }
+            if !self.record_fp_call(head, Some(name)) {
+                return None;
+            }
+            *second_result
+        } else {
+            if result.as_ref() != &second_args[0] {
+                fail(self, ">>> requires matching stage types");
+                return None;
+            }
+            if !self.record_fp_call(head, None) {
+                return None;
+            }
+            *second_result
+        };
+        self.check_expected(
+            TypeTerm::Function {
+                arguments,
+                result: Box::new(output),
+            },
+            expected,
+            span,
+        )
     }
 
     fn infer_if(

@@ -6,8 +6,8 @@ use std::num::NonZeroU64;
 /// Set by the resolver pass (slice06) after expansion; the reader always
 /// yields [`NameRes::Unresolved`]. It travels through clones **by value** — no
 /// node-identity fragility (the arc10 mark-propagation lesson, solved
-/// structurally). The tag never changes emitted JS text (§A4): it only routes
-/// *dispatch* decisions via [`SExpr::as_form_head`].
+/// structurally). Ordinary tags route dispatch via [`SExpr::as_form_head`].
+/// Intrinsic tags also identify references for checked composition lowering.
 ///
 /// `#[non_exhaustive]` so an out-of-crate `match` cannot forget a future
 /// variant — a resolution-unaware consumer is forced through the wildcard,
@@ -25,6 +25,12 @@ pub enum NameRes {
     /// A **reference** to a lexical binding in scope — a call/use of the bound
     /// name. Dispatch sites treat it as a plain call, never a macro/form.
     BindingRef,
+    /// Reference to the compiler-provided bind operation.
+    IntrinsicBind,
+    /// Reference to the compiler-provided Kleisli composition operation.
+    IntrinsicKleisli,
+    /// Reference to the compiler-provided forward composition operation.
+    IntrinsicForward,
 }
 
 /// The payload of an [`SExpr::Atom`] — its name, source span, and resolution
@@ -40,6 +46,7 @@ pub struct AtomData {
     span: Span,
     /// Resolution tag (DD-61 §A1). Reader → [`NameRes::Unresolved`].
     binding: NameRes,
+    intrinsic: Option<IntrinsicId>,
     /// Private compiler-owned result destination identity. Clones retain it;
     /// ordinary reader/source constructors always leave it absent.
     completion_value: Option<CompletionValueId>,
@@ -62,6 +69,19 @@ pub struct AtomData {
     /// Per-unit identity assigned to a qualified call head after expansion.
     /// Clones preserve the exact call occurrence for lexical owner resolution.
     qualified_call: Option<QualifiedCallId>,
+}
+
+/// Unit-local identity of one resolved intrinsic reference.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) struct IntrinsicId(NonZeroU64);
+
+impl IntrinsicId {
+    pub(crate) fn new(value: u64) -> Self {
+        Self(
+            NonZeroU64::new(value.checked_add(1).expect("intrinsic ID overflow"))
+                .expect("intrinsic IDs start at zero"),
+        )
+    }
 }
 
 /// Identity for one qualified pattern occurrence in one expanded source unit.
@@ -388,6 +408,7 @@ impl SExpr {
             value: value.into(),
             span,
             binding: NameRes::Unresolved,
+            intrinsic: None,
             completion_value: None,
             host_invocation: false,
             host_reference: None,
@@ -403,6 +424,7 @@ impl SExpr {
             value: "undefined".to_owned(),
             span,
             binding: NameRes::Unresolved,
+            intrinsic: None,
             completion_value: None,
             host_invocation: false,
             host_reference: None,
@@ -419,6 +441,7 @@ impl SExpr {
             value: String::new(),
             span,
             binding: NameRes::Unresolved,
+            intrinsic: None,
             completion_value: Some(id),
             host_invocation: false,
             host_reference: None,
@@ -435,6 +458,7 @@ impl SExpr {
             value: String::new(),
             span,
             binding: NameRes::Unresolved,
+            intrinsic: None,
             completion_value: None,
             host_invocation: false,
             host_reference: Some(reference),
@@ -546,6 +570,37 @@ impl SExpr {
         match self {
             SExpr::Atom(a) => a.binding,
             _ => NameRes::Unresolved,
+        }
+    }
+
+    pub(crate) fn intrinsic_id(&self) -> Option<IntrinsicId> {
+        match self {
+            Self::Atom(atom) => atom.intrinsic,
+            _ => None,
+        }
+    }
+
+    pub(crate) fn mark_intrinsic(&mut self, next: &mut u64) {
+        match self {
+            Self::Atom(atom)
+                if matches!(
+                    atom.binding,
+                    NameRes::IntrinsicBind | NameRes::IntrinsicKleisli | NameRes::IntrinsicForward
+                ) =>
+            {
+                atom.intrinsic = Some(IntrinsicId::new(*next));
+                *next = next.checked_add(1).expect("intrinsic ID overflow");
+            }
+            Self::List { values, .. } => {
+                for value in values {
+                    value.mark_intrinsic(next);
+                }
+            }
+            Self::Cons { car, cdr, .. } => {
+                car.mark_intrinsic(next);
+                cdr.mark_intrinsic(next);
+            }
+            _ => {}
         }
     }
 

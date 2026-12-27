@@ -1,5 +1,5 @@
 use super::gensym::EmitterGensym;
-use crate::ast::sexpr::{AnnotationOccurrenceId, CompletionValueId, QualifiedCallId};
+use crate::ast::sexpr::{AnnotationOccurrenceId, CompletionValueId, IntrinsicId, QualifiedCallId};
 use crate::error::LyknError;
 use std::collections::HashMap;
 
@@ -53,6 +53,8 @@ pub enum ExprContext {
 /// Mutable state threaded through the emitter.
 #[derive(Debug)]
 pub struct EmitterContext {
+    pub(super) fp_calls: HashMap<IntrinsicId, Option<String>>,
+    pub(super) fp_captures: HashMap<String, String>,
     /// How the current expression's result will be consumed.
     pub expr_context: ExprContext,
     /// Whether to omit type-check assertions and contract checks.
@@ -86,6 +88,8 @@ pub struct EmitterContext {
 impl EmitterContext {
     pub fn new(strip_assertions: bool) -> Self {
         Self {
+            fp_calls: HashMap::new(),
+            fp_captures: HashMap::new(),
             expr_context: ExprContext::Statement,
             gensym: EmitterGensym::new(),
             strip_assertions,

@@ -406,6 +406,8 @@ pub enum SurfaceForm {
         name_span: Span,
         parameters: Vec<TypeParameter>,
         constructors: Vec<Constructor>,
+        /// Local operation bindings declared by the type owner.
+        implements: Vec<(String, SExpr)>,
         span: Span,
     },
     Obj {

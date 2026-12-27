@@ -91,8 +91,22 @@ pub fn emit(
     let forms = unit.forms();
     let registry = unit.type_registry();
     let mut ctx = EmitterContext::new(strip_assertions);
+    ctx.fp_calls = unit.fp_calls().clone();
     for form in forms {
         source_names::reserve_form_names(form, &mut ctx.gensym);
+    }
+    let mut fp_names = ctx.fp_calls.values().flatten().cloned().collect::<Vec<_>>();
+    fp_names.sort();
+    fp_names.dedup();
+    let mut fp_bindings = Vec::new();
+    for name in fp_names {
+        let capture = ctx.gensym.next("fp_implementation");
+        fp_bindings.push(forms::list(vec![
+            forms::atom("const"),
+            forms::atom(&capture),
+            forms::atom(&name),
+        ]));
+        ctx.fp_captures.insert(name, capture);
     }
     let mut owner_tokens = std::collections::HashMap::<usize, String>::new();
     let mut interface_imports = Vec::new();
@@ -351,6 +365,7 @@ pub fn emit(
     // all authored imports, so they cannot reorder dependency evaluation.
     result.extend(interface_imports);
     result.extend(interface_exports);
+    result.splice(0..0, fp_bindings);
     finalize_completion_value_markers(&mut result, &mut ctx);
     let name_plan = runtime_names::NamePlan::build(&result).map_err(|message| {
         crate::error::LyknError::Codegen(crate::diagnostics::Diagnostic {

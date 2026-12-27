@@ -32,8 +32,45 @@ use crate::binding::{
 /// value/span/structure (so emitted JS text is unchanged unless a dispatch site
 /// consumes the tag). See the module doc for the model.
 pub fn resolve(forms: &[SExpr]) -> Vec<SExpr> {
-    let mut scope: Vec<String> = Vec::new();
-    resolve_seq(forms, &mut scope, &[])
+    let mut scope = ResolutionScope::default();
+    let mut resolved = resolve_seq(forms, &mut scope, &[]);
+    let mut next = 0;
+    for form in &mut resolved {
+        form.mark_intrinsic(&mut next);
+    }
+    resolved
+}
+
+/// The name sequence drives the existing scope plans. Intrinsic evidence is
+/// attached to a binding position, and is discarded when its scope ends.
+#[derive(Clone, Default)]
+struct ResolutionScope {
+    names: Vec<String>,
+    intrinsics: std::collections::HashMap<usize, NameRes>,
+}
+
+impl std::ops::Deref for ResolutionScope {
+    type Target = [String];
+    fn deref(&self) -> &Self::Target {
+        &self.names
+    }
+}
+
+impl ResolutionScope {
+    fn push(&mut self, name: String) {
+        self.names.push(name);
+    }
+    fn extend(&mut self, names: impl IntoIterator<Item = String>) {
+        self.names.extend(names);
+    }
+    fn truncate(&mut self, length: usize) {
+        self.names.truncate(length);
+        self.intrinsics.retain(|index, _| *index < length);
+    }
+    fn push_intrinsic(&mut self, name: String, operation: NameRes) {
+        self.intrinsics.insert(self.names.len(), operation);
+        self.names.push(name);
+    }
 }
 
 /// Whether a binding declares its name into the **enclosing** (sibling) scope —
@@ -346,23 +383,60 @@ fn scope_plan_with_occurrences<'tree>(
 /// binder atoms inherited from enclosing forms.
 fn resolve_seq(
     forms: &[SExpr],
-    scope: &mut Vec<String>,
+    scope: &mut ResolutionScope,
     def_occurrences: &[BindingOccurrence<'_>],
 ) -> Vec<SExpr> {
     let mark = scope.len();
     let mut out = Vec::with_capacity(forms.len());
     for form in forms {
-        out.push(resolve_form(form, scope, def_occurrences));
+        let resolved = resolve_form(form, scope, def_occurrences);
+        let intrinsic_alias = resolved.as_syntax_list().and_then(|parts| {
+            if parts.first().and_then(SExpr::as_form_head) != Some("bind") {
+                return None;
+            }
+            let (name, value) = match parts {
+                [_, name, value] | [_, _, name, value] => (name.as_atom()?, value),
+                _ => return None,
+            };
+            intrinsic_marker(value.name_res()).map(|marker| (name.to_owned(), marker))
+        });
+        out.push(resolved);
         // Hoist this form's enclosing-scope declarations to the following
         // siblings (function names, `bind`s, `import` locals, …).
         let names = enclosing_declaration_sites(form, scope)
             .into_iter()
             .map(|site| site.name)
             .collect::<Vec<_>>();
-        scope.extend(names);
+        if let Some(bindings) = crate::fp::import_bindings(form) {
+            for (operation, local) in bindings {
+                if let Some(operation) = intrinsic_operation(&operation) {
+                    scope.push_intrinsic(local, operation);
+                }
+            }
+        } else if let Some((name, operation)) = intrinsic_alias {
+            scope.push_intrinsic(name, operation);
+        } else {
+            scope.extend(names);
+        }
     }
     scope.truncate(mark);
     out
+}
+
+fn intrinsic_operation(operation: &str) -> Option<NameRes> {
+    match operation {
+        ">>=" => Some(NameRes::IntrinsicBind),
+        ">=>" => Some(NameRes::IntrinsicKleisli),
+        ">>>" => Some(NameRes::IntrinsicForward),
+        _ => None,
+    }
+}
+
+fn intrinsic_marker(res: NameRes) -> Option<NameRes> {
+    match res {
+        NameRes::IntrinsicBind | NameRes::IntrinsicKleisli | NameRes::IntrinsicForward => Some(res),
+        _ => None,
+    }
 }
 
 /// Resolve one form. Atoms are tagged from `def_occurrences`/`scope`; lists dispatch
@@ -372,7 +446,7 @@ fn resolve_seq(
 /// evaluated *outside* the binding's scope.
 fn resolve_form(
     form: &SExpr,
-    scope: &mut Vec<String>,
+    scope: &mut ResolutionScope,
     def_occurrences: &[BindingOccurrence<'_>],
 ) -> SExpr {
     match form {
@@ -385,8 +459,12 @@ fn resolve_form(
                 // A binding definition site never dispatches, even if its name
                 // also happens to be in scope (def takes priority over ref).
                 NameRes::BindingDef
-            } else if scope.iter().any(|n| n.as_str() == value) {
-                NameRes::BindingRef
+            } else if let Some(index) = scope.iter().rposition(|n| n.as_str() == value) {
+                scope
+                    .intrinsics
+                    .get(&index)
+                    .copied()
+                    .unwrap_or(NameRes::BindingRef)
             } else {
                 NameRes::Unresolved
             };
@@ -465,9 +543,9 @@ fn resolve_form(
                 ScopePlan::SourceFunction(Some(layout)) => {
                     resolve_source_function(form, &layout, scope, &child_defs)
                 }
-                ScopePlan::SourceFunction(None) => values.to_vec(),
+                ScopePlan::SourceFunction(None) => values.clone(),
                 ScopePlan::Class(Some(layout)) => resolve_class(form, &layout, scope, &child_defs),
-                ScopePlan::Class(None) => values.to_vec(),
+                ScopePlan::Class(None) => values.clone(),
             };
             SExpr::List {
                 origin: *origin,
@@ -487,7 +565,7 @@ fn resolve_form(
 
 fn resolve_match_clause(
     clause: &crate::classifier::forms::MatchClauseScope<'_>,
-    scope: &mut Vec<String>,
+    scope: &mut ResolutionScope,
     def_occurrences: &[BindingOccurrence<'_>],
 ) -> SExpr {
     let mark = scope.len();
@@ -517,11 +595,11 @@ fn resolve_match_clause(
 fn resolve_source_function(
     form: &SExpr,
     layout: &crate::lexical_regions::FunctionRegions,
-    scope: &[String],
+    scope: &ResolutionScope,
     def_occurrences: &[BindingOccurrence<'_>],
 ) -> Vec<SExpr> {
     let mut out = form.clone();
-    let mut function_scope = scope.to_vec();
+    let mut function_scope = scope.clone();
     if let Some(name_path) = &layout.name_path
         && let Some(name) = crate::lexical_regions::at_path(form, name_path)
     {
@@ -594,11 +672,11 @@ fn resolve_source_function(
 fn resolve_class(
     form: &SExpr,
     layout: &crate::lexical_regions::ClassRegions,
-    scope: &[String],
+    scope: &ResolutionScope,
     def_occurrences: &[BindingOccurrence<'_>],
 ) -> Vec<SExpr> {
     let mut out = form.clone();
-    let mut class_scope = scope.to_vec();
+    let mut class_scope = scope.clone();
     if let Some(path) = &layout.name_path
         && let Some(name) = crate::lexical_regions::at_path(form, path)
     {
@@ -633,7 +711,7 @@ fn resolve_class_member(
     root: &SExpr,
     out: &mut SExpr,
     layout: &crate::lexical_regions::ClassMemberRegions,
-    class_scope: &[String],
+    class_scope: &ResolutionScope,
     def_occurrences: &[BindingOccurrence<'_>],
 ) {
     if layout.grammar == crate::lexical_regions::ClassMemberGrammar::Wrapper {
@@ -648,7 +726,7 @@ fn resolve_class_member(
                 *out = replace_at_path(
                     out,
                     &path.0,
-                    resolve_form(init, &mut class_scope.to_vec(), def_occurrences),
+                    resolve_form(init, &mut class_scope.clone(), def_occurrences),
                 );
             }
         }
@@ -661,7 +739,7 @@ fn resolve_class_member(
         return;
     };
     let occurrences = crate::binding::kernel_param_names(params);
-    let mut method_scope = class_scope.to_vec();
+    let mut method_scope = class_scope.clone();
     method_scope.extend(
         occurrences
             .iter()
@@ -761,7 +839,7 @@ fn resolve_pattern(pattern: &SExpr, occurrences: &[BindingOccurrence<'_>]) -> SE
 /// binding syntax must not be dispatched as expressions.
 fn resolve_binding_pattern(
     pattern: &SExpr,
-    scope: &mut Vec<String>,
+    scope: &mut ResolutionScope,
     occurrences: &[BindingOccurrence<'_>],
 ) -> SExpr {
     let mut out = resolve_pattern(pattern, occurrences);
@@ -846,7 +924,7 @@ fn scoped_let_slots(values: &[SExpr]) -> Option<Vec<BindGroupSlot>> {
 
 fn resolve_scoped_let(
     values: &[SExpr],
-    scope: &mut Vec<String>,
+    scope: &mut ResolutionScope,
     def_occurrences: &[BindingOccurrence<'_>],
     slots: &[BindGroupSlot],
 ) -> Vec<SExpr> {
@@ -888,7 +966,7 @@ fn resolve_scoped_let(
 
 fn resolve_grouped_bind(
     values: &[SExpr],
-    scope: &mut Vec<String>,
+    scope: &mut ResolutionScope,
     def_occurrences: &[BindingOccurrence<'_>],
     slots: &[BindGroupSlot],
 ) -> Vec<SExpr> {
@@ -943,7 +1021,7 @@ fn resolve_grouped_bind(
 /// outside the binding's scope.
 fn resolve_split_at(
     values: &[SExpr],
-    scope: &mut Vec<String>,
+    scope: &mut ResolutionScope,
     def_occurrences: &[BindingOccurrence<'_>],
     names: Vec<String>,
     body_start: usize,

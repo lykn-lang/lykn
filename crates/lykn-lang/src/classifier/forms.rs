@@ -1616,6 +1616,12 @@ fn classify_form_inner<'tree>(
             // (`as_form_head` → `None`) falls through to the plain-call path.
             if let Some(head_name) = values[0].as_form_head() {
                 let args = &values[1..];
+                if crate::fp::reserved_import(expr) && crate::fp::import_bindings(expr).is_none() {
+                    return Err(err(
+                        "@lykn/fp requires a nonempty named import of unique supported operators",
+                        *span,
+                    ));
+                }
                 if matches!(head_name, "import" | "kernel:import")
                     && let Some((message, span)) = crate::semantic_roles::import_group_error(expr)
                 {
@@ -1679,6 +1685,19 @@ fn classify_form_inner<'tree>(
 /// lax tables. Kernel-only forms without the kernel: prefix produce a
 /// structured diagnostic.
 pub fn classify_form_strict(expr: &SExpr) -> Result<SurfaceForm, Diagnostic> {
+    if expr
+        .as_syntax_list()
+        .and_then(|parts| parts.first())
+        .and_then(SExpr::as_form_head)
+        .is_some_and(|head| matches!(head, "import" | "kernel:import"))
+        && crate::fp::reserved_import(expr)
+        && crate::fp::import_bindings(expr).is_none()
+    {
+        return Err(err(
+            "@lykn/fp requires unique valid local names for named supported operators",
+            expr.span(),
+        ));
+    }
     match expr {
         SExpr::List { values, span, .. } if !values.is_empty() => {
             // DD-61 §A6: dispatch on the *form head* — a lexically bound head
@@ -2963,11 +2982,53 @@ fn classify_type<'tree>(
     let Some(constructors_list) = cases.as_syntax_list().filter(|cases| !cases.is_empty()) else {
         return Err(err(":constructors requires a nonempty list", cases.span()));
     };
-    if let Some(extra) = args.get(3) {
-        return Err(err(
-            "type accepts only one :constructors clause",
-            extra.span(),
-        ));
+    let mut implements = Vec::new();
+    if let Some(clause) = args.get(3) {
+        if !matches!(clause, SExpr::Keyword { value, .. } if value == "implements") {
+            return Err(err(
+                "type accepts only one :constructors clause",
+                clause.span(),
+            ));
+        }
+        let Some(entries) = args
+            .get(4)
+            .and_then(SExpr::as_syntax_list)
+            .filter(|v| !v.is_empty())
+        else {
+            return Err(err(
+                ":implements requires a nonempty syntax list",
+                clause.span(),
+            ));
+        };
+        for entry in entries {
+            let Some(pair) = entry.as_syntax_list().filter(|v| v.len() == 2) else {
+                return Err(err(
+                    ":implements requires operation/name pairs",
+                    entry.span(),
+                ));
+            };
+            if pair[0].as_atom() != Some(">>=") || !implements.is_empty() {
+                return Err(err(
+                    ":implements requires one unique >>= operation",
+                    pair[0].span(),
+                ));
+            }
+            let Some(name) = pair[1].as_atom().filter(|name| {
+                !name.is_empty() && !name.contains([':', '/', '.']) && !name.starts_with('\'')
+            }) else {
+                return Err(err(
+                    ":implements requires a local function name",
+                    pair[1].span(),
+                ));
+            };
+            implements.push((name.to_string(), pair[1].clone()));
+        }
+        if let Some(extra) = args.get(5) {
+            return Err(err(
+                "type accepts only one :implements clause",
+                extra.span(),
+            ));
+        }
     }
     let mut constructors = Vec::new();
     for ctor in constructors_list {
@@ -3032,6 +3093,7 @@ fn classify_type<'tree>(
         name_span,
         parameters,
         constructors,
+        implements,
         span,
     })
 }

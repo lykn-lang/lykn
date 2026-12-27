@@ -3,7 +3,7 @@ import { isSyntaxList } from "./reader.js";
 // Project the clause for binding walkers, which must also tolerate incomplete
 // forms. Validation belongs to the declaration classifier.
 export function constructorClause(args) {
-  return args.length === 3 && args[1]?.type === "keyword" &&
+  return args.length >= 3 && args[1]?.type === "keyword" &&
     args[1].value === "constructors" && isSyntaxList(args[2])
     ? args[2].values : null;
 }
@@ -26,7 +26,22 @@ export function typeConstructors(args) {
   if (!isSyntaxList(args[2]) || !args[2].values.length) {
     throw new Error(":constructors requires a nonempty list");
   }
-  if (args.length !== 3) throw new Error("type accepts only one :constructors clause");
+  if (args.length !== 3) {
+    if (args[3]?.type !== "keyword" || args[3].value !== "implements") {
+      throw new Error("type accepts only one :constructors clause");
+    }
+    if (args.length !== 5 || args[3]?.type !== "keyword" || args[3].value !== "implements" ||
+        !isSyntaxList(args[4]) || args[4].values.length !== 1) {
+      throw new Error("type requires one nonempty :implements mapping list");
+    }
+    const pair = args[4].values[0];
+    if (!isSyntaxList(pair) || pair.values.length !== 2 ||
+        pair.values[0]?.type !== "atom" || pair.values[0].value !== ">>=" ||
+        pair.values[1]?.type !== "atom" ||
+        !/^[A-Za-z_$][A-Za-z0-9_$!?-]*$/.test(pair.values[1].value)) {
+      throw new Error(":implements requires a (>>= local-function-name) mapping");
+    }
+  }
   for (const ctor of args[2].values) {
     if (ctor?.type === "atom") continue;
     if (ctor?.type === "list" && !isSyntaxList(ctor)) {
