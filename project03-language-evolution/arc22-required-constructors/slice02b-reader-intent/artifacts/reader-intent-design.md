@@ -51,10 +51,13 @@ repair, not an accidental claim that public AST consumers are byte-identical.
 | Reader dispatch's own required grouping | Require ordinary parenthesised syntax grouping after `#a` / `#o`. Native currently accepts `#a #o()` while Public rejects it; align without source-coordinate heuristics. Nested data remains valid inside the proper outer parentheses. |
 | Type application / exact-function type input grouping | Require syntax lists at grouping positions; preserve type-first fields and all current type checks. Test literal substitution versus the legitimate ordinary grouping. |
 | Function/lambda/generator outer formal list and multi-clause grouping | Require syntax lists. This is distinct from a legitimate array/object destructuring parameter *inside* that list. |
+| Class member containers and method outer formals | Require syntax grouping. Baseline `(class Sample () #a(() (return 42)))` silently creates method `array`; reject the literal member, preserve explicit `(array () (return 42))`, actual array-valued field expressions and supported inner destructuring. Lead confirmed this role during initial implementation review. |
 | Binding-group list and group-pair structure | Require syntax grouping; preserve an actual array/object destructuring binding pattern where the existing grammar supports it. |
 | `cond` / `match` arm containers | Require syntax lists for each arm. Lead baseline witnesses accidentally execute literal arms in all four routes: `(bind array true) (console:log (cond #a(42) (:else 0)))`, `(console:log (match 1 #o(42)))`. Pair with their explicit `(array 42)` / `(object 42)` syntax arms and fresh spliced arm lists. |
 | Macro definition formals, rest/default grouping and macro-produced executable syntax | Require syntax grouping where the macro grammar requires a list. Check direct, quasiquoted, unquoted and identity-returned literal containers, plus fresh list construction using extracted elements. |
 | Import/export specifier/alias/reference grouping | Require syntax grouping where specified; an explicit `(type Owner)` reference is not a declaration. Preserve ordinary source module composition and generated private declaration lists. |
+| Inline export declaration payload | Visit its executable function/class/bind payload through existing export roles; do not skip all `export` children merely to protect reference/specifier data. Nested grouping validation must reach check-only compilation too. |
+| Object property pair/group container | Require syntax grouping for the property record itself, including inside `#o`. Reject `#o(#a(42))` creating a synthetic `array` key. Preserve ordinary `(array 42)` property groups, dynamic/spread roles and actual literal values. Keys are data; visit only selected value/computed-expression positions. |
 | Runtime array/object expression, nested data, quoted syntax | Preserve current values and quotation behavior. No traversal may reinterpret quoted data as an executable declaration. Standalone quote has only the previously demonstrated behavior; do not add runtime quotation semantics. |
 | Array/object patterns and destructured parameters | Deliberately accept literal shorthand only in already supported pattern grammars. Use existing positive fixtures as the authority; do not add unsupported match patterns under this repair. |
 | Compiler-generated plain lists | Remain ordinary syntax unless deliberately preserving an existing literal container. Fresh generated type/import forms must continue working. |
@@ -97,3 +100,12 @@ to the same reader-origin class and must reject at structural grouping sites.
 Evidence is under `target/a22-s02b-lead/prefix`. This scope refinement does
 not ban explicit lists headed by those names, change actual quotation, or
 authorise a general macro redesign.
+
+Expression-valued roles, including ordinary threading steps, are not blanket
+syntax-grouping sites. Preserve them unless their existing grammar independently
+establishes a grouping requirement. Guard effective selected keyword clauses;
+the established last-group-wins rule can intentionally discard an earlier
+malformed `:args` payload. Do not add a duplicate global scanner that changes
+that policy or unrelated diagnostic precedence. Native `check` must receive
+the same origin-specific role validation before emission as compile, including
+nested value operands whose classification was formerly deferred to writers.

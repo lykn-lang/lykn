@@ -31,3 +31,8 @@ data and explicit lists headed by quote. Check that the required
 parentheses after #a and #o cannot be supplied by a second prefix.
 [Assignment clarification 01](cc-prompt-iteration01.md) records this
 scope extension during the initial implementation before candidate review.
+
+[Correction 02](cc-prompt-iteration02.md) is the first frozen-review
+correction. The first candidate missed two named import groups. The
+lead confirmed ten admissions across five routes. Preserve that
+candidate's patch, outputs and review separately from the correction.

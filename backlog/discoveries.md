@@ -3395,10 +3395,9 @@ trial reproduced D-2612-SOME separately. Both remain open.
   Even `#a()` becomes a nonempty list containing `array`. All four
   compiler profiles agree with the equivalent explicit lists.
 - **Guess** · medium for source clarity. **Kind** · trap.
-- **Status** · assigned to [Arc22 S02b](../project03-language-evolution/arc22-required-constructors/slice02b-reader-intent/slice-plan.md)
-  after Duncan's review. The S01 grammar applies to
-  the forms produced by the reader. Special-casing the name `array`
-  would also forbid a genuine constructor and cannot distinguish the inputs.
+- **Status** · CLOSED locally at [Arc22 S02b](../project03-language-evolution/arc22-required-constructors/slice02b-reader-intent/closing-report.md)
+  on 4f0a55e1 after independent review. List origin distinguishes the six
+  reader prefixes while leaving explicit names legal.
 
 ### D-2612-IBDG — ordinary imported owner inside a generic constructor
 
@@ -3412,3 +3411,26 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Guess** · medium for typed library composition. **Kind** · gap.
 - **Status** · open. Investigate evidence for an ordinary imported owner
   in payload position and require rejection for separate installations.
+
+### D-2612-RVAL — lexical names can capture the constructor of a data literal
+
+- **Where** · Native and Public on 2400fa8b and the first
+  [S02b](../project03-language-evolution/arc22-required-constructors/slice02b-reader-intent/slice-plan.md)
+  candidate. Use `(bind array true) (console:log #a(1 2))`.
+- **How found** · probe. Both compilers emit a call to the local boolean
+  in place of the array. Native emits `array(1, 2)`. Public escapes the
+  initial a but references the same binding. Explicit calls must retain
+  lexical resolution. Check object shorthand too before deciding scope.
+- **Guess** · medium. **Kind** · bug. **Status** · open. This affects
+  literal value dispatch under shadowing. S02b addresses list grouping.
+
+### D-2612-RKEY — surface-form names as object keys
+
+- **Where** · Native 2400fa8b, `(bind item #o((cond #a(1 2))))`.
+- **How found** · cdc-review and lead probe while pairing object properties
+  in [S02b](../project03-language-evolution/arc22-required-constructors/slice02b-reader-intent/slice-plan.md).
+  The old compiler requests an :else clause at a property key. Public
+  emits the intended property. Recheck the related let-key case and
+  compare ordinary pairs, computed keys and nested expression roles.
+- **Guess** · medium. **Kind** · bug. **Status** · open. Retain the
+  original compiler diagnostics as a separate baseline.

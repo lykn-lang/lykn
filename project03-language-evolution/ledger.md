@@ -1,5 +1,8 @@
 # project03-language-evolution ledger
 
+2026-12-26. [S02b](arc22-required-constructors/slice02b-reader-intent/closing-report.md)
+completed the RC-02 extension at 4f0a55e1. S03 is active for RC-04.
+
 2026-12-26. [S02](arc22-required-constructors/slice02-modules-and-generation/closing-report.md)
 completed RC-03 at 2400fa8b. Duncan chose type-first fields and opened
 [S02b](arc22-required-constructors/slice02b-reader-intent/slice-plan.md)
