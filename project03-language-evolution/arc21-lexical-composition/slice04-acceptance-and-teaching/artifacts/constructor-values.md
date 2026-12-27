@@ -50,7 +50,7 @@ This records the existing behaviour as a principle. No compiler change.
 Packet SHA-256
 `5d1751649a64e0cfe84c17375ceb0c38d76b690392abdf42e76537d1e4d85de0`.
 
-## Next review · Local return inference
+## Review 4 · Local return evidence
 
 The [lookup trial](lookup-inference.tar.gz) uses the same observer and
 compiler with group inference-review01. All four routes accept the
@@ -64,7 +64,7 @@ For direct calls without bind, the shorter form runs natively but
 the JS compilers still refuse it. A deliberately wrong argument there
 fails at runtime with native checks and slips through when stripped.
 Retain the controls for the [compiler intake](compiler-intake.md).
-Whether a concrete Some branch should determine the type of a None
-branch in a local function remains a separate design question.
+The [adopted principle](local-type-evidence.md) lets the concrete Some
+branch determine the type of None in this conditional.
 Packet SHA-256
 `76466f742f4303a15f062df534f68b7af5e6d3f9caf2656c8e333f2a64a6f805`.

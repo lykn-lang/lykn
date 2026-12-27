@@ -1,5 +1,9 @@
 # Compiler work uncovered by applied composition
 
+Apply the [local type evidence principle](local-type-evidence.md) to
+checked expressions. Retain the inline `None` control for diagnostic
+accuracy while the scope of contextual typing remains under review.
+
 [Application controls](../../../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/typed-boundaries.md)
 · [Identity and comparison packet](../../../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/causes.tar.gz)
 · [Discovery register](../../../../backlog/discoveries.md)
