@@ -1,5 +1,10 @@
 # Arc06 Option, Result and propagation ledger
 
+2026-12-27. [Source review 1](../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/adapter-review.md)
+settles the example's two concrete error types and the distinct generic
+reader. Apply the caller and domain principle to future library design.
+Checked constructor callbacks remain under discussion.
+
 2026-12-27. [Project21 returns the applied comparison](../../project21-functional-composition/arc02-generalised-composition/slice04-applied-composition/artifacts/project11-handoff.md).
 Keep RP-01 and RP-03 open. A typed adapter inside the next stage
 works. The generic constructor callback and ordinary payload proofs
