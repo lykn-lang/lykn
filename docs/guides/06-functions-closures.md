@@ -1228,8 +1228,16 @@ once and called later. `Some 0` still calls the next stage, and `None`
 skips it. Selecting the operators does not change ordinary shifts outside
 their lexical bindings.
 
+Parameterise over the things that belong to the caller. Make concrete
+the things that belong to the domain. The [retry application](../../examples/surface/applied-constructor-callback.lykn)
+knows the count is numeric and carries a concrete `RetryError` in
+`ConfigError`. Its local result types allow a constructor callback.
+The [reusable configuration reader](../../examples/surface/applied-result-composition.lykn)
+leaves the reason in `ConfigError E` to the caller. It uses a typed
+function to supply both the path and the reason. The generic callback
+checker cannot yet infer a signature for a bare constructor.
+
 See [the Option application](../../examples/surface/applied-option-composition.lykn),
-[the retry application](../../examples/surface/applied-result-composition.lykn),
 [the changing middle slot](../../examples/surface/applied-middle-slot.lykn),
 and [saved composition](../../examples/surface/saved-composition.lykn)
 for traces, explicit error conversion, partials and receiver wrappers.

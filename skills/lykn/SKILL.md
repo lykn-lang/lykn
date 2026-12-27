@@ -478,6 +478,10 @@ with `:implements ((>>= and-then))` and supplies the matching generic
 `and-then` function. An imported owner also requires its checked
 callable from the same source through a resolved module manifest.
 The guide contrasts a local composer with the checked lexical form.
+Parameterise over the things that belong to the caller. Make concrete
+the things that belong to the domain. For example, an application can
+fix the reason in `InvalidRetries` to `RetryError`. A library can leave
+the reason in `InvalidValue` to its caller with `(ConfigError E)`.
 See [Guide 06, ID-27](../../docs/guides/06-functions-closures.md#id-27-threading-and-saved-composition)
 and [saved composition](../../examples/surface/saved-composition.lykn).
 Explicit partials fix arguments in a closure. Bind a scalar snapshot

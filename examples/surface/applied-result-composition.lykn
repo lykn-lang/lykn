@@ -1,4 +1,5 @@
-;; Read a decoded retry setting from configuration and validate its range.
+;; A reusable configuration reader lets its caller choose the reason type.
+;; Here the caller supplies numeric bounds errors for decoded settings.
 (import "@lykn/fp" (>>> >>= >=>))
 (type (Result T E)
   :constructors ((Ok :T value) (Err :E error))
@@ -19,17 +20,17 @@
     ((Result:Ok value) (Result:Ok value))
     ((Result:Err problem) (Result:Err (convert problem)))))
 
-(type (RetryError N)
-  :constructors ((NegativeRetries :N value)
-                 (ExcessiveRetries :N value :N maximum)))
+(type (BoundsError N)
+  :constructors ((BelowMinimum :N value :N minimum)
+                 (AboveMaximum :N value :N maximum)))
 (type (ConfigError E)
   :constructors ((MissingField :string path)
-                 (InvalidRetries :E reason)))
-
+                 (InvalidType :string path :string expected)
+                 (InvalidValue :string path :E reason)))
 
 (bind trace #a())
 (bind
-  (:function (:string) (:Result :number (:ConfigError (:RetryError :number))))
+  (:function (:string) (:Result :number (:ConfigError (:BoundsError :number))))
   lookup
   (fn
     (:string key)
@@ -39,25 +40,25 @@
       ((= key "negative") (Result:Ok -1))
       ((= key "high") (Result:Ok 12))
       (:else (Result:Err (ConfigError:MissingField "retries"))))))
-(bind (:function (:number) (:Result :number (:RetryError :number))) validate
+(bind (:function (:number) (:Result :number (:BoundsError :number))) validate
   (fn (:number n)
     (trace:push "V")
     (if (< n 0)
-      (Result:Err (RetryError:NegativeRetries n))
+      (Result:Err (BoundsError:BelowMinimum n 0))
       (if (> n 10)
-        (Result:Err (RetryError:ExcessiveRetries n 10))
+        (Result:Err (BoundsError:AboveMaximum n 10))
         (Result:Ok n)))))
-(bind (:function ((:RetryError :number)) (:ConfigError (:RetryError :number))) wrap
-  (fn ((:RetryError :number) problem)
-    (ConfigError:InvalidRetries problem)))
+(bind (:function ((:BoundsError :number)) (:ConfigError (:BoundsError :number))) wrap
+  (fn ((:BoundsError :number) problem)
+    (ConfigError:InvalidValue "retries" problem)))
 (bind
-  (:function (:number) (:Result :number (:ConfigError (:RetryError :number))))
+  (:function (:number) (:Result :number (:ConfigError (:BoundsError :number))))
   check-count
   (fn (:number n) (map-error (validate n) wrap)))
 (bind (:function
-        ((:Result :number (:ConfigError (:RetryError :number))))
-        (:Result :number (:ConfigError (:RetryError :number)))) lifted
-  (fn ((:Result :number (:ConfigError (:RetryError :number))) r)
+        ((:Result :number (:ConfigError (:BoundsError :number))))
+        (:Result :number (:ConfigError (:BoundsError :number)))) lifted
+  (fn ((:Result :number (:ConfigError (:BoundsError :number))) r)
     (match r
       ((Result:Ok n) (check-count n))
       ((Result:Err e) (Result:Err e)))))
@@ -66,7 +67,7 @@
 (if trace:length (throw (new Error "early")))
 
 ;; Match explicitly for the reference, then compare the three joins.
-(bind (:Result :number (:ConfigError (:RetryError :number))) input (lookup "zero"))
+(bind (:Result :number (:ConfigError (:BoundsError :number))) input (lookup "zero"))
 (bind reference
   (match input
     ((Result:Ok n) (check-count n))
@@ -81,13 +82,21 @@
 
 (func is-zero :args (:object result) :returns :boolean :body
   (match result ((Result:Ok n) (= n 0)) (_ false)))
-(func is-negative :args (:object result) :returns :boolean :body
-  (match result
-    ((Result:Err (ConfigError:InvalidRetries (RetryError:NegativeRetries n))) (= n -1))
+(func is-negative
+  :args (:object result)
+  :returns :boolean
+  :body
+    (match result
+    ((Result:Err (ConfigError:InvalidValue "retries" (BoundsError:BelowMinimum n 0)))
+      (= n -1))
     (_ false)))
-(func is-high :args (:object result) :returns :boolean :body
-  (match result
-    ((Result:Err (ConfigError:InvalidRetries (RetryError:ExcessiveRetries n maximum)))
+(func is-high
+  :args (:object result)
+  :returns :boolean
+  :body
+    (match result
+    ((Result:Err
+       (ConfigError:InvalidValue "retries" (BoundsError:AboveMaximum n maximum)))
       (and (= n 12) (= maximum 10)))
     (_ false)))
 (func is-missing :args (:object result) :returns :boolean :body
@@ -106,11 +115,11 @@
   (throw (new Error "unexpected stage calls")))
 
 ;; Error conversion retains the original domain value as its cause.
-(bind (:Result :number (:RetryError :number)) failure (validate -1))
+(bind (:Result :number (:BoundsError :number)) failure (validate -1))
 (bind converted (map-error failure wrap))
 (bind original-reason
   (match failure ((Result:Err reason) reason) (_ null)))
 (bind converted-reason
-  (match converted ((Result:Err (ConfigError:InvalidRetries reason)) reason) (_ null)))
+  (match converted ((Result:Err (ConfigError:InvalidValue _ reason)) reason) (_ null)))
 (if (not (= original-reason converted-reason)) (throw (new Error "cause changed")))
 (console:log "retry composition checks passed")

@@ -1,15 +1,68 @@
-;; Array.map can call this monomorphic constructor directly.
-(type ConfigError :constructors ((InvalidRetries :number reason)))
-(bind values #a(-1 12))
-(bind converted (values:map ConfigError:InvalidRetries))
-(bind first
-  (match (get converted 0)
-    ((ConfigError:InvalidRetries n) n)
-    (_ null)))
-(bind second
-  (match (get converted 1)
-    ((ConfigError:InvalidRetries n) n)
-    (_ null)))
-(if (not (= first -1)) (throw (new Error "negative conversion")))
-(if (not (= second 12)) (throw (new Error "high conversion")))
+(type RetryError
+  :constructors
+  ((NegativeRetries :number value)
+   (ExcessiveRetries :number value :number maximum)))
+
+(type ConfigError
+  :constructors
+  ((MissingField :string path)
+   (InvalidType :string path :string expected)
+   (InvalidRetries :RetryError reason)))
+
+(type RetryResult
+  :constructors ((Ok :number value) (Err :RetryError error)))
+(type ConfigResult
+  :constructors ((Ok :number value) (Err :ConfigError error)))
+
+(func validate-retries
+  :args (:number n)
+  :returns :RetryResult
+  :body
+  (cond
+    ((< n 0) (RetryResult:Err (RetryError:NegativeRetries n)))
+    ((> n 10) (RetryResult:Err (RetryError:ExcessiveRetries n 10)))
+    (:else (RetryResult:Ok n))))
+
+(func map-error
+  :args (:RetryResult result :function convert)
+  :returns :ConfigResult
+  :body
+  (match result
+    ((RetryResult:Ok value) (ConfigResult:Ok value))
+    ((RetryResult:Err problem) (ConfigResult:Err (convert problem)))))
+
+(func check-count
+  :args (:number n)
+  :returns :ConfigResult
+  :body
+  (-> n
+      (validate-retries)
+      (map-error ConfigError:InvalidRetries)))
+
+(bind negative (RetryError:NegativeRetries -1))
+(bind excessive (RetryError:ExcessiveRetries 12 10))
+(bind problems #a(negative excessive))
+(bind wrapped (problems:map ConfigError:InvalidRetries))
+
+(func reason-of
+  :args (:ConfigError problem)
+  :returns :RetryError
+  :body
+  (match problem
+    ((ConfigError:InvalidRetries reason) reason)
+    (_ (throw (new Error "unexpected configuration error")))))
+
+(if
+  (not (= (reason-of (get wrapped 0)) negative))
+  (throw (new Error "negative conversion")))
+(if
+  (not (= (reason-of (get wrapped 1)) excessive))
+  (throw (new Error "high conversion")))
+(match (check-count 0)
+  ((ConfigResult:Ok 0) true)
+  (_ (throw (new Error "lost zero"))))
+(match (check-count 12)
+  ((ConfigResult:Err (ConfigError:InvalidRetries (RetryError:ExcessiveRetries 12 10)))
+    true)
+  (_ (throw (new Error "lost retry limit"))))
 (console:log "constructor callback passed")
