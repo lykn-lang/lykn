@@ -453,9 +453,11 @@ fn standalone_form_reserves_its_typed_names_and_raw_codegen_remains_literal() {
 
     use lykn_lang::ast::sexpr::SExpr;
     let raw = vec![SExpr::List {
+        origin: None,
         values: vec![
             SExpr::atom("=>", Default::default()),
             SExpr::List {
+                origin: None,
                 values: vec![SExpr::atom("_", Default::default())],
                 span: Default::default(),
             },

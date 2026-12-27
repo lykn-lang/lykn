@@ -65,7 +65,15 @@ function formatSExpr(node) {
     if (node.type === 'string') return '"' + node.value + '"';
     if (node.type === 'number') return String(node.value);
     if (node.type === 'cons') return '(' + formatSExpr(node.car) + ' . ' + formatSExpr(node.cdr) + ')';
-    if (node.type === 'list') return '(' + node.values.map(formatSExpr).join(' ') + ')';
+    if (node.type === 'list') {
+        const prefix = { array: '#a', object: '#o', quote: "'", quasiquote: '`', unquote: ',', 'unquote-splicing': ',@' }[node.origin];
+        if (prefix && node.values.length) {
+            return node.origin === 'array' || node.origin === 'object'
+                ? prefix + '(' + node.values.slice(1).map(formatSExpr).join(' ') + ')'
+                : prefix + formatSExpr(node.values[1]);
+        }
+        return '(' + node.values.map(formatSExpr).join(' ') + ')';
+    }
     return String(node);
 }
 "#;
@@ -343,9 +351,13 @@ pub fn sexpr_to_protocol_json(expr: &SExpr) -> Value {
             serde_json::json!({ "type": "boolean", "value": value })
         }
         SExpr::Null { .. } => serde_json::json!({ "type": "atom", "value": "null" }),
-        SExpr::List { values, .. } => {
+        SExpr::List { values, origin, .. } => {
             let arr: Vec<Value> = values.iter().map(sexpr_to_protocol_json).collect();
-            serde_json::json!({ "type": "list", "values": arr })
+            let mut result = serde_json::json!({ "type": "list", "values": arr });
+            if let Some(origin) = origin {
+                result["origin"] = serde_json::json!(origin.wire_name());
+            }
+            result
         }
         SExpr::Cons { car, cdr, .. } => {
             serde_json::json!({
@@ -398,7 +410,23 @@ pub fn protocol_json_to_sexpr(val: &Value) -> Result<SExpr, LyknError> {
                 .iter()
                 .map(protocol_json_to_sexpr)
                 .collect::<Result<Vec<_>, _>>()?;
-            Ok(SExpr::List { values, span })
+            let origin = match val.get("origin") {
+                None => None,
+                Some(value) => Some(
+                    value
+                        .as_str()
+                        .and_then(crate::ast::sexpr::ReaderOrigin::from_wire)
+                        .ok_or_else(|| LyknError::Read {
+                            message: "invalid reader origin in macro expansion".to_string(),
+                            location: SourceLoc::default(),
+                        })?,
+                ),
+            };
+            Ok(SExpr::List {
+                origin,
+                values,
+                span,
+            })
         }
         Some("cons") => {
             let car = protocol_json_to_sexpr(&val["car"])?;
@@ -520,6 +548,7 @@ mod tests {
     #[test]
     fn test_list_to_json() {
         let expr = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("+".to_string(), s()),
                 SExpr::Number {
@@ -560,10 +589,12 @@ mod tests {
     #[test]
     fn test_nested_list_to_json() {
         let inner = SExpr::List {
+            origin: None,
             values: vec![SExpr::atom("x".to_string(), s())],
             span: s(),
         };
         let expr = SExpr::List {
+            origin: None,
             values: vec![SExpr::atom("fn".to_string(), s()), inner],
             span: s(),
         };
@@ -794,6 +825,7 @@ mod tests {
     #[test]
     fn test_round_trip_list() {
         assert_round_trip(SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("if".to_string(), s()),
                 SExpr::Bool {
@@ -825,6 +857,7 @@ mod tests {
     #[test]
     fn test_round_trip_empty_list() {
         assert_round_trip(SExpr::List {
+            origin: None,
             values: vec![],
             span: s(),
         });
@@ -833,14 +866,17 @@ mod tests {
     #[test]
     fn test_round_trip_deeply_nested() {
         let inner = SExpr::List {
+            origin: None,
             values: vec![SExpr::atom("x".to_string(), s())],
             span: s(),
         };
         let outer = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("lambda".to_string(), s()),
                 inner,
                 SExpr::List {
+                    origin: None,
                     values: vec![SExpr::atom("x".to_string(), s())],
                     span: s(),
                 },

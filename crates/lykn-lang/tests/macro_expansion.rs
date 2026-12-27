@@ -25,6 +25,7 @@ fn num(n: f64) -> SExpr {
 
 fn list(vals: Vec<SExpr>) -> SExpr {
     SExpr::List {
+        origin: None,
         values: vals,
         span: s(),
     }

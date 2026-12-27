@@ -21,12 +21,25 @@
  * @typedef {Object} ListNode
  * @property {'list'} type
  * @property {AstNode[]} values
+ * @property {'array'|'object'|'quote'|'quasiquote'|'unquote'|'unquote-splicing'} [origin]
+ * Reader shorthand on this container only. Absent on ordinary or freshly
+ * constructed syntax lists. Preserve it when rebuilding the same occurrence.
  *
  * @typedef {Object} ConsNode
  * @property {'cons'} type
  * @property {AstNode} car - Element before the dot
  * @property {AstNode} cdr - Element after the dot
  */
+
+/** True for a parenthesised or freshly constructed syntax group. */
+export function isSyntaxList(node) {
+  return node?.type === "list" && node.origin === undefined;
+}
+
+/** Preserve the origin when rebuilding the same list occurrence. */
+export function rebuildList(node, values) {
+  return { ...node, values };
+}
 
 /**
  * Parse lykn source text into an AST.
@@ -283,6 +296,7 @@ export function read(source) {
     const list = readList();
     return {
       type: "list",
+      origin: formName,
       values: [{ type: "atom", value: formName }, ...list.values],
     };
   }
@@ -354,13 +368,14 @@ export function read(source) {
       const expr = readExpr();
       return {
         type: "list",
+        origin: "quasiquote",
         values: [{ type: "atom", value: "quasiquote" }, expr],
       };
     }
     if (ch === "'") {
       advance();
       const expr = readExpr();
-      return { type: "list", values: [{ type: "atom", value: "quote" }, expr] };
+      return { type: "list", origin: "quote", values: [{ type: "atom", value: "quote" }, expr] };
     }
     if (ch === ",") {
       advance();
@@ -369,12 +384,14 @@ export function read(source) {
         const expr = readExpr();
         return {
           type: "list",
+          origin: "unquote-splicing",
           values: [{ type: "atom", value: "unquote-splicing" }, expr],
         };
       }
       const expr = readExpr();
       return {
         type: "list",
+        origin: "unquote",
         values: [{ type: "atom", value: "unquote" }, expr],
       };
     }

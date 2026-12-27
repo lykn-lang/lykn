@@ -78,7 +78,8 @@ pub(super) fn emit_post_check_with_predicate(
 pub(super) fn replace_tilde(expr: &SExpr, var: &str) -> SExpr {
     match expr {
         a @ SExpr::Atom { .. } if a.as_atom() == Some("~") => SExpr::atom(var, a.span()),
-        SExpr::List { values, span } => SExpr::List {
+        SExpr::List { values, span, .. } => SExpr::List {
+            origin: None,
             values: values.iter().map(|v| replace_tilde(v, var)).collect(),
             span: *span,
         },

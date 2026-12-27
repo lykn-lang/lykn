@@ -3,6 +3,7 @@
 
 use crate::ast::sexpr::SExpr;
 use crate::emitter::context::ExprContext;
+use crate::reader::source_loc::Span;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum ExprUse {
@@ -35,6 +36,31 @@ pub(crate) enum ObjectPropertyRole {
     Pair,
     Dynamic,
     Computed,
+}
+
+/// Check only named-import groups. The module operand can be a value on a
+/// dynamic import path and is deliberately excluded.
+pub(crate) fn import_group_error(form: &SExpr) -> Option<(&'static str, Span)> {
+    for group in form.as_list()?.iter().skip(2) {
+        let SExpr::List { values, origin, .. } = group else {
+            continue;
+        };
+        if origin.is_some() {
+            return Some(("import specifiers require a syntax list", group.span()));
+        }
+        for spec in values {
+            if matches!(
+                spec,
+                SExpr::List {
+                    origin: Some(_),
+                    ..
+                }
+            ) {
+                return Some(("import alias requires a syntax list", spec.span()));
+            }
+        }
+    }
+    None
 }
 
 pub(crate) fn object_property_role(property: &SExpr) -> ObjectPropertyRole {
@@ -237,6 +263,7 @@ mod tests {
 
     fn list(items: &[&str]) -> SExpr {
         SExpr::List {
+            origin: None,
             values: items
                 .iter()
                 .map(|item| SExpr::atom(*item, Span::default()))
@@ -301,6 +328,7 @@ mod tests {
             ExprUse::Statement
         );
         let value_if = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("if", Span::default()),
                 SExpr::atom("test", Span::default()),

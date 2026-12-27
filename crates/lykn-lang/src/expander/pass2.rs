@@ -77,7 +77,7 @@ fn expand_expr(
         SExpr::List { values, .. } if values.is_empty() => Ok(Some(form)),
 
         // Non-empty list — the interesting case.
-        SExpr::List { values, span } => {
+        SExpr::List { values, span, .. } => {
             // Re-run the same actual entry policy after every root rewrite.
             // This keeps one macro budget/location while ensuring a returned
             // bound call or sugar form is treated like direct source entry.
@@ -88,6 +88,7 @@ fn expand_expr(
             while let SExpr::List {
                 values: current_values,
                 span: current_span,
+                ..
             } = &current
             {
                 let Some(head) = current_values.first() else {
@@ -101,6 +102,22 @@ fn expand_expr(
                 }
                 let bound = scope.iter().any(|name| name == head_name)
                     || (head_name == "match" && head.as_form_head().is_none());
+
+                if !bound
+                    && head_name == "let"
+                    && matches!(
+                        current_values.get(1),
+                        Some(SExpr::List {
+                            origin: Some(_),
+                            ..
+                        })
+                    )
+                {
+                    return Err(LyknError::Read {
+                        message: "let requires a parenthesized syntax binding list".to_string(),
+                        location: current_values[1].span().start,
+                    });
+                }
 
                 if !bound
                     && head_name == "genfunc"
@@ -152,6 +169,16 @@ fn expand_expr(
                     }
                     continue;
                 }
+                if !bound {
+                    validate_reader_groups(&current)?;
+                }
+                if !bound
+                    && matches!(head_name, "import" | "kernel:import")
+                    && matches!(current_values.get(1), Some(SExpr::String { .. }))
+                {
+                    // Static import specifiers are syntax data, not expressions.
+                    return Ok(Some(current));
+                }
                 if !bound
                     && head_name == "type"
                     && current_values
@@ -182,6 +209,176 @@ fn expand_expr(
     }
 }
 
+/// Check reader-created containers in grammar positions before the check-only
+/// pipeline stops. Other malformed forms retain their existing diagnostics.
+pub(super) fn validate_reader_groups(form: &SExpr) -> Result<(), LyknError> {
+    use crate::lexical_regions::{ClassMemberRegions, at_path, class_regions, function_regions};
+    let Some(values) = form.as_list() else {
+        return Ok(());
+    };
+    let Some(head) = values.first().and_then(SExpr::as_atom) else {
+        return Ok(());
+    };
+    if matches!(head, "import" | "kernel:import")
+        && let Some((message, span)) = crate::semantic_roles::import_group_error(form)
+    {
+        return Err(LyknError::Read {
+            message: message.into(),
+            location: span.start,
+        });
+    }
+    let literal = |node: &SExpr| {
+        matches!(
+            node,
+            SExpr::List {
+                origin: Some(_),
+                ..
+            }
+        )
+    };
+    let reject = |node: &SExpr, role: &str| LyknError::Read {
+        message: format!("{role} requires a parenthesized syntax list"),
+        location: node.span().start,
+    };
+    let groups = match head {
+        "cond" => &values[1..],
+        "match" => values.get(2..).unwrap_or_default(),
+        "let" => values.get(1..2).unwrap_or_default(),
+        _ => &[],
+    };
+    if let Some(group) = groups.iter().find(|node| literal(node)) {
+        return Err(reject(group, head));
+    }
+    if matches!(head, "if-let" | "when-let")
+        && let Some(group) = values.get(1).filter(|node| literal(node))
+    {
+        return Err(reject(group, head));
+    }
+    if head == "type" {
+        if let Some(group) = values.get(1).filter(|node| literal(node)) {
+            return Err(reject(group, "type head"));
+        }
+        if let Some(group) = values.get(3).filter(|node| literal(node)) {
+            return Err(reject(group, ":constructors"));
+        }
+        if let Some(constructors) = values.get(3).and_then(SExpr::as_list) {
+            for constructor in constructors {
+                if literal(constructor) {
+                    return Err(reject(constructor, "type constructor"));
+                }
+                if let Some(fields) = constructor.as_list() {
+                    for field_type in fields.iter().skip(1).step_by(2) {
+                        validate_type_groups(field_type, &reject)?;
+                    }
+                }
+            }
+        }
+    }
+    if matches!(head, "func" | "genfunc")
+        && let Some(group) = values.get(1).filter(|node| literal(node))
+    {
+        return Err(reject(group, "function head"));
+    }
+    if let Some(regions) = function_regions(form) {
+        for clause in regions.clauses {
+            if let Some(params) = clause
+                .params_path
+                .as_ref()
+                .and_then(|path| at_path(form, path))
+                && literal(params)
+            {
+                return Err(reject(params, "function parameters"));
+            }
+        }
+    }
+    fn check_member<'a>(form: &'a SExpr, member: &ClassMemberRegions) -> Option<&'a SExpr> {
+        use crate::lexical_regions::at_path;
+        let node = at_path(form, &member.path)?;
+        if matches!(
+            node,
+            SExpr::List {
+                origin: Some(_),
+                ..
+            }
+        ) {
+            return Some(node);
+        }
+        if let Some(inner) = &member.inner {
+            if let Some(node) = check_member(form, inner) {
+                return Some(node);
+            }
+        }
+        member
+            .params_path
+            .as_ref()
+            .and_then(|path| at_path(form, path))
+            .filter(|node| {
+                matches!(
+                    node,
+                    SExpr::List {
+                        origin: Some(_),
+                        ..
+                    }
+                )
+            })
+    }
+    if let Some(regions) = class_regions(form) {
+        let base_index = if head == "class" { 2 } else { 1 };
+        if let Some(base) = values.get(base_index).filter(|node| literal(node)) {
+            return Err(reject(base, "class superclass"));
+        }
+        if let Some(node) = regions
+            .members
+            .iter()
+            .find_map(|member| check_member(form, member))
+        {
+            return Err(reject(node, "class member or parameters"));
+        }
+    }
+    Ok(())
+}
+
+fn validate_type_groups(
+    node: &SExpr,
+    reject: &impl Fn(&SExpr, &str) -> LyknError,
+) -> Result<(), LyknError> {
+    if matches!(
+        node,
+        SExpr::List {
+            origin: Some(_),
+            ..
+        }
+    ) {
+        return Err(reject(node, "type application"));
+    }
+    if let Some(items) = node.as_list() {
+        if items.first().and_then(SExpr::as_keyword) == Some("function") {
+            if let Some(inputs) = items.get(1) {
+                if matches!(
+                    inputs,
+                    SExpr::List {
+                        origin: Some(_),
+                        ..
+                    }
+                ) {
+                    return Err(reject(inputs, "function type inputs"));
+                }
+                for input in inputs.as_list().unwrap_or_default() {
+                    validate_type_groups(input, reject)?;
+                }
+            }
+            if let Some(output) = items.get(2) {
+                validate_type_groups(output, reject)?;
+            }
+        } else {
+            for argument in items.iter().skip(1) {
+                validate_type_groups(argument, reject)?;
+            }
+        }
+    }
+    Ok(())
+}
+
 fn expand_dispatched(
     form: SExpr,
     deno: &mut DenoSubprocess,
@@ -201,14 +398,31 @@ fn expand_dispatched(
                 _ => None,
             })
         }
-        SExpr::List { values, span } if values.is_empty() => Ok(Some(SExpr::List { values, span })),
-        SExpr::List { values, span } => {
-            let terminal = SExpr::List { values, span };
+        SExpr::List {
+            values,
+            span,
+            origin,
+        } if values.is_empty() => Ok(Some(SExpr::List {
+            origin,
+            values,
+            span,
+        })),
+        SExpr::List {
+            values,
+            span,
+            origin,
+        } => {
+            let terminal = SExpr::List {
+                origin,
+                values,
+                span,
+            };
             match &terminal {
                 SExpr::List { values, .. } => {
                     let expanded_values =
                         expand_children_scoped(&terminal, values, deno, env, scope)?;
                     Ok(Some(SExpr::List {
+                        origin,
                         values: expanded_values,
                         span,
                     }))
@@ -334,6 +548,7 @@ fn expand_children_scoped(
             let Some(SExpr::List {
                 values: items,
                 span,
+                origin,
             }) = values.get(1)
             else {
                 return Ok(values.to_vec());
@@ -361,6 +576,7 @@ fn expand_children_scoped(
             }
             let mut out = vec![values[0].clone()];
             out.push(SExpr::List {
+                origin: *origin,
                 values: expanded_items,
                 span: *span,
             });
@@ -441,6 +657,7 @@ fn expand_object_properties(
         let SExpr::List {
             values: original,
             span,
+            origin,
         } = property
         else {
             continue;
@@ -454,18 +671,26 @@ fn expand_object_properties(
                 }
             }
             crate::semantic_roles::ObjectPropertyRole::Computed => {
-                if let Some((mut marker, marker_span)) = parts.first().and_then(|item| {
-                    if let SExpr::List { values, span } = item {
-                        Some((values.clone(), *span))
-                    } else {
-                        None
-                    }
-                }) {
+                if let Some((mut marker, marker_span, marker_origin)) =
+                    parts.first().and_then(|item| {
+                        if let SExpr::List {
+                            values,
+                            span,
+                            origin,
+                        } = item
+                        {
+                            Some((values.clone(), *span, *origin))
+                        } else {
+                            None
+                        }
+                    })
+                {
                     if let Some(key) = marker.get_mut(1) {
                         *key = expand_expr(key.clone(), deno, env, scope)?
                             .unwrap_or_else(|| key.clone());
                     }
                     parts[0] = SExpr::List {
+                        origin: marker_origin,
                         values: marker,
                         span: marker_span,
                     };
@@ -479,6 +704,7 @@ fn expand_object_properties(
             *value = expand_expr(value.clone(), deno, env, scope)?.unwrap_or_else(|| value.clone());
         }
         *property = SExpr::List {
+            origin: *origin,
             values: parts,
             span: *span,
         };
@@ -660,7 +886,12 @@ fn replace_at_path(root: &SExpr, path: &[usize], replacement: SExpr) -> SExpr {
     if path.is_empty() {
         return replacement;
     }
-    let SExpr::List { values, span } = root else {
+    let SExpr::List {
+        values,
+        span,
+        origin,
+    } = root
+    else {
         return root.clone();
     };
     let Some(child) = values.get(path[0]) else {
@@ -669,6 +900,7 @@ fn replace_at_path(root: &SExpr, path: &[usize], replacement: SExpr) -> SExpr {
     let mut rebuilt = values.clone();
     rebuilt[path[0]] = replace_at_path(child, &path[1..], replacement);
     SExpr::List {
+        origin: *origin,
         values: rebuilt,
         span: *span,
     }
@@ -707,6 +939,7 @@ fn expand_match_clause(
         }
         values.extend(expand_seq(clause.body, deno, env, scope)?);
         Ok(SExpr::List {
+            origin: None,
             values,
             span: clause.span,
         })
@@ -744,11 +977,13 @@ fn try_desugar(head: &str, args: &[SExpr], span: Span) -> Option<SExpr> {
     let s = Span::default();
     match head {
         "cons" if args.len() == 2 => Some(SExpr::List {
+            origin: None,
             values: vec![SExpr::atom("array", s), args[0].clone(), args[1].clone()],
             span,
         }),
 
         "car" if args.len() == 1 => Some(SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("get", s),
                 args[0].clone(),
@@ -761,6 +996,7 @@ fn try_desugar(head: &str, args: &[SExpr], span: Span) -> Option<SExpr> {
         }),
 
         "cdr" if args.len() == 1 => Some(SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("get", s),
                 args[0].clone(),
@@ -773,9 +1009,11 @@ fn try_desugar(head: &str, args: &[SExpr], span: Span) -> Option<SExpr> {
         }),
 
         "cadr" if args.len() == 1 => Some(SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("get", s),
                 SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("get", s),
                         args[0].clone(),
@@ -795,9 +1033,11 @@ fn try_desugar(head: &str, args: &[SExpr], span: Span) -> Option<SExpr> {
         }),
 
         "cddr" if args.len() == 1 => Some(SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("get", s),
                 SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("get", s),
                         args[0].clone(),
@@ -823,6 +1063,7 @@ fn try_desugar(head: &str, args: &[SExpr], span: Span) -> Option<SExpr> {
             let mut result = SExpr::atom("null", s);
             for arg in args.iter().rev() {
                 result = SExpr::List {
+                    origin: None,
                     values: vec![SExpr::atom("array", s), arg.clone(), result],
                     span: s,
                 };
@@ -833,6 +1074,7 @@ fn try_desugar(head: &str, args: &[SExpr], span: Span) -> Option<SExpr> {
         "as" if args.len() == 2 => {
             if args[0].is_atom() {
                 Some(SExpr::List {
+                    origin: None,
                     values: vec![SExpr::atom("alias", s), args[0].clone(), args[1].clone()],
                     span,
                 })
@@ -867,6 +1109,7 @@ mod tests {
 
     fn list(vals: Vec<SExpr>) -> SExpr {
         SExpr::List {
+            origin: None,
             values: vals,
             span: s(),
         }

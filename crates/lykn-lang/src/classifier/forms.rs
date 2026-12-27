@@ -267,6 +267,7 @@ pub(crate) fn classify_kernel_escape(
         stripped_values.push(SExpr::atom(kernel_form, root_span).mark_kernel_escape());
         stripped_values.extend(original_values.iter().skip(1).cloned());
         return Ok(SExpr::List {
+            origin: None,
             values: stripped_values,
             span,
         });
@@ -812,7 +813,7 @@ fn validate_exports_form(
     out: &mut Vec<Diagnostic>,
 ) {
     match expr {
-        SExpr::List { values, span } if !values.is_empty() => {
+        SExpr::List { values, span, .. } if !values.is_empty() => {
             if values.first().and_then(|e| e.as_form_head()) == Some("exports") {
                 if !at_top_level {
                     out.push(Diagnostic {
@@ -1018,7 +1019,7 @@ fn walk_method_calls(expr: &SExpr, parent: Option<&SExpr>, out: &mut Vec<Diagnos
 
 fn walk_no_else_if_expression(expr: &SExpr, position: ExprUse, out: &mut Vec<Diagnostic>) {
     match expr {
-        SExpr::List { values, span } if !values.is_empty() => {
+        SExpr::List { values, span, .. } if !values.is_empty() => {
             let Some(head) = values.first().and_then(|e| e.as_form_head()) else {
                 for value in values {
                     walk_no_else_if_expression(value, ExprUse::Value, out);
@@ -1610,11 +1611,16 @@ fn classify_form_inner<'tree>(
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
 ) -> Result<SurfaceForm, Diagnostic> {
     match expr {
-        SExpr::List { values, span } if !values.is_empty() => {
+        SExpr::List { values, span, .. } if !values.is_empty() => {
             // DD-61 §A6: dispatch on the *form head* — a lexically bound head
             // (`as_form_head` → `None`) falls through to the plain-call path.
             if let Some(head_name) = values[0].as_form_head() {
                 let args = &values[1..];
+                if matches!(head_name, "import" | "kernel:import") {
+                    if let Some((message, span)) = crate::semantic_roles::import_group_error(expr) {
+                        return Err(err(message, span));
+                    }
+                }
                 if head_name == "let" && is_legacy_kernel_let(args) {
                     return classify_kernel_escape("let", values, *span)
                         .map(|raw| SurfaceForm::KernelPassthrough { raw, span: *span });
@@ -1674,7 +1680,7 @@ fn classify_form_inner<'tree>(
 /// structured diagnostic.
 pub fn classify_form_strict(expr: &SExpr) -> Result<SurfaceForm, Diagnostic> {
     match expr {
-        SExpr::List { values, span } if !values.is_empty() => {
+        SExpr::List { values, span, .. } if !values.is_empty() => {
             // DD-61 §A6: dispatch on the *form head* — a lexically bound head
             // (`as_form_head` → `None`) falls through to the plain-call path.
             if let Some(head_name) = values[0].as_form_head() {
@@ -1782,7 +1788,7 @@ fn is_legacy_kernel_let(args: &[SExpr]) -> bool {
 /// produce a diagnostic suggesting the `.lykn` extension or kernel equivalent.
 pub fn classify_form_kernel_only(expr: &SExpr) -> Result<SurfaceForm, Diagnostic> {
     match expr {
-        SExpr::List { values, span } if !values.is_empty() => {
+        SExpr::List { values, span, .. } if !values.is_empty() => {
             // DD-61 §A6: dispatch on the *form head* — a lexically bound head
             // (`as_form_head` → `None`) falls through to the plain-call path.
             if let Some(head_name) = values[0].as_form_head() {
@@ -2106,7 +2112,7 @@ fn classify_let(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> {
             span,
         ));
     }
-    let Some(binding_values) = args[0].as_list() else {
+    let Some(binding_values) = args[0].as_syntax_list() else {
         return Err(err(
             "let requires a parenthesized binding list",
             args[0].span(),
@@ -2197,9 +2203,13 @@ fn classify_cond(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> 
     let mut clauses = Vec::with_capacity(args.len());
     let mut seen_else = false;
     for (index, clause) in args.iter().enumerate() {
+        if clause.as_syntax_list().is_none() {
+            return Err(err("cond clause must be a syntax list", clause.span()));
+        }
         let SExpr::List {
             values,
             span: clause_span,
+            ..
         } = clause
         else {
             return Err(err(
@@ -2340,7 +2350,7 @@ fn is_static_discard_alias_key(key: &SExpr) -> bool {
 }
 
 fn literalize_discard_alias_keys(pattern: &SExpr) -> SExpr {
-    let SExpr::List { values, span } = pattern else {
+    let SExpr::List { values, span, .. } = pattern else {
         return pattern.clone();
     };
     let mut values = values.clone();
@@ -2358,6 +2368,7 @@ fn literalize_discard_alias_keys(pattern: &SExpr) -> SExpr {
         _ => return pattern.clone(),
     }
     SExpr::List {
+        origin: None,
         values,
         span: *span,
     }
@@ -2381,6 +2392,7 @@ fn literalize_discard_binding_element(element: &SExpr) -> SExpr {
     let mut values = values.to_vec();
     values[1] = literalize_discard_binding_target(&values[1]);
     SExpr::List {
+        origin: None,
         values,
         span: element.span(),
     }
@@ -2396,6 +2408,7 @@ fn literalize_discard_array_member(member: &SExpr) -> SExpr {
             let mut values = values.to_vec();
             values[1] = literalize_discard_binding_target(&values[1]);
             SExpr::List {
+                origin: None,
                 values,
                 span: member.span(),
             }
@@ -2404,6 +2417,7 @@ fn literalize_discard_array_member(member: &SExpr) -> SExpr {
             let mut values = values.to_vec();
             values[1] = literalize_discard_binding_target(&values[1]);
             SExpr::List {
+                origin: None,
                 values,
                 span: member.span(),
             }
@@ -2421,6 +2435,7 @@ fn literalize_discard_object_member(member: &SExpr) -> SExpr {
             let mut values = values.to_vec();
             values[1] = literalize_discard_binding_target(&values[1]);
             SExpr::List {
+                origin: None,
                 values,
                 span: member.span(),
             }
@@ -2430,6 +2445,7 @@ fn literalize_discard_object_member(member: &SExpr) -> SExpr {
             values[1] = literalize_static_discard_alias_key(&values[1]);
             values[2] = literalize_discard_binding_element(&values[2]);
             SExpr::List {
+                origin: None,
                 values,
                 span: member.span(),
             }
@@ -2438,6 +2454,7 @@ fn literalize_discard_object_member(member: &SExpr) -> SExpr {
             let mut values = values.to_vec();
             values[1] = literalize_discard_binding_target(&values[1]);
             SExpr::List {
+                origin: None,
                 values,
                 span: member.span(),
             }
@@ -2689,6 +2706,7 @@ fn classify_multi_set(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnos
         let SExpr::List {
             values,
             span: clause_span,
+            ..
         } = clause
         else {
             return Err(err(
@@ -2731,6 +2749,7 @@ fn classify_multi_swap(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagno
         let SExpr::List {
             values,
             span: clause_span,
+            ..
         } = clause
         else {
             return Err(err(
@@ -2859,6 +2878,18 @@ fn classify_type<'tree>(
     let Some(head) = args.first() else {
         return Err(err("type requires a name and :constructors", span));
     };
+    if matches!(
+        head,
+        SExpr::List {
+            origin: Some(_),
+            ..
+        }
+    ) {
+        return Err(err(
+            "parametric type head must be a syntax list",
+            head.span(),
+        ));
+    }
     let (name, name_span, parameters) = match head {
         SExpr::Atom { .. } => {
             let (name, name_span) = args[0].atom_parts().expect("atom has parts");
@@ -2867,6 +2898,7 @@ fn classify_type<'tree>(
         SExpr::List {
             values,
             span: head_span,
+            ..
         } => {
             if values.len() < 2 {
                 return Err(err(
@@ -2909,7 +2941,16 @@ fn classify_type<'tree>(
     let Some(cases) = args.get(2) else {
         return Err(err(":constructors requires a nonempty list", clause.span()));
     };
-    let Some(constructors_list) = cases.as_list().filter(|cases| !cases.is_empty()) else {
+    if matches!(
+        cases,
+        SExpr::List {
+            origin: Some(_),
+            ..
+        }
+    ) {
+        return Err(err(":constructors requires a syntax list", cases.span()));
+    }
+    let Some(constructors_list) = cases.as_syntax_list().filter(|cases| !cases.is_empty()) else {
         return Err(err(":constructors requires a nonempty list", cases.span()));
     };
     if let Some(extra) = args.get(3) {
@@ -2920,6 +2961,18 @@ fn classify_type<'tree>(
     }
     let mut constructors = Vec::new();
     for ctor in constructors_list {
+        if matches!(
+            ctor,
+            SExpr::List {
+                origin: Some(_),
+                ..
+            }
+        ) {
+            return Err(err(
+                "type: constructor must be an atom or syntax list",
+                ctor.span(),
+            ));
+        }
         match ctor {
             a @ SExpr::Atom { .. } => {
                 let (value, cspan) = a.atom_parts().unwrap();
@@ -2935,6 +2988,7 @@ fn classify_type<'tree>(
             SExpr::List {
                 values,
                 span: cspan,
+                ..
             } if !values.is_empty() => {
                 let ctor_name = match values[0].atom_parts() {
                     Some((value, nspan)) => (value.to_string(), nspan),
@@ -2973,6 +3027,15 @@ fn classify_type<'tree>(
 }
 
 fn parse_type_reference(expr: &SExpr) -> Result<TypeReference, Diagnostic> {
+    if matches!(
+        expr,
+        SExpr::List {
+            origin: Some(_),
+            ..
+        }
+    ) {
+        return Err(err("type application requires a syntax list", expr.span()));
+    }
     match expr {
         SExpr::Keyword { value, span, .. } => Ok(TypeReference {
             name: value.clone(),
@@ -2981,7 +3044,7 @@ fn parse_type_reference(expr: &SExpr) -> Result<TypeReference, Diagnostic> {
             is_application: false,
             arguments: Vec::new(),
         }),
-        SExpr::List { values, span } => {
+        SExpr::List { values, span, .. } => {
             let Some(head) = values.first() else {
                 return Err(err(
                     "parametric type application: expected a keyword owner head",
@@ -3001,7 +3064,7 @@ fn parse_type_reference(expr: &SExpr) -> Result<TypeReference, Diagnostic> {
             };
             if value == "function"
                 && values.len() == 3
-                && let Some(arguments) = values[1].as_list()
+                && let Some(arguments) = values[1].as_syntax_list()
             {
                 let inputs = arguments
                     .iter()
@@ -3070,6 +3133,18 @@ fn classify_func<'tree>(
 ) -> Result<SurfaceForm, Diagnostic> {
     if args.is_empty() {
         return Err(err(FUNC_REQUIRES_NAME, span));
+    }
+    if matches!(
+        args[0],
+        SExpr::List {
+            origin: Some(_),
+            ..
+        }
+    ) {
+        return Err(err(
+            "parametric function head must be a syntax list",
+            args[0].span(),
+        ));
     }
     let mut parameters = Vec::new();
     let name = match args[0].atom_parts() {
@@ -3226,8 +3301,11 @@ fn parse_func_clause<'tree>(
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
     allow_applied_return: bool,
 ) -> Result<FuncClause, Diagnostic> {
+    if expr.as_syntax_list().is_none() {
+        return Err(err("func clause must be a syntax list", expr.span()));
+    }
     match expr {
-        SExpr::List { values, span } => {
+        SExpr::List { values, span, .. } => {
             parse_func_clause_from_args(values, *span, capture, allow_applied_return)
         }
         _ => Err(err("func clause must be a list", outer_span)),
@@ -3241,10 +3319,22 @@ fn parse_func_clause_from_args<'tree>(
     allow_applied_return: bool,
 ) -> Result<FuncClause, Diagnostic> {
     let kw_map = parse_keyword_clauses(args);
+    if let Some(arg) = kw_map.get("args").and_then(|args| args.first())
+        && matches!(
+            arg,
+            SExpr::List {
+                origin: Some(_),
+                ..
+            }
+        )
+    {
+        return Err(err(":args requires a syntax list", arg.span()));
+    }
     let typed_args = if let Some(args_val) = kw_map.get("args") {
         if let Some(SExpr::List {
             values,
             span: pspan,
+            ..
         }) = args_val.first()
         {
             parse_typed_params_with_capture(values, *pspan, capture)?
@@ -3324,7 +3414,7 @@ fn validate_return_annotation_shape(
     clauses: &HashMap<&str, Vec<&SExpr>>,
     allow_application: bool,
 ) -> Result<(), Diagnostic> {
-    if let Some(SExpr::List { values, span }) =
+    if let Some(SExpr::List { values, span, .. }) =
         clauses.get("returns").and_then(|values| values.first())
     {
         if !allow_application || values.len() < 2 {
@@ -3427,8 +3517,11 @@ fn parse_genfunc_clause<'tree>(
     outer_span: Span,
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
 ) -> Result<GenfuncClause, Diagnostic> {
+    if expr.as_syntax_list().is_none() {
+        return Err(err("genfunc clause must be a syntax list", expr.span()));
+    }
     match expr {
-        SExpr::List { values, span } => parse_genfunc_clause_from_args(values, *span, capture),
+        SExpr::List { values, span, .. } => parse_genfunc_clause_from_args(values, *span, capture),
         _ => Err(err("genfunc clause must be a list", outer_span)),
     }
 }
@@ -3439,11 +3532,23 @@ fn parse_genfunc_clause_from_args<'tree>(
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
 ) -> Result<GenfuncClause, Diagnostic> {
     let kw_map = parse_keyword_clauses(args);
+    if let Some(arg) = kw_map.get("args").and_then(|args| args.first())
+        && matches!(
+            arg,
+            SExpr::List {
+                origin: Some(_),
+                ..
+            }
+        )
+    {
+        return Err(err(":args requires a syntax list", arg.span()));
+    }
     validate_return_annotation_shape(&kw_map, false)?;
     let typed_args = if let Some(args_val) = kw_map.get("args") {
         if let Some(SExpr::List {
             values,
             span: pspan,
+            ..
         }) = args_val.first()
         {
             parse_typed_params_with_capture(values, *pspan, capture)?
@@ -3528,10 +3633,17 @@ fn classify_genfn<'tree>(
     if args.len() < 2 {
         return Err(err("genfn requires params and body", span));
     }
+    if args[0].as_syntax_list().is_none() {
+        return Err(err(
+            "genfn: first argument must be a parameter syntax list",
+            args[0].span(),
+        ));
+    }
     let params = match &args[0] {
         SExpr::List {
             values,
             span: pspan,
+            ..
         } => parse_typed_params_with_capture(values, *pspan, capture)?,
         _ => {
             return Err(err("genfn: first argument must be a parameter list", span));
@@ -3585,7 +3697,10 @@ fn parse_match_clause<'tree>(
     match_span: Span,
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
 ) -> Result<ParsedMatchClause<'tree>, Diagnostic> {
-    let SExpr::List { values, span } = clause else {
+    if clause.as_syntax_list().is_none() {
+        return Err(err("match clause must be a syntax list", clause.span()));
+    }
+    let SExpr::List { values, span, .. } = clause else {
         return Err(err(
             "match clause must be a list with at least a pattern and body",
             match_span,
@@ -3631,7 +3746,7 @@ fn parse_match_clause<'tree>(
 pub(crate) fn match_clause_scopes<'tree>(
     form: &'tree SExpr,
 ) -> Vec<Option<MatchClauseScope<'tree>>> {
-    let SExpr::List { values, span } = form else {
+    let SExpr::List { values, span, .. } = form else {
         return Vec::new();
     };
     let mut clauses = Vec::with_capacity(values.len().saturating_sub(2));
@@ -3734,7 +3849,7 @@ fn classify_pattern_captured<'tree>(
         | SExpr::Null { .. }
         | SExpr::Keyword { .. }
         | SExpr::Bool { .. } => Ok(Pattern::Literal(expr.clone())),
-        SExpr::List { values, span } if !values.is_empty() => {
+        SExpr::List { values, span, .. } if !values.is_empty() => {
             let head = &values[0];
             // Structural obj pattern
             if let Some(value) = head.as_atom() {
@@ -3805,6 +3920,12 @@ fn classify_if_let<'tree>(
     if args.len() < 2 || args.len() > 3 {
         return Err(err("if-let requires 2-3 arguments", span));
     }
+    if args[0].as_syntax_list().is_none() {
+        return Err(err(
+            "if-let: first argument must be (pattern expr)",
+            args[0].span(),
+        ));
+    }
     let binding = match &args[0] {
         SExpr::List { values, .. } if values.len() == 2 => {
             let pattern = classify_pattern_captured(&values[0], capture)?;
@@ -3835,6 +3956,12 @@ fn classify_when_let<'tree>(
     if args.len() < 2 {
         return Err(err("when-let requires at least 2 arguments", span));
     }
+    if args[0].as_syntax_list().is_none() {
+        return Err(err(
+            "when-let: first argument must be (pattern expr)",
+            args[0].span(),
+        ));
+    }
     let binding = match &args[0] {
         SExpr::List { values, .. } if values.len() == 2 => {
             let pattern = classify_pattern_captured(&values[0], capture)?;
@@ -3862,10 +3989,17 @@ fn classify_fn<'tree>(
     if args.len() < 2 {
         return Err(err("fn requires params and body", span));
     }
+    if args[0].as_syntax_list().is_none() {
+        return Err(err(
+            "fn: first argument must be a parameter syntax list",
+            args[0].span(),
+        ));
+    }
     let params = match &args[0] {
         SExpr::List {
             values,
             span: pspan,
+            ..
         } => parse_typed_params_with_capture(values, *pspan, capture)?,
         _ => {
             return Err(err("fn: first argument must be a parameter list", span));
@@ -3886,10 +4020,17 @@ fn classify_lambda<'tree>(
     if args.len() < 2 {
         return Err(err("lambda requires params and body", span));
     }
+    if args[0].as_syntax_list().is_none() {
+        return Err(err(
+            "lambda: first argument must be a parameter syntax list",
+            args[0].span(),
+        ));
+    }
     let params = match &args[0] {
         SExpr::List {
             values,
             span: pspan,
+            ..
         } => parse_typed_params_with_capture(values, *pspan, capture)?,
         _ => {
             return Err(err("lambda: first argument must be a parameter list", span));
@@ -3983,6 +4124,7 @@ fn classify_macro_def(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnos
     };
     // Store the entire original expression as raw
     let raw = SExpr::List {
+        origin: None,
         values: std::iter::once(SExpr::atom("macro", span))
             .chain(args.iter().cloned())
             .collect(),
@@ -3993,6 +4135,7 @@ fn classify_macro_def(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnos
 
 fn classify_import_macros(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> {
     let raw = SExpr::List {
+        origin: None,
         values: std::iter::once(SExpr::atom("import-macros", span))
             .chain(args.iter().cloned())
             .collect(),
@@ -4722,6 +4865,7 @@ fn classify_class_expr(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagno
     if args.is_empty() {
         return Ok(SurfaceForm::ClassExpr {
             superclass: SExpr::List {
+                origin: None,
                 values: vec![],
                 span,
             },
@@ -4918,6 +5062,7 @@ mod tests {
         other.mark_qualified_call(QualifiedCallId::new(8));
         let mut forms = vec![
             SExpr::List {
+                origin: None,
                 values: vec![atom("match"), value.clone(), other.clone()],
                 span: s(),
             },
@@ -4957,6 +5102,7 @@ mod tests {
 
     fn list(vals: Vec<SExpr>) -> SExpr {
         SExpr::List {
+            origin: None,
             values: vals,
             span: s(),
         }

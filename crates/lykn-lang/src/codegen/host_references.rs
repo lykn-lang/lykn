@@ -113,6 +113,7 @@ pub(crate) fn prepare(forms: &[SExpr]) -> Result<ReferenceSupport, LyknError> {
             };
             statements.push(format!("const {name} = {value};"));
             local_forms.push(SExpr::List {
+                origin: None,
                 values: vec![
                     SExpr::atom("const", span),
                     SExpr::atom(name, span),
@@ -134,6 +135,7 @@ pub(crate) fn prepare(forms: &[SExpr]) -> Result<ReferenceSupport, LyknError> {
                 let name = aliases.get(&reference)?;
                 crate::protected_host::module_binds_root(forms, reference.root()).then(|| {
                     SExpr::List {
+                        origin: None,
                         values: vec![
                             SExpr::atom("alias", span),
                             SExpr::atom(inline_export(reference), span),
@@ -145,6 +147,7 @@ pub(crate) fn prepare(forms: &[SExpr]) -> Result<ReferenceSupport, LyknError> {
             })
             .collect::<Vec<_>>();
         local_forms.push(SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("import", span),
                 SExpr::String {
@@ -152,6 +155,7 @@ pub(crate) fn prepare(forms: &[SExpr]) -> Result<ReferenceSupport, LyknError> {
                     span,
                 },
                 SExpr::List {
+                    origin: None,
                     values: imports,
                     span,
                 },

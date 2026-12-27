@@ -21,6 +21,8 @@ pub mod env;
 pub mod pass0;
 pub mod pass1;
 pub mod pass2;
+mod reader_intent;
+pub use reader_intent::validate_reader_intent;
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -138,12 +140,21 @@ pub fn expand(
 /// declaration; in surface files only a `for` initializer's kernel `let` has
 /// that role. Quoted syntax remains data.
 fn mark_raw_kernel_let_roles(form: SExpr, raw_kernel_file: bool, for_initializer: bool) -> SExpr {
-    let SExpr::List { mut values, span } = form else {
+    let SExpr::List {
+        mut values,
+        span,
+        origin,
+    } = form
+    else {
         return form;
     };
     let head = values.first().and_then(SExpr::as_atom).map(str::to_string);
     if matches!(head.as_deref(), Some("quote" | "quasiquote")) {
-        return SExpr::List { values, span };
+        return SExpr::List {
+            origin,
+            values,
+            span,
+        };
     }
     let is_raw_let = head.as_deref() == Some("let") && (raw_kernel_file || for_initializer);
     if is_raw_let {
@@ -169,7 +180,11 @@ fn mark_raw_kernel_let_roles(form: SExpr, raw_kernel_file: bool, for_initializer
             *value = mark_raw_kernel_let_roles(value.clone(), raw_kernel_file, initializer);
         }
     }
-    SExpr::List { values, span }
+    SExpr::List {
+        origin,
+        values,
+        span,
+    }
 }
 
 #[cfg(test)]
@@ -194,6 +209,7 @@ mod tests {
 
     fn list(vals: Vec<SExpr>) -> SExpr {
         SExpr::List {
+            origin: None,
             values: vals,
             span: s(),
         }

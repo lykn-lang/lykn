@@ -60,6 +60,7 @@ impl<'a> Parser<'a> {
                 let inner = self.parse_expr()?;
                 let end_span = inner.span();
                 Ok(SExpr::List {
+                    origin: Some(crate::ast::sexpr::ReaderOrigin::Quote),
                     values: vec![SExpr::atom("quote", span), inner],
                     span: Span::new(span.start, end_span.end),
                 })
@@ -68,6 +69,7 @@ impl<'a> Parser<'a> {
                 let inner = self.parse_expr()?;
                 let end_span = inner.span();
                 Ok(SExpr::List {
+                    origin: Some(crate::ast::sexpr::ReaderOrigin::Quasiquote),
                     values: vec![SExpr::atom("quasiquote", span), inner],
                     span: Span::new(span.start, end_span.end),
                 })
@@ -76,6 +78,7 @@ impl<'a> Parser<'a> {
                 let inner = self.parse_expr()?;
                 let end_span = inner.span();
                 Ok(SExpr::List {
+                    origin: Some(crate::ast::sexpr::ReaderOrigin::Unquote),
                     values: vec![SExpr::atom("unquote", span), inner],
                     span: Span::new(span.start, end_span.end),
                 })
@@ -84,6 +87,7 @@ impl<'a> Parser<'a> {
                 let inner = self.parse_expr()?;
                 let end_span = inner.span();
                 Ok(SExpr::List {
+                    origin: Some(crate::ast::sexpr::ReaderOrigin::UnquoteSplicing),
                     values: vec![SExpr::atom("unquote-splicing", span), inner],
                     span: Span::new(span.start, end_span.end),
                 })
@@ -114,6 +118,7 @@ impl<'a> Parser<'a> {
                 Some(st) if st.token == Token::RParen => {
                     let end = self.advance().unwrap().span.end;
                     return Ok(SExpr::List {
+                        origin: None,
                         values,
                         span: Span::new(start, end),
                     });
@@ -181,9 +186,11 @@ impl<'a> Parser<'a> {
                     SExpr::List {
                         mut values,
                         span: inner_span,
+                        origin: None,
                     } => {
                         values.insert(0, SExpr::atom("array", Span::new(start, next_span.end)));
                         Ok(SExpr::List {
+                            origin: Some(crate::ast::sexpr::ReaderOrigin::Array),
                             values,
                             span: Span::new(start, inner_span.end),
                         })
@@ -200,9 +207,11 @@ impl<'a> Parser<'a> {
                     SExpr::List {
                         mut values,
                         span: inner_span,
+                        origin: None,
                     } => {
                         values.insert(0, SExpr::atom("object", Span::new(start, next_span.end)));
                         Ok(SExpr::List {
+                            origin: Some(crate::ast::sexpr::ReaderOrigin::Object),
                             values,
                             span: Span::new(start, inner_span.end),
                         })
@@ -464,6 +473,58 @@ mod tests {
             }
             _ => panic!("expected object list"),
         }
+    }
+
+    #[test]
+    fn reader_origins_round_trip_as_syntax_containers() {
+        use crate::ast::sexpr::ReaderOrigin;
+        use crate::expander::env::{protocol_json_to_sexpr, sexpr_to_protocol_json};
+        for (source, expected) in [
+            ("#a()", ReaderOrigin::Array),
+            ("#o()", ReaderOrigin::Object),
+            ("'Ready", ReaderOrigin::Quote),
+            ("`Ready", ReaderOrigin::Quasiquote),
+            (",Ready", ReaderOrigin::Unquote),
+            (",@Ready", ReaderOrigin::UnquoteSplicing),
+        ] {
+            let form = parse_str(source).remove(0);
+            assert!(form.as_syntax_list().is_none());
+            assert!(
+                matches!(&form, SExpr::List { origin: Some(origin), .. } if *origin == expected)
+            );
+            assert_eq!(form.to_string(), source);
+            let wire = sexpr_to_protocol_json(&form);
+            let restored = protocol_json_to_sexpr(&wire).unwrap();
+            assert!(
+                matches!(&restored, SExpr::List { origin: Some(origin), .. } if *origin == expected)
+            );
+            let SExpr::List { values, span, .. } = &form else {
+                panic!("reader prefix must produce a list");
+            };
+            let fresh = SExpr::List {
+                values: values.clone(),
+                span: *span,
+                origin: None,
+            };
+            assert!(fresh.as_syntax_list().is_some());
+            assert_eq!(&fresh, &form);
+            assert!(!matches!(
+                values.first(),
+                Some(SExpr::List {
+                    origin: Some(_),
+                    ..
+                })
+            ));
+        }
+        assert!(parse_str("(array Ready)")[0].as_syntax_list().is_some());
+        assert!(parse_str("(quote Ready)")[0].as_syntax_list().is_some());
+    }
+
+    #[test]
+    fn data_dispatch_requires_parenthesised_group() {
+        let _ = parse_err("#a #o()");
+        let _ = parse_err("#o 'Ready");
+        assert!(matches!(&parse_str("#a(#o())")[0], SExpr::List { .. }));
     }
 
     #[test]

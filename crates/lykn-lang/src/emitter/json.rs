@@ -158,6 +158,7 @@ mod tests {
     #[test]
     fn test_list_to_json() {
         let expr = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("+", s()),
                 SExpr::Number {
@@ -204,6 +205,7 @@ mod tests {
     #[test]
     fn test_emit_module_json() {
         let forms = vec![SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("const", s()),
                 SExpr::atom("x", s()),
@@ -237,6 +239,7 @@ mod tests {
         let reference = SExpr::host_reference_atom(crate::ast::sexpr::HostReference::Error, s());
         assert!(sexpr_to_json(&reference).is_err());
         let forms = vec![SExpr::List {
+            origin: None,
             values: vec![
                 reference,
                 SExpr::String {
@@ -255,6 +258,7 @@ mod tests {
     #[test]
     fn test_nested_list_to_json() {
         let expr = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("if", s()),
                 SExpr::Bool {
@@ -262,6 +266,7 @@ mod tests {
                     span: s(),
                 },
                 SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("+", s()),
                         SExpr::Number {

@@ -11,6 +11,7 @@ import { clearHostReference, formHead, hostReferenceOf } from './compiler-privat
 import { emittedIdentifierKeys, physicalIdentifierKeys, toJsIdentifier, toJsIdentifierParts } from './identifier.js';
 import { copyWriterOrigin, tagWriterOrigin, tagWriterOriginTree } from './writer-origin-state.js';
 import { hasOwnWriterHead, registerWriterHandlers } from './writer-registry.js';
+import { isSyntaxList } from "./reader.js";
 
 export { toJsIdentifier } from './identifier.js';
 export { formHead } from './compiler-private-atoms.js';
@@ -110,7 +111,7 @@ function buildImportSpecifier(node) {
     };
   }
   // A6-exempt: structural — import-specifier `alias` grammar, not a form head.
-  if (node.type === 'list' && node.values.length >= 2 &&
+  if (isSyntaxList(node) && node.values.length === 3 &&
       node.values[0].type === 'atom' && node.values[0].value === 'alias') {
     const imported = { type: 'Identifier', name: toJsIdentifier(node.values[1].value) };
     const local = { type: 'Identifier', name: toJsIdentifier(node.values[2].value) };
@@ -142,7 +143,7 @@ function buildExportNames(namesNode, sourceNode) {
       };
     }
     // A6-exempt: structural — export-specifier `alias` grammar, not a form head.
-    if (item.type === 'list' && item.values.length >= 2 &&
+    if (isSyntaxList(item) && item.values.length === 3 &&
         item.values[0].type === 'atom' && item.values[0].value === 'alias') {
       const local = { type: 'Identifier', name: toJsIdentifier(item.values[1].value) };
       const exported = { type: 'Identifier', name: toJsIdentifier(item.values[2].value) };
@@ -670,6 +671,9 @@ const macros = {
 
   // Arrow function: (=> (a b) (+ a b))
   '=>'(args) {
+    if (args[0]?.type === 'list' && !isSyntaxList(args[0])) {
+      throw new Error('arrow parameters require a syntax list');
+    }
     const params = args[0].type === 'list'
       ? args[0].values.map(compileParam)
       : [];
@@ -699,6 +703,9 @@ const macros = {
 
   // Lambda: (lambda (a b) (return (+ a b)))
   'lambda'(args) {
+    if (args[0]?.type === 'list' && !isSyntaxList(args[0])) {
+      throw new Error('lambda parameters require a syntax list');
+    }
     const params = args[0].type === 'list'
       ? args[0].values.map(compileParam)
       : [];
@@ -863,7 +870,7 @@ const macros = {
     if (args[0].type !== 'atom') {
       throw new Error(`function name must be an identifier, not a ${args[0].type}`);
     }
-    if (args[1].type !== 'list') {
+    if (!isSyntaxList(args[1])) {
       throw new Error('function params must be a list: (function name (params) body...)');
     }
     return compileDeclaration(args, false);
@@ -876,14 +883,14 @@ const macros = {
     }
     // Named: (function* name (params) body...)
     if (args[0].type === 'atom' && args[0].value !== '') {
-      if (args.length < 3 || args[1].type !== 'list') {
+      if (args.length < 3 || !isSyntaxList(args[1])) {
         throw new Error('function* requires a name, params list, and body: (function* name (params) body...)');
       }
       return compileDeclaration(args, true);
     }
     // Anonymous: (function* (params) body...) or (function* "" (params) body...)
     const paramIdx = args[0].type === 'list' ? 0 : 1;
-    if (args[paramIdx].type !== 'list') {
+    if (!isSyntaxList(args[paramIdx])) {
       throw new Error('function* params must be a list');
     }
     const params = args[paramIdx].values.map(compileParam);
@@ -972,7 +979,7 @@ const macros = {
           type: 'ImportDefaultSpecifier',
           local,
         });
-      } else if (args[1].type === 'list') {
+      } else if (isSyntaxList(args[1])) {
         // (import "mod" (a b)) → named imports
         for (const spec of args[1].values) {
           specifiers.push(buildImportSpecifier(spec));
@@ -985,7 +992,7 @@ const macros = {
       if (args[1].type !== 'atom') {
         throw new Error('import: default import name must be an identifier');
       }
-      if (args[2].type !== 'list') {
+      if (!isSyntaxList(args[2])) {
         throw new Error('import: named imports must be a list');
       }
       const local = { type: 'Identifier', name: toJsIdentifier(args[1].value) };
@@ -1027,7 +1034,7 @@ const macros = {
 
     // Case 2: (export "mod" (names ...)) → re-export
     if (args[0].type === 'string') {
-      if (args.length !== 2 || args[1].type !== 'list') {
+      if (args.length !== 2 || !isSyntaxList(args[1])) {
         throw new Error('export re-export: (export "mod" (names ...))');
       }
       return buildExportNames(args[1], args[0]);
@@ -1035,7 +1042,7 @@ const macros = {
 
     // Case 3: (export (names ...)) → export existing bindings
     // A6-exempt: structural — `names` re-export grammar, not a form head.
-    if (args[0].type === 'list' && args[0].values.length > 0 &&
+    if (isSyntaxList(args[0]) && args[0].values.length > 0 &&
         args[0].values[0].type === 'atom' && args[0].values[0].value === 'names') {
       return buildExportNames(args[0], null);
     }
@@ -1547,6 +1554,9 @@ const macros = {
           method: false,
         });
       } else if (child.type === 'list') {
+        if (!isSyntaxList(child)) {
+          throw new Error('object property requires a syntax list');
+        }
         if (child.values.length === 0) {
           throw new Error('object: empty sub-list is not allowed');
         }

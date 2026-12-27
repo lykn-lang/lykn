@@ -2260,6 +2260,7 @@ mod tests {
                     pre: None,
                     post: None,
                     body: vec![SExpr::List {
+                        origin: None,
                         values: vec![
                             SExpr::atom("+", span()),
                             SExpr::atom("a", span()),
@@ -2274,6 +2275,7 @@ mod tests {
             SurfaceForm::FunctionCall {
                 head: SExpr::atom("console:log", span()),
                 args: vec![SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("add", span()),
                         SExpr::Number {
@@ -2596,6 +2598,7 @@ mod tests {
                 application: None,
             }),
             value: SExpr::List {
+                origin: None,
                 values: vec![SExpr::atom("compute", span())],
                 span: span(),
             },
@@ -2670,6 +2673,7 @@ mod tests {
                 name: atom("result"),
                 type_ann: None,
                 value: SExpr::List {
+                    origin: None,
                     values: vec![],
                     span: span(),
                 },

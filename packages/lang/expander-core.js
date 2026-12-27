@@ -11,6 +11,8 @@ import { registerSurfaceMacros } from './surface.js';
 import { createBareSurfaceTypeContext, createSurfaceTypeContext, isBuiltinTypeName, isLexicalOwnerName } from './surface-type-context.js';
 import { validateTypeInterfaces } from "./type-interfaces.js";
 import { validateImportRoutes } from "./type-interface-imports.js";
+import { isSyntaxList, rebuildList } from "./reader.js";
+import { validateImportGroups } from "./import-groups.js";
 import { classifySurfaceForm, emitSurfaceForm, emitMatchStatementMacro, funcBodyProtectsStatementExit, parseKeywordClauses, mayHaveTailTry } from './classifier.js';
 import { KERNEL_FORMS, KERNEL_ONLY_FORMS, closestKernelForm, kernelOnlyMessage } from './kernel-forms.js';
 import { markKernel, isKernel } from './kernel-mark.js';
@@ -200,6 +202,15 @@ function formatSExpr(node) {
   if (node.type === 'number') return String(node.value);
   if (node.type === 'cons') return `(${formatSExpr(node.car)} . ${formatSExpr(node.cdr)})`;
   if (node.type === 'list') {
+    if (node.origin && node.values.length) {
+      const prefix = { array: "#a", object: "#o", quote: "'", quasiquote: "`",
+        unquote: ",", "unquote-splicing": ",@" }[node.origin];
+      if (prefix) {
+        return node.origin === "array" || node.origin === "object"
+          ? prefix + "(" + node.values.slice(1).map(formatSExpr).join(" ") + ")"
+          : prefix + formatSExpr(node.values[1]);
+      }
+    }
     return `(${node.values.map(formatSExpr).join(' ')})`;
   }
   return String(node);
@@ -287,6 +298,14 @@ const MACRO_API_VALUES = [
  * when compiled to JS and executed, build AST nodes at macro-expand time.
  */
 const compileStrategy = {
+  preserveOrigin(result, origin) {
+    return array(
+      sym('object'),
+      array(sym('type'), { type: 'string', value: 'list' }),
+      array(sym('values'), array(sym('get'), result, { type: 'string', value: 'values' })),
+      array(sym('origin'), { type: 'string', value: origin }),
+    );
+  },
   /** Wrap an atom as an API call that creates a symbol node at runtime. */
   quoteAtom(form) {
     return array(sym('$sym'), { type: 'string', value: form.value });
@@ -336,6 +355,9 @@ const compileStrategy = {
  * array/quote/append — the forms are directly usable without further compilation.
  */
 const expandStrategy = {
+  preserveOrigin(result) {
+    return result;
+  },
   quoteAtom(form) {
     return array(sym('quote'), form);
   },
@@ -373,6 +395,16 @@ const expandStrategy = {
  * @returns {*} Transformed AST
  */
 function walkQuasiquote(form, depth, strategy) {
+  const result = walkQuasiquoteInner(form, depth, strategy);
+  const head = form?.type === 'list' ? form.values[0]?.value : null;
+  // An active unquote returns the argument's own syntax, without its wrapper.
+  if (form?.origin && !(depth === 0 && head === 'unquote')) {
+    return strategy.preserveOrigin(result, form.origin);
+  }
+  return result;
+}
+
+function walkQuasiquoteInner(form, depth, strategy) {
   // Compiled macro templates must preserve numbers as typed AST nodes.
   if (form.type === 'number') {
     return strategy.numberLiteral(form);
@@ -550,7 +582,7 @@ function resolveAutoGensym(form) {
     }
 
     if (node.type === 'list') {
-      return { type: 'list', values: node.values.map(resolve) };
+      return rebuildList(node, node.values.map(resolve));
     }
 
     if (node.type === 'cons') {
@@ -572,6 +604,9 @@ function resolveAutoGensym(form) {
  * @returns {string} JS code string for new Function()
  */
 function compileMacroBody(_paramNames, paramPattern, bodyForms) {
+  if (paramPattern?.type === "list" && !isSyntaxList(paramPattern)) {
+    throw new Error("macro parameters require a syntax list");
+  }
   // Process the body: compile quasiquote templates to API calls
   const processedBody = bodyForms.map((form) => processBodyForm(form));
 
@@ -617,7 +652,7 @@ function processBodyForm(form) {
   }
 
   // Recursively process sub-forms
-  return { type: 'list', values: form.values.map(processBodyForm) };
+  return rebuildList(form, form.values.map(processBodyForm));
 }
 
 /**
@@ -658,6 +693,7 @@ function compileParamList(pattern) {
  * @throws {Error} If macro compilation fails
  */
 export function registerMacroForm(nameNode, paramsNode, bodyForms) {
+  if (!isSyntaxList(paramsNode)) throw new Error("macro parameters require a syntax list");
   const name = nameNode.value;
 
   if (macroEnv.has(name)) {
@@ -1267,6 +1303,9 @@ function expandClassRegions(form, env, layout, use) {
   const className = layout.namePath ? atOccurrencePath(form, layout.namePath) : null;
   const classEnv = className?.type === "atom" ? extendEnv(env, [className.value]) : env;
   const baseIndex = layout.grammar === "Class" ? 2 : 1;
+  if (values[baseIndex]?.type === "list" && !isSyntaxList(values[baseIndex])) {
+    throw new Error("class superclass requires a syntax list");
+  }
   const out = values.slice(0, baseIndex + 1);
   if (values[baseIndex]?.type === "list") {
     const bases = values[baseIndex];
@@ -1280,6 +1319,9 @@ function expandClassRegions(form, env, layout, use) {
 
 function expandClassMember(root, layout, env, use, asynchronous = false) {
   const member = atOccurrencePath(root, layout.path);
+  if (member?.type === "list" && !isSyntaxList(member)) {
+    throw new Error("class member requires a syntax list");
+  }
   if (member?.type !== "list" || member.values.length === 0) return member;
   const head = member.values[0]?.type === "atom" ? member.values[0].value : "";
   if (head === "static" || head === "async") {
@@ -1299,6 +1341,9 @@ function expandClassMember(root, layout, env, use, asynchronous = false) {
   if (paramsIndex === undefined) return member;
   const bodyStart = paramsIndex + 1;
   const params = atOccurrencePath(root, layout.paramsPath);
+  if (params?.type === "list" && !isSyntaxList(params)) {
+    throw new Error("class parameters require a syntax list");
+  }
   const names = kernelParameterNames(params).map((site) => site.name);
   const methodEnv = extendEnv(inRegion(env, asynchronous && layout.grammar === "Method" ? "Async" : "Sync"), names);
   let values = member.values.slice();
@@ -2500,6 +2545,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
   // Takes precedence over all other dispatch.
   if (head.type === 'atom' && head.value.startsWith('kernel:') && !isKernel(form)) {
     const kernelForm = head.value.slice('kernel:'.length);
+    if (kernelForm === "import") validateImportGroups(form);
     if (!KERNEL_FORMS.has(kernelForm)) {
       const hint = closestKernelForm(kernelForm);
       throw new Error(
@@ -2562,6 +2608,14 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
       pushExpanded(values, expandAt(sub, env, use === "Legacy" || use === "Protected" ? use : "Value"));
     }
     return { type: 'list', values };
+  }
+
+  // Static import specifiers are grammar data. Keep their containers intact
+  // until the import decoder consumes them.
+  if (head.type === "atom" && head.value === "import" &&
+      (isKernel(form) || !macroEnv.has("import")) && form.values[1]?.type === "string") {
+    validateImportGroups(form);
+    return form;
   }
 
   if (isSourceSyntax(form) && !isKernel(form) && head.type === "atom" && !macroEnv.has(head.value)) {
@@ -3042,7 +3096,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
       );
     }
   }
-  return { type: 'list', values: expandedChildren };
+  return rebuildList(form, expandedChildren);
 }
 
 /**
@@ -3405,6 +3459,9 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
   const genericForms = new Set();
   for (const form of declarations) {
     const head = form.values[1];
+    if (head?.type === "list" && !isSyntaxList(head)) {
+      parametricError("head", "requires a syntax list");
+    }
     const name = parametricName(head?.type === "list" ? head.values[0] : head, "head");
     const normalized = toJsIdentifier(name);
     if (owners.has(name) || ownerNames.has(normalized)) {
@@ -3563,12 +3620,12 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       if (owner && !owner.generic) return owner;
       parametricError("application", `bare generic owner '${node.value}' needs arguments`);
     }
-    if (node?.type !== "list" || node.values[0]?.type !== "keyword") {
+    if (!isSyntaxList(node) || node.values[0]?.type !== "keyword") {
       parametricError("application", "expected a type expression");
     }
     if (node.values[0].value === "function") {
       const [, inputs, result] = node.values;
-      if (node.values.length !== 3 || inputs?.type !== "list") {
+      if (node.values.length !== 3 || !isSyntaxList(inputs)) {
         parametricError("application", "fixed function inputs and result required");
       }
       return { inputs: inputs.values.map((arg) => parseType(arg, currentOwner)),

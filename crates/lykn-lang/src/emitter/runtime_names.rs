@@ -509,6 +509,7 @@ pub(super) fn rewrite_generator_live_bindings(
         }
         let span = atom.span();
         let mut replacement = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("get", span),
                 frame.clone(),
@@ -521,6 +522,7 @@ pub(super) fn rewrite_generator_live_bindings(
         };
         for member in &members {
             replacement = SExpr::List {
+                origin: None,
                 values: vec![
                     SExpr::atom("get", span),
                     replacement,
@@ -537,9 +539,11 @@ pub(super) fn rewrite_generator_live_bindings(
         // for every read, leaving only direct write targets as members.
         if members.is_empty() && !direct_write {
             replacement = SExpr::List {
+                origin: None,
                 values: vec![
                     SExpr::atom("seq", span),
                     SExpr::List {
+                        origin: None,
                         values: vec![
                             SExpr::atom("void", span),
                             SExpr::Number { value: 0.0, span },
@@ -3500,8 +3504,10 @@ impl NamePlan {
                     .any(|pattern| path.starts_with(pattern));
             let replacement = match shorthand.kind {
                 ShorthandKind::ObjectValue if public_key == "__proto__" => SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::List {
+                            origin: None,
                             values: vec![
                                 SExpr::atom("computed".to_owned(), span),
                                 SExpr::String {
@@ -3516,14 +3522,17 @@ impl NamePlan {
                     span,
                 },
                 ShorthandKind::ObjectValue => SExpr::List {
+                    origin: None,
                     values: vec![SExpr::atom(public_key, span), local],
                     span,
                 },
                 ShorthandKind::ObjectPattern if catch_pattern => SExpr::List {
+                    origin: None,
                     values: vec![SExpr::atom(public_key, span), local],
                     span,
                 },
                 ShorthandKind::ObjectPattern => SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("alias".to_owned(), span),
                         SExpr::atom(public_key, span),
@@ -3537,9 +3546,11 @@ impl NamePlan {
                     };
                     if catch_pattern {
                         SExpr::List {
+                            origin: None,
                             values: vec![
                                 SExpr::atom(public_key, span),
                                 SExpr::List {
+                                    origin: None,
                                     values: vec![
                                         SExpr::atom("default".to_owned(), span),
                                         local,
@@ -3552,6 +3563,7 @@ impl NamePlan {
                         }
                     } else {
                         SExpr::List {
+                            origin: None,
                             values: vec![
                                 SExpr::atom("alias".to_owned(), span),
                                 SExpr::atom(public_key, span),
@@ -3563,6 +3575,7 @@ impl NamePlan {
                     }
                 }
                 ShorthandKind::Import => SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("alias".to_owned(), span),
                         SExpr::atom(public_key, span),
@@ -3607,6 +3620,7 @@ impl NamePlan {
                     .get(binding)
                     .map_or(raw.as_str(), String::as_str);
                 names.push(SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("alias".to_owned(), span),
                         SExpr::atom(local.to_owned(), span),
@@ -3616,9 +3630,11 @@ impl NamePlan {
                 });
             }
             let export_names = SExpr::List {
+                origin: None,
                 values: vec![
                     SExpr::atom("export".to_owned(), span),
                     SExpr::List {
+                        origin: None,
                         values: names,
                         span,
                     },
@@ -3650,6 +3666,7 @@ impl NamePlan {
                 }
                 let span = names[*spec_index].span();
                 names[*spec_index] = SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("alias".to_owned(), span),
                         SExpr::atom(local.clone(), span),
@@ -3669,12 +3686,15 @@ impl NamePlan {
             };
             let span = forms[export.form_index].span();
             forms[export.form_index] = SExpr::List {
+                origin: None,
                 values: vec![
                     SExpr::atom("export".to_owned(), span),
                     SExpr::List {
+                        origin: None,
                         values: vec![
                             SExpr::atom("names".to_owned(), span),
                             SExpr::List {
+                                origin: None,
                                 values: vec![
                                     SExpr::atom("alias".to_owned(), span),
                                     SExpr::atom(local.clone(), span),
@@ -3705,6 +3725,7 @@ impl NamePlan {
         {
             let span = node.span();
             *node = SExpr::List {
+                origin: None,
                 values: vec![
                     SExpr::atom("void", span),
                     SExpr::Number { value: 0.0, span },
@@ -4741,6 +4762,7 @@ mod tests {
         let mut forms = crate::reader::read("(const undefined 9) (console:log undefined)").unwrap();
         let span = crate::reader::source_loc::Span::default();
         forms.push(SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("console:log", span),
                 SExpr::compiler_undefined(span),
@@ -4754,6 +4776,7 @@ mod tests {
         assert_eq!(stdout(&execute_js(&js)), "9\nundefined\n");
 
         let mut unshadowed = vec![SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("console:log", span),
                 SExpr::compiler_undefined(span),
@@ -4802,6 +4825,7 @@ mod tests {
             SurfaceForm::FunctionCall {
                 head: SExpr::atom("console:log", span),
                 args: vec![SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("empty", span),
                         SExpr::Number { value: 7.0, span },

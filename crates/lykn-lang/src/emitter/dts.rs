@@ -2009,6 +2009,7 @@ mod tests {
     #[test]
     fn test_emit_bind_inferred_computed_to_unknown() {
         let val = crate::ast::sexpr::SExpr::List {
+            origin: None,
             values: vec![],
             span: s(),
         };

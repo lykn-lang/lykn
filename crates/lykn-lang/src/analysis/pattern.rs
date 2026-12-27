@@ -325,6 +325,7 @@ mod tests {
     fn test_invalid_literal_list() {
         let reg = registry();
         let pat = Pattern::Literal(SExpr::List {
+            origin: None,
             values: vec![],
             span: span(),
         });

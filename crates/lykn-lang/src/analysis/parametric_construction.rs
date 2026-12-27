@@ -151,6 +151,7 @@ pub(super) fn check(
                 values.push(head.clone());
                 values.extend(args.iter().cloned());
                 let expression = SExpr::List {
+                    origin: None,
                     values,
                     span: *span,
                 };
@@ -169,6 +170,7 @@ pub(super) fn check(
                 let mut values = vec![SExpr::atom("do", *span)];
                 values.extend(body.iter().cloned());
                 let expression = SExpr::List {
+                    origin: None,
                     values,
                     span: *span,
                 };
@@ -186,6 +188,7 @@ pub(super) fn check(
                 let mut values = vec![SExpr::atom(head, *span)];
                 values.extend(args.iter().cloned());
                 let expression = SExpr::List {
+                    origin: None,
                     values,
                     span: *span,
                 };
@@ -4084,7 +4087,14 @@ impl Checker<'_> {
             if self.is_returned_function_call(head) {
                 let mut values = vec![head.clone()];
                 values.extend_from_slice(actuals);
-                self.infer_expr(&SExpr::List { values, span }, None);
+                self.infer_expr(
+                    &SExpr::List {
+                        origin: None,
+                        values,
+                        span,
+                    },
+                    None,
+                );
                 return;
             }
             for actual in actuals {
@@ -4997,7 +5007,7 @@ impl Checker<'_> {
 
     fn infer_constructor(&mut self, expr: &SExpr, expected: Option<&TypeTerm>) -> Option<TypeTerm> {
         let (id, actuals, span) = match expr {
-            SExpr::List { values, span } => {
+            SExpr::List { values, span, .. } => {
                 (values.first()?.qualified_call_id()?, &values[1..], *span)
             }
             SExpr::Atom(_) => (expr.qualified_call_id()?, &[][..], expr.span()),

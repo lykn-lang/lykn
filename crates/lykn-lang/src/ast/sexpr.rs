@@ -181,8 +181,8 @@ impl CompletionValueId {
 /// structural identity, so equality is **tag-insensitive** (a manual impl
 /// below). This keeps every pre-existing `SExpr` comparison stable across the
 /// resolver pass (tension #2, decided at scoping; see the slice06 closing
-/// report). All other fields (including `span`) compare exactly as the former
-/// derive did.
+/// report). List reader origin is also ignored by equality. Other fields
+/// (including `span`) compare exactly as the former derive did.
 #[derive(Debug, Clone)]
 pub enum SExpr {
     /// A bare name; payload private (see [`AtomData`]).
@@ -210,12 +210,52 @@ pub enum SExpr {
     List {
         values: Vec<SExpr>,
         span: Span,
+        /// Reader sugar on this container, retained through syntax rewrites and
+        /// macro transport. Fresh lists use `None`. This metadata is ignored
+        /// by structural equality and does not appear in emitted user values.
+        origin: Option<ReaderOrigin>,
     },
     Cons {
         car: Box<SExpr>,
         cdr: Box<SExpr>,
         span: Span,
     },
+}
+
+/// Reader shorthand on a list container. Freshly constructed syntax is unmarked.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReaderOrigin {
+    Array,
+    Object,
+    Quote,
+    Quasiquote,
+    Unquote,
+    UnquoteSplicing,
+}
+
+impl ReaderOrigin {
+    pub fn wire_name(self) -> &'static str {
+        match self {
+            Self::Array => "array",
+            Self::Object => "object",
+            Self::Quote => "quote",
+            Self::Quasiquote => "quasiquote",
+            Self::Unquote => "unquote",
+            Self::UnquoteSplicing => "unquote-splicing",
+        }
+    }
+
+    pub fn from_wire(name: &str) -> Option<Self> {
+        match name {
+            "array" => Some(Self::Array),
+            "object" => Some(Self::Object),
+            "quote" => Some(Self::Quote),
+            "quasiquote" => Some(Self::Quasiquote),
+            "unquote" => Some(Self::Unquote),
+            "unquote-splicing" => Some(Self::UnquoteSplicing),
+            _ => None,
+        }
+    }
 }
 
 /// Tag-insensitive structural equality (tension #2, decided at scoping). The
@@ -250,10 +290,12 @@ impl PartialEq for SExpr {
                 SExpr::List {
                     values: a,
                     span: sa,
+                    ..
                 },
                 SExpr::List {
                     values: b,
                     span: sb,
+                    ..
                 },
             ) => a == b && sa == sb,
             (
@@ -282,6 +324,36 @@ impl std::fmt::Display for SExpr {
             SExpr::Bool { value, .. } => write!(f, "{value}"),
             SExpr::Keyword { value, .. } => write!(f, ":{value}"),
             SExpr::Null { .. } => write!(f, "null"),
+            SExpr::List {
+                values,
+                origin: Some(origin),
+                ..
+            } if values.len() >= 2
+                || (!values.is_empty()
+                    && matches!(origin, ReaderOrigin::Array | ReaderOrigin::Object)) =>
+            {
+                let prefix = match origin {
+                    ReaderOrigin::Array => "#a",
+                    ReaderOrigin::Object => "#o",
+                    ReaderOrigin::Quote => "'",
+                    ReaderOrigin::Quasiquote => "`",
+                    ReaderOrigin::Unquote => ",",
+                    ReaderOrigin::UnquoteSplicing => ",@",
+                };
+                write!(f, "{prefix}")?;
+                if matches!(origin, ReaderOrigin::Array | ReaderOrigin::Object) {
+                    write!(f, "(")?;
+                    for (index, value) in values[1..].iter().enumerate() {
+                        if index > 0 {
+                            write!(f, " ")?;
+                        }
+                        write!(f, "{value}")?;
+                    }
+                    write!(f, ")")
+                } else {
+                    write!(f, "{}", values[1])
+                }
+            }
             SExpr::List { values, .. } => {
                 write!(f, "(")?;
                 for (i, v) in values.iter().enumerate() {
@@ -596,6 +668,18 @@ impl SExpr {
             _ => None,
         }
     }
+
+    /// A parenthesised or freshly constructed syntax group, excluding reader sugar.
+    pub fn as_syntax_list(&self) -> Option<&[SExpr]> {
+        match self {
+            SExpr::List {
+                values,
+                origin: None,
+                ..
+            } => Some(values),
+            _ => None,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -637,6 +721,7 @@ mod tests {
         assert_eq!(SExpr::Null { span }.span(), span);
         assert_eq!(
             SExpr::List {
+                origin: None,
                 values: vec![],
                 span
             }
@@ -666,6 +751,7 @@ mod tests {
         );
         assert!(
             !SExpr::List {
+                origin: None,
                 values: vec![],
                 span: s()
             }
@@ -690,6 +776,7 @@ mod tests {
     fn is_list() {
         assert!(
             SExpr::List {
+                origin: None,
                 values: vec![],
                 span: s()
             }
@@ -735,6 +822,7 @@ mod tests {
         );
         assert_eq!(
             SExpr::List {
+                origin: None,
                 values: vec![],
                 span: s()
             }
@@ -763,6 +851,7 @@ mod tests {
     fn as_list_some() {
         let inner = vec![SExpr::atom("a", s())];
         let expr = SExpr::List {
+            origin: None,
             values: inner,
             span: s(),
         };
@@ -778,6 +867,7 @@ mod tests {
     #[test]
     fn as_list_empty() {
         let expr = SExpr::List {
+            origin: None,
             values: vec![],
             span: s(),
         };

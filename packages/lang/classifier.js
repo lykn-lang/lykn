@@ -1,4 +1,5 @@
 import { typeConstructors } from "./type-constructors.js";
+import { isSyntaxList } from "./reader.js";
 // DD-37 JS-side classifier (Phase 0 pilot).
 // Pass-through wrapper around existing surface dispatch.
 // Currently only handles `not`; other forms pass through to the
@@ -262,7 +263,7 @@ export function classifySurfaceForm(head, args) {
         );
       }
       const bp = args[0];
-      if (!bp || bp.type !== "list" || bp.values.length !== 2) {
+      if (!isSyntaxList(bp) || bp.values.length !== 2) {
         throw new Error("if-let: first argument must be (pattern expr)");
       }
       return IfLet(bp, args[1], args.length === 3 ? args[2] : null);
@@ -270,7 +271,7 @@ export function classifySurfaceForm(head, args) {
     case "when-let": {
       atLeast(2, "(binding expr) body...");
       const bp = args[0];
-      if (!bp || bp.type !== "list" || bp.values.length !== 2) {
+      if (!isSyntaxList(bp) || bp.values.length !== 2) {
         throw new Error("when-let: first argument must be (pattern expr)");
       }
       return WhenLet(bp, args.slice(1));
@@ -282,7 +283,7 @@ export function classifySurfaceForm(head, args) {
           "fn requires at least 2 arguments: (fn (params) body...)",
         );
       }
-      if (!args[0] || args[0].type !== "list") {
+      if (!isSyntaxList(args[0])) {
         throw new Error("fn: first argument must be a parameter list");
       }
       return Fn(args[0], args.slice(1));
@@ -338,7 +339,7 @@ export function classifySurfaceForm(head, args) {
       if (args.length === 2 && args[0]?.type === "atom") {
         return null;
       }
-      if (args.length < 2 || args[0]?.type !== "list") {
+      if (args.length < 2 || !isSyntaxList(args[0])) {
         throw new Error("let requires a parenthesized binding list and at least one body form");
       }
       const bindings = parseBindGroup(args[0].values);
@@ -387,7 +388,7 @@ export function classifySurfaceForm(head, args) {
       if (args.length < 2) {
         throw new Error("genfn requires at least a parameter list and body");
       }
-      if (!args[0] || args[0].type !== "list") {
+      if (!isSyntaxList(args[0])) {
         throw new Error("genfn: first argument must be a parameter list");
       }
       return GenFn(args[0], args);
@@ -506,7 +507,10 @@ function parseCond(args) {
   let sawElse = false;
   for (let i = 0; i < args.length; i++) {
     const clause = args[i];
-    if (!isArr(clause) || clause.values.length !== 2) {
+    if (clause?.type === "list" && !isSyntaxList(clause)) {
+      throw new Error("cond clause requires a syntax list");
+    }
+    if (!isSyntaxList(clause) || clause.values.length !== 2) {
       throw new Error("cond clauses must be two-item lists: (test result)");
     }
     const [test, result] = clause.values;
@@ -1491,6 +1495,11 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists,
 }
 
 function assertMultiClauseSignatureSupported(clauseLists) {
+  for (const clause of clauseLists) {
+    if (clause?.type === "list" && !isSyntaxList(clause)) {
+      throw new Error("function clause requires a syntax list");
+    }
+  }
   if (clauseLists.length <= 1) return;
   for (const clause of clauseLists) {
     const values = clause?.type === "list" ? clause.values : clause;
@@ -1633,7 +1642,10 @@ export function emitGenfuncMacro(args,
 // DD-37 M22: match and type macros extracted as top-level exports.
 // Exact copies of the original macro bodies, de-indented.
 function parseMatchClause(clause, i) {
-  if (!isArray(clause) || clause.values.length < 2) {
+  if (clause?.type === "list" && !isSyntaxList(clause)) {
+    throw new Error(`match clause ${i} requires a syntax list`);
+  }
+  if (!isSyntaxList(clause) || clause.values.length < 2) {
     throw new Error(
       `match: clause ${i} must be (pattern body...) or (pattern :when guard body...)`,
     );

@@ -15,6 +15,9 @@ pub fn serialize_sexpr(expr: &SExpr) -> String {
         SExpr::Bool { value: true, .. } => "true".to_string(),
         SExpr::Bool { value: false, .. } => "false".to_string(),
         SExpr::Null { .. } => "null".to_string(),
+        SExpr::List {
+            origin: Some(_), ..
+        } => expr.to_string(),
         SExpr::List { values, .. } => {
             let inner: Vec<String> = values.iter().map(serialize_sexpr).collect();
             format!("({})", inner.join(" "))
@@ -53,6 +56,7 @@ mod tests {
     #[test]
     fn serialize_list() {
         let expr = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("+".to_string(), s()),
                 SExpr::Number {

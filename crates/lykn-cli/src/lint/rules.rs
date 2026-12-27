@@ -242,7 +242,7 @@ impl LintRule for NoIife {
     }
     fn enter(&mut self, node: &SExpr, _ctx: &LintContext, out: &mut Vec<Diagnostic>) {
         // a call whose *head* is itself a function-literal form.
-        if let SExpr::List { values, span } = node
+        if let SExpr::List { values, span, .. } = node
             && let Some(head_list) = values.first()
             && let Some((inner_head, _, _)) = atom_call(head_list)
             && matches!(inner_head, "fn" | "lambda" | "genfn")

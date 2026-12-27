@@ -1,3 +1,5 @@
+import { isSyntaxList } from "./reader.js";
+
 /** Private shared grammar for func/genfunc keyword groups. */
 const FUNC_CLAUSE_KEYS = new Set(["args", "returns", "yields", "pre", "post", "body"]);
 
@@ -9,6 +11,10 @@ function parseKeywordClauses(args) {
   const clauses = new Map();
   for (const [key, range] of keywordGroupRanges(args)) {
     clauses.set(key, args.slice(range.valueStart, range.valueEnd));
+  }
+  const params = clauses.get("args");
+  if (params?.[0]?.type === "list" && !isSyntaxList(params[0])) {
+    throw new Error(":args requires a syntax list");
   }
   return clauses;
 }

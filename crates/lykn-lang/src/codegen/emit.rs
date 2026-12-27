@@ -598,6 +598,20 @@ fn emit_declaration(w: &mut JsWriter, kind: &str, args: &[SExpr]) -> Result<(), 
 // ── Functions ──────────────────────────────────────────────────────────
 
 fn emit_arrow(w: &mut JsWriter, args: &[SExpr], is_async: bool) -> Result<(), LyknError> {
+    if args.first().is_some_and(|arg| {
+        matches!(
+            arg,
+            SExpr::List {
+                origin: Some(_),
+                ..
+            }
+        )
+    }) {
+        return Err(LyknError::Read {
+            message: "arrow parameters require a syntax list".into(),
+            location: args[0].span().start,
+        });
+    }
     // (=> (params...) body...) or (=> () body...)
     if is_async {
         w.write("async ");
@@ -834,6 +848,18 @@ fn emit_return(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
 }
 
 fn emit_params(w: &mut JsWriter, params_expr: &SExpr) -> Result<(), LyknError> {
+    if matches!(
+        params_expr,
+        SExpr::List {
+            origin: Some(_),
+            ..
+        }
+    ) {
+        return Err(LyknError::Read {
+            message: "function parameters require a syntax list".into(),
+            location: params_expr.span().start,
+        });
+    }
     w.write("(");
     if let SExpr::List { values, .. } = params_expr {
         for (i, param) in values.iter().enumerate() {
@@ -2010,6 +2036,7 @@ mod tests {
 
     fn list(items: Vec<SExpr>) -> SExpr {
         SExpr::List {
+            origin: None,
             values: items,
             span: s(),
         }

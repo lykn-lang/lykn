@@ -291,6 +291,7 @@ fn prepare_unit(
     }
     // DD-61 §A1/§A3: resolve names (tag atoms) so dispatch sites consume the
     // tag via `as_form_head` — a lexically bound head is no longer a form.
+    expander::validate_reader_intent(&forms)?;
     validate_compile_forms(&forms)?;
     let classified = classifier::classify_with_options(&forms, classify_opts).map_err(|diags| {
         CompileError::Analysis(
@@ -1289,6 +1290,136 @@ mod tests {
             msg.contains("expected type keyword"),
             "expected typed-param diagnostic, got: {msg}"
         );
+    }
+
+    #[test]
+    fn reader_containers_are_rejected_in_native_grammar_groups() {
+        let path = Path::new("reader-intent.lykn");
+        for source in [
+            "(type #a(T) :constructors ((Box :T value)))",
+            "(type Signal :constructors #a(Ready))",
+            "(type Signal :constructors 'Ready)",
+            "(type Signal :constructors (#o(Ready)))",
+            "(console:log (cond #a(42) (:else 0)))",
+            "(console:log (match 1 #o(42)))",
+            "(console:log (let #a(42) array))",
+            "(bind f (fn #a() 42))",
+            "(kernel:function f #a() (return 42))",
+            "(class Sample () #a(() (return 42)))",
+            "(class Sample () (method #a() (return 42)))",
+            "(bind item #o(#a(42)))",
+            "(export (func bad :args () :body (cond #a(42) (:else 0))))",
+            "(macro bad #a() `42) (bad)",
+        ] {
+            let checked = check_strict(source, path).expect_err(source).to_string();
+            assert!(checked.contains("syntax list"), "{source}: {checked}");
+            for strip in [false, true] {
+                let compiled = compile_source(source, Some(path), strip, false)
+                    .expect_err(source)
+                    .to_string();
+                assert!(compiled.contains("syntax list"), "{source}: {compiled}");
+            }
+        }
+    }
+
+    #[test]
+    fn reader_intent_preserves_native_value_and_group_controls() {
+        let path = Path::new("reader-intent.lykn");
+        for source in [
+            "(type Signal :constructors (array Ready))",
+            "(bind array true) (console:log (cond (array 42) (:else 0)))",
+            "(console:log (match 1 (object 42)))",
+            "(console:log (let (array 42) array))",
+            "(class Sample () (array () (return 42)))",
+            "(bind values #a(1 2)) (bind #a(first second) values)",
+            "(bind data #o((array #a(1 2))))",
+            "(macro fresh (x) `(type Signal :constructors (,@x))) (fresh #a(Ready))",
+        ] {
+            check_strict(source, path).expect(source);
+            for strip in [false, true] {
+                compile_source(source, Some(path), strip, false).expect(source);
+            }
+        }
+    }
+
+    #[test]
+    fn named_imports_reject_reader_containers_before_lowering() {
+        let path = Path::new("reader-intent.lykn");
+        for literal in [
+            "#a(Name)", "#o(Name)", "'Name", "`Name", ",Name", ",@Name", "#a()", "#o()",
+        ] {
+            for source in [
+                format!(r#"(import "./missing.js" {literal})"#),
+                format!(r#"(import "./missing.js" Default {literal})"#),
+                format!(r#"(import "./missing.js" ({literal}))"#),
+            ] {
+                let checked = check_strict(&source, path).expect_err(&source).to_string();
+                assert!(checked.contains("syntax list"), "{source}: {checked}");
+                for strip in [false, true] {
+                    let compiled = compile_source(&source, Some(path), strip, false)
+                        .expect_err(&source)
+                        .to_string();
+                    assert!(compiled.contains("syntax list"), "{source}: {compiled}");
+                }
+            }
+        }
+        let source = r#"(macro identity (x) x) (identity (import "./missing.js" #a(Name)))"#;
+        assert!(
+            check_strict(source, path)
+                .unwrap_err()
+                .to_string()
+                .contains("syntax list")
+        );
+        for strip in [false, true] {
+            assert!(
+                compile_source(source, Some(path), strip, false)
+                    .unwrap_err()
+                    .to_string()
+                    .contains("syntax list")
+            );
+        }
+    }
+
+    #[test]
+    fn named_imports_preserve_explicit_and_generated_groups() {
+        let path = Path::new("reader-intent.lykn");
+        for source in [
+            r#"(import "./missing.js")"#,
+            r#"(import "./missing.js" Default)"#,
+            r#"(import "./missing.js" (array object Name (alias Other Local)))"#,
+            r#"(import "./missing.js" Default (array object Name))"#,
+            r#"(macro fresh (path x) `(import ,path (,@x))) (fresh "./missing.js" #a(Name))"#,
+            r#"(macro fresh (path x) `(import ,path (,($first x) Name))) (fresh "./missing.js" #a())"#,
+            r#"(quote (import "./missing.js" #a(Name)))"#,
+            r#"(dynamic-import (get paths #a(0)))"#,
+            r#"(bind data #o(((computed key) #a(1 2))))"#,
+        ] {
+            check_strict(source, path).expect(source);
+            for strip in [false, true] {
+                compile_source(source, Some(path), strip, false).expect(source);
+            }
+        }
+    }
+
+    #[test]
+    fn module_discovery_rejects_reader_named_groups() {
+        use lykn_lang::analysis::{producer_imports, source_imports};
+        for literal in ["#a(Name)", "#o(Name)", "'Name", "`Name", ",Name", ",@Name"] {
+            for source in [
+                format!(r#"(import "./a.js" {literal}) (exports Name)"#),
+                format!(r#"(import "./a.js" ({literal})) (exports Name)"#),
+            ] {
+                for error in [
+                    source_imports(&source).unwrap_err(),
+                    producer_imports(&source).unwrap_err(),
+                ] {
+                    assert!(error.contains("syntax list"), "{source}: {error}");
+                }
+            }
+        }
+        let source = r#"(import "./a.js" (array object Name (alias Other Local))) (exports Name)"#;
+        assert_eq!(source_imports(source).unwrap(), ["./a.js"]);
+        assert_eq!(producer_imports(source).unwrap(), ["./a.js"]);
     }
 
     #[test]

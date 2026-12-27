@@ -8,6 +8,7 @@ import { validateReservedNames } from "./binding.js";
 import { readTypeInterfaces } from "./versioned-type-interfaces.js";
 import { buildHelper } from "./verified-helper.js";
 import { typeConstructors } from "./type-constructors.js";
+import { validateImportGroups } from "./import-groups.js";
 
 const builtins = new Set(["any", "number", "string", "boolean", "function", "object",
   "array", "symbol", "bigint", "promise"]);
@@ -268,6 +269,7 @@ function parseClosureUnit(unit) {
   const exported = new Set();
   for (const form of forms) {
     if (head(form, "import")) {
+      validateImportGroups(form);
       const [, path, specs] = form.values;
       if (path?.type !== "string" || form.values.length > 3 ||
           !localSpecifier(path.value) ||

@@ -1100,7 +1100,11 @@ fn import_local_names(args: &[SExpr]) -> Vec<BindingOccurrence<'_>> {
     };
     match second {
         // (import "m" (spec…))
-        SExpr::List { values, .. } => import_specs(values, &mut out),
+        SExpr::List { .. } => {
+            if let Some(values) = second.as_syntax_list() {
+                import_specs(values, &mut out);
+            }
+        }
         // (import "m" name …) — default import name
         a @ SExpr::Atom { .. } if a.as_atom() != Some("_") => {
             out.push(BindingOccurrence {
@@ -1108,7 +1112,7 @@ fn import_local_names(args: &[SExpr]) -> Vec<BindingOccurrence<'_>> {
                 kind: BindingKind::ImportLocal,
             });
             // (import "m" name (spec…)) — default + named
-            if let Some(SExpr::List { values, .. }) = args.get(2) {
+            if let Some(values) = args.get(2).and_then(SExpr::as_syntax_list) {
                 import_specs(values, &mut out);
             }
         }
@@ -1125,9 +1129,12 @@ fn import_specs<'a>(specs: &'a [SExpr], out: &mut Vec<BindingOccurrence<'a>>) {
                 kind: BindingKind::ImportLocal,
             }),
             // (alias original local) → local binding is the 3rd element
-            SExpr::List { values, .. }
-                if values.first().and_then(|e| e.as_atom()) == Some("alias") =>
+            SExpr::List { .. }
+                if spec.as_syntax_list().is_some_and(|values| {
+                    values.first().and_then(|e| e.as_atom()) == Some("alias")
+                }) =>
             {
+                let values = spec.as_syntax_list().expect("checked syntax list");
                 if let Some(local) = values.get(2).filter(|e| e.atom_parts().is_some()) {
                     out.push(BindingOccurrence {
                         atom: local,

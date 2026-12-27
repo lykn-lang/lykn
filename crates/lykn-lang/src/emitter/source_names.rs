@@ -469,6 +469,7 @@ mod tests {
 
     fn list(values: Vec<SExpr>) -> SExpr {
         SExpr::List {
+            origin: None,
             values,
             span: Span::default(),
         }

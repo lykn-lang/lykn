@@ -1,3 +1,5 @@
+import { isSyntaxList } from "./reader.js";
+
 /**
  * Parse the shared, structural part of an import-macros form.
  * @param {*} form
@@ -15,8 +17,11 @@ export function parseMacroImport(form) {
   if (args[0].type !== 'string') {
     throw new Error('import-macros: first argument must be a module path string');
   }
-  if (args[1].type !== 'list') {
+  if (!isSyntaxList(args[1])) {
     throw new Error('import-macros requires a binding list');
+  }
+  if (args[1].values.some((binding) => binding.type === "list" && !isSyntaxList(binding))) {
+    throw new Error("import-macros: invalid binding form");
   }
   return { modulePath: args[0].value, bindings: args[1].values };
 }

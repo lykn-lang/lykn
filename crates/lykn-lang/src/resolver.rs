@@ -392,7 +392,11 @@ fn resolve_form(
             };
             form.clone().with_name_res(res)
         }
-        SExpr::List { values, span } => {
+        SExpr::List {
+            values,
+            span,
+            origin,
+        } => {
             // One plan computation owns both the scope route and this form's
             // borrowed binder occurrences, so match classification is shared.
             let ScopeWork { plan, occurrences } = scope_plan_and_occurrences(form, scope);
@@ -466,6 +470,7 @@ fn resolve_form(
                 ScopePlan::Class(None) => values.to_vec(),
             };
             SExpr::List {
+                origin: *origin,
                 values: new_values,
                 span: *span,
             }
@@ -503,6 +508,7 @@ fn resolve_match_clause(
     values.extend(resolve_seq(clause.body, scope, def_occurrences));
     scope.truncate(mark);
     SExpr::List {
+        origin: None,
         values,
         span: clause.span,
     }
@@ -696,7 +702,12 @@ fn replace_at_path(root: &SExpr, path: &[usize], replacement: SExpr) -> SExpr {
     if path.is_empty() {
         return replacement;
     }
-    let SExpr::List { values, span } = root else {
+    let SExpr::List {
+        values,
+        span,
+        origin,
+    } = root
+    else {
         return root.clone();
     };
     let Some(child) = values.get(path[0]) else {
@@ -705,6 +716,7 @@ fn replace_at_path(root: &SExpr, path: &[usize], replacement: SExpr) -> SExpr {
     let mut rebuilt = values.clone();
     rebuilt[path[0]] = replace_at_path(child, &path[1..], replacement);
     SExpr::List {
+        origin: *origin,
         values: rebuilt,
         span: *span,
     }
@@ -724,7 +736,12 @@ fn resolve_pattern(pattern: &SExpr, occurrences: &[BindingOccurrence<'_>]) -> SE
                 atom.clone()
             }
         }
-        SExpr::List { values, span } => SExpr::List {
+        SExpr::List {
+            values,
+            span,
+            origin,
+        } => SExpr::List {
+            origin: *origin,
             values: values
                 .iter()
                 .map(|value| resolve_pattern(value, occurrences))
@@ -837,6 +854,7 @@ fn resolve_scoped_let(
     let Some(SExpr::List {
         values: items,
         span,
+        origin,
     }) = values.get(1)
     else {
         return values.to_vec();
@@ -855,6 +873,7 @@ fn resolve_scoped_let(
     }
     let mut out = vec![values[0].clone()];
     out.push(SExpr::List {
+        origin: *origin,
         values: resolved_items,
         span: *span,
     });

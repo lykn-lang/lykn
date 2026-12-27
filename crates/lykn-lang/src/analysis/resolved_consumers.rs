@@ -49,6 +49,9 @@ pub(super) fn imports(forms: &[SExpr]) -> Result<NamedImports, String> {
         };
         match parts.first().and_then(SExpr::as_atom) {
             Some("import") => {
+                if let Some((message, span)) = crate::semantic_roles::import_group_error(form) {
+                    return Err(format!("{message} at {span}"));
+                }
                 let Some(SExpr::String { value, .. }) = parts.get(1) else {
                     return Err("resolved imports require a literal specifier".into());
                 };

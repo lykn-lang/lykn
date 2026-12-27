@@ -314,6 +314,7 @@ impl ThreadingStep {
             }
         }
         SExpr::List {
+            origin: None,
             values,
             span: span.unwrap_or_else(|| head.span()),
         }

@@ -121,6 +121,9 @@ fn source_kind(source: &str) -> Result<SourceKind, String> {
         let parts = form.as_list().ok_or("expected a forwarding form")?;
         match head {
             Some("import") => {
+                if let Some((message, span)) = crate::semantic_roles::import_group_error(form) {
+                    return Err(format!("{message} at {span}"));
+                }
                 let Some(SExpr::String {
                     value: specifier, ..
                 }) = parts.get(1)

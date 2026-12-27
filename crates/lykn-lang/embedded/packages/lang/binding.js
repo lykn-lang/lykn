@@ -19,6 +19,7 @@ import { FUNC_CLAUSE_KEYS, parseKeywordClauses } from "./function-clauses.js";
 import { atOccurrencePath, classRegionLayout, functionRegionLayout } from "./lexical-regions.js";
 import { KERNEL_FORMS, KERNEL_ONLY_FORMS } from "./kernel-forms.js";
 import { constructorClause } from "./type-constructors.js";
+import { isSyntaxList } from "./reader.js";
 
 /** @typedef {'param'|'bind'|'loop-binding'|'class-method-param'} BindingKind */
 /**
@@ -771,11 +772,11 @@ function importLocalNames(args) {
   const out = [];
   const second = args[1];
   if (!second) return out; // side-effect import
-  if (second.type === "list") {
+  if (isSyntaxList(second)) {
     importSpecs(second.values, out);
   } else if (second.type === "atom" && second.value !== "_") {
     out.push({ name: second.value, kind: "import-local", node: second }); // default import
-    if (args[2]?.type === "list") importSpecs(args[2].values, out);
+    if (isSyntaxList(args[2])) importSpecs(args[2].values, out);
   }
   return out;
 }
@@ -787,7 +788,7 @@ function importSpecs(specs, out) {
         out.push({ name: spec.value, kind: "import-local", node: spec });
       }
     } else if (
-      spec.type === "list" && spec.values[0]?.type === "atom" &&
+      isSyntaxList(spec) && spec.values[0]?.type === "atom" &&
       spec.values[0].value === "alias" && spec.values[2]?.type === "atom"
     ) {
       out.push({ name: spec.values[2].value, kind: "import-local", node: spec.values[2] });

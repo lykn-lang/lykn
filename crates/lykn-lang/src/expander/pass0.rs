@@ -71,7 +71,7 @@ enum SurfaceMacrosDirective {
 }
 
 fn extract_surface_macros_directive(form: &SExpr) -> SurfaceMacrosDirective {
-    if let SExpr::List { values, span } = form
+    if let SExpr::List { values, span, .. } = form
         && let Some(head) = values.first().and_then(|e| e.as_atom())
         && head == "surface-macros"
     {
@@ -119,11 +119,12 @@ fn is_runtime_import(form: &SExpr) -> bool {
 
 /// Convert `(runtime-import "path" (bindings...))` to `(import "path" (bindings...))`.
 fn convert_runtime_import(form: SExpr) -> SExpr {
-    if let SExpr::List { values, span } = form {
+    if let SExpr::List { values, span, .. } = form {
         let mut new_values = Vec::with_capacity(values.len());
         new_values.push(SExpr::atom("import", span));
         new_values.extend(values.into_iter().skip(1));
         SExpr::List {
+            origin: None,
             values: new_values,
             span,
         }
@@ -171,14 +172,14 @@ fn parse_macro_bindings(form: &SExpr) -> Result<Vec<MacroBinding>, LyknError> {
         message: "import-macros: invalid binding form".to_string(),
         location: node.span().start,
     };
-    let SExpr::List { values, .. } = form else {
+    let Some(values) = form.as_syntax_list() else {
         return Err(invalid(form));
     };
     let mut bindings: Vec<MacroBinding> = Vec::new();
     for value in values {
         let (imported, local) = if let Some(name) = value.as_atom() {
             (name, name)
-        } else if let SExpr::List { values: alias, .. } = value {
+        } else if let Some(alias) = value.as_syntax_list() {
             if alias.len() != 3 || !matches!(alias[0].as_atom(), Some("alias" | "as")) {
                 return Err(invalid(value));
             }
@@ -758,6 +759,7 @@ mod tests {
     #[test]
     fn test_is_import_macros_true() {
         let form = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("import-macros".to_string(), s()),
                 SExpr::String {
@@ -765,6 +767,7 @@ mod tests {
                     span: s(),
                 },
                 SExpr::List {
+                    origin: None,
                     values: vec![SExpr::atom("when".to_string(), s())],
                     span: s(),
                 },
@@ -777,6 +780,7 @@ mod tests {
     #[test]
     fn test_is_import_macros_false() {
         let form = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("define".to_string(), s()),
                 SExpr::atom("x".to_string(), s()),
@@ -797,6 +801,7 @@ mod tests {
         // When there are no import-macros forms, all forms pass through.
         let forms = [
             SExpr::List {
+                origin: None,
                 values: vec![
                     SExpr::atom("define".to_string(), s()),
                     SExpr::atom("x".to_string(), s()),
@@ -808,6 +813,7 @@ mod tests {
                 span: s(),
             },
             SExpr::List {
+                origin: None,
                 values: vec![
                     SExpr::atom("define".to_string(), s()),
                     SExpr::atom("y".to_string(), s()),
@@ -835,6 +841,7 @@ mod tests {
     #[test]
     fn test_is_import_macros_empty_list() {
         let form = SExpr::List {
+            origin: None,
             values: vec![],
             span: s(),
         };
@@ -844,6 +851,7 @@ mod tests {
     #[test]
     fn test_is_import_macros_non_atom_head() {
         let form = SExpr::List {
+            origin: None,
             values: vec![SExpr::Number {
                 value: 1.0,
                 span: s(),
@@ -856,6 +864,7 @@ mod tests {
     #[test]
     fn test_import_macros_filtering_with_mixed_forms() {
         let import = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("import-macros".to_string(), s()),
                 SExpr::String {
@@ -863,6 +872,7 @@ mod tests {
                     span: s(),
                 },
                 SExpr::List {
+                    origin: None,
                     values: vec![SExpr::atom("when".to_string(), s())],
                     span: s(),
                 },
@@ -870,6 +880,7 @@ mod tests {
             span: s(),
         };
         let define = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("define".to_string(), s()),
                 SExpr::atom("x".to_string(), s()),
@@ -899,6 +910,7 @@ mod tests {
                 span: s(),
             },
             SExpr::List {
+                origin: None,
                 values: vec![
                     SExpr::atom("when".to_string(), s()),
                     SExpr::atom("unless".to_string(), s()),
@@ -946,6 +958,7 @@ mod tests {
             SExpr::atom("import-macros".to_string(), s()),
             SExpr::atom("not-a-string".to_string(), s()),
             SExpr::List {
+                origin: None,
                 values: vec![SExpr::atom("when".to_string(), s())],
                 span: s(),
             },
@@ -967,6 +980,7 @@ mod tests {
                 span: s(),
             },
             SExpr::List {
+                origin: None,
                 values: vec![],
                 span: s(),
             },
@@ -988,7 +1002,9 @@ mod tests {
                 span: s(),
             },
             SExpr::List {
+                origin: None,
                 values: vec![SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("as".to_string(), s()),
                         SExpr::atom("original".to_string(), s()),

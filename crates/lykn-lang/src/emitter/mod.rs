@@ -27,7 +27,7 @@ fn rewrite_interface_import(
 ) -> Option<SExpr> {
     use crate::ast::surface::SurfaceForm;
     let SurfaceForm::KernelPassthrough {
-        raw: SExpr::List { values, span },
+        raw: SExpr::List { values, span, .. },
         ..
     } = form
     else {
@@ -63,6 +63,7 @@ fn rewrite_interface_import(
         }
     }
     changed.then_some(SExpr::List {
+        origin: None,
         values: rewritten,
         span: *span,
     })
@@ -441,7 +442,7 @@ fn materialize_host_invocations(forms: &mut Vec<SExpr>) -> Result<(), crate::err
     drop(requests);
 
     fn replace(node: &mut SExpr, helper_name: &str, count: &mut usize) {
-        let SExpr::List { values, span } = node else {
+        let SExpr::List { values, span, .. } = node else {
             if let SExpr::Cons { car, cdr, .. } = node {
                 replace(car, helper_name, count);
                 replace(cdr, helper_name, count);
@@ -458,6 +459,7 @@ fn materialize_host_invocations(forms: &mut Vec<SExpr>) -> Result<(), crate::err
             call.push(SExpr::atom(helper_name, *span));
             call.extend(values);
             *node = SExpr::List {
+                origin: None,
                 values: call,
                 span: *span,
             };
@@ -478,10 +480,12 @@ fn materialize_host_invocations(forms: &mut Vec<SExpr>) -> Result<(), crate::err
     let span = Span::default();
     let support_form = match support.strategy {
         SupportStrategy::LocalFunction => SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("function", span),
                 SExpr::atom(helper_name, span),
                 SExpr::List {
+                    origin: None,
                     values: ["fn", "receiver", "argv"]
                         .into_iter()
                         .map(|name| SExpr::atom(name, span))
@@ -489,9 +493,11 @@ fn materialize_host_invocations(forms: &mut Vec<SExpr>) -> Result<(), crate::err
                     span,
                 },
                 SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("return", span),
                         SExpr::List {
+                            origin: None,
                             values: [protected_slot.as_str(), "fn", "receiver", "argv"]
                                 .into_iter()
                                 .map(|name| SExpr::atom(name, span))
@@ -505,6 +511,7 @@ fn materialize_host_invocations(forms: &mut Vec<SExpr>) -> Result<(), crate::err
             span,
         },
         SupportStrategy::InlineModuleImport => SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("import", span),
                 SExpr::String {
@@ -512,7 +519,9 @@ fn materialize_host_invocations(forms: &mut Vec<SExpr>) -> Result<(), crate::err
                     span,
                 },
                 SExpr::List {
+                    origin: None,
                     values: vec![SExpr::List {
+                        origin: None,
                         values: vec![
                             SExpr::atom("alias", span),
                             SExpr::atom("apply", span),

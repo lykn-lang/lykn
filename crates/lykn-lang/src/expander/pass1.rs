@@ -89,6 +89,20 @@ pub fn compile_local_macros(
                 }
 
                 // Compile the macro via Deno.
+                if let Some(params) = form.as_list().and_then(|items| items.get(2))
+                    && matches!(
+                        params,
+                        SExpr::List {
+                            origin: Some(_),
+                            ..
+                        }
+                    )
+                {
+                    return Err(LyknError::Read {
+                        message: "macro parameters require a parenthesized syntax list".to_string(),
+                        location: params.span().start,
+                    });
+                }
                 let source = serialize_sexpr(&form);
                 let js_body = deno.compile_macro(&source)?;
 
@@ -193,10 +207,12 @@ mod tests {
     #[test]
     fn test_is_macro_def_true() {
         let form = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("macro".to_string(), s()),
                 SExpr::atom("when".to_string(), s()),
                 SExpr::List {
+                    origin: None,
                     values: vec![SExpr::atom("test".to_string(), s())],
                     span: s(),
                 },
@@ -210,6 +226,7 @@ mod tests {
     #[test]
     fn test_is_macro_def_false() {
         let form = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("define".to_string(), s()),
                 SExpr::atom("x".to_string(), s()),
@@ -228,10 +245,12 @@ mod tests {
     #[test]
     fn test_macro_name_extraction() {
         let form = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("macro".to_string(), s()),
                 SExpr::atom("when".to_string(), s()),
                 SExpr::List {
+                    origin: None,
                     values: vec![],
                     span: s(),
                 },
@@ -244,6 +263,7 @@ mod tests {
     #[test]
     fn test_macro_name_none_for_short_list() {
         let form = SExpr::List {
+            origin: None,
             values: vec![SExpr::atom("macro".to_string(), s())],
             span: s(),
         };
@@ -253,6 +273,7 @@ mod tests {
     #[test]
     fn test_macro_name_none_for_non_atom_name() {
         let form = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("macro".to_string(), s()),
                 SExpr::Number {
@@ -268,6 +289,7 @@ mod tests {
     #[test]
     fn test_collect_atoms() {
         let form = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("if".to_string(), s()),
                 SExpr::atom("test".to_string(), s()),
@@ -276,6 +298,7 @@ mod tests {
                     span: s(),
                 },
                 SExpr::List {
+                    origin: None,
                     values: vec![SExpr::atom("nested".to_string(), s())],
                     span: s(),
                 },
@@ -291,10 +314,12 @@ mod tests {
     fn test_find_local_deps() {
         // (macro my-when (test body) (other-macro test body))
         let form = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("macro".to_string(), s()),
                 SExpr::atom("my-when".to_string(), s()),
                 SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("test".to_string(), s()),
                         SExpr::atom("body".to_string(), s()),
@@ -303,6 +328,7 @@ mod tests {
                 },
                 // body references "other-macro"
                 SExpr::List {
+                    origin: None,
                     values: vec![
                         SExpr::atom("other-macro".to_string(), s()),
                         SExpr::atom("test".to_string(), s()),
@@ -322,14 +348,17 @@ mod tests {
     #[test]
     fn test_find_local_deps_already_compiled() {
         let form = SExpr::List {
+            origin: None,
             values: vec![
                 SExpr::atom("macro".to_string(), s()),
                 SExpr::atom("my-when".to_string(), s()),
                 SExpr::List {
+                    origin: None,
                     values: vec![],
                     span: s(),
                 },
                 SExpr::List {
+                    origin: None,
                     values: vec![SExpr::atom("other-macro".to_string(), s())],
                     span: s(),
                 },
@@ -361,6 +390,7 @@ mod tests {
         // We don't need deno for this case since the early return fires.
         let forms = [
             SExpr::List {
+                origin: None,
                 values: vec![
                     SExpr::atom("define".to_string(), s()),
                     SExpr::atom("x".to_string(), s()),

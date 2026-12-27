@@ -68,6 +68,7 @@ pub fn num(n: f64) -> SExpr {
 /// Create a `List` with a default span.
 pub fn list(items: Vec<SExpr>) -> SExpr {
     SExpr::List {
+        origin: None,
         values: items,
         span: Span::default(),
     }
@@ -187,7 +188,7 @@ fn class_member_current_await(member: &SExpr, is_static: bool) -> bool {
 /// Turn returns that belong to a synthetic async value IIFE into carrier
 /// returns. Nested functions and classes own their own return scopes.
 fn box_current_scope_returns(expr: &SExpr) -> SExpr {
-    let SExpr::List { values, span } = expr else {
+    let SExpr::List { values, span, .. } = expr else {
         return expr.clone();
     };
     if values.is_empty() {
@@ -203,11 +204,13 @@ fn box_current_scope_returns(expr: &SExpr) -> SExpr {
     if head == Some("return") {
         let value = values.get(1).cloned().unwrap_or_else(|| atom("undefined"));
         return SExpr::List {
+            origin: None,
             values: vec![values[0].clone(), list(vec![atom("array"), value])],
             span: *span,
         };
     }
     SExpr::List {
+        origin: None,
         values: values.iter().map(box_current_scope_returns).collect(),
         span: *span,
     }
@@ -774,7 +777,7 @@ fn emit_expr_inner_mode(
             .or_else(|| bindings.first())?;
         Some(list(vec![atom("seq"), atom(base), atom(binding)]))
     };
-    if let SExpr::List { values, span } = expr
+    if let SExpr::List { values, span, .. } = expr
         && let Some(head) = values.first()
         && let Some(callee) = linked_case(head, ctx)
     {
@@ -793,6 +796,7 @@ fn emit_expr_inner_mode(
             .collect::<Vec<_>>();
         ctx.expr_context = saved;
         return SExpr::List {
+            origin: None,
             values: std::iter::once(callee).chain(args).collect(),
             span: *span,
         };
@@ -801,7 +805,7 @@ fn emit_expr_inner_mode(
         return value;
     }
     match expr {
-        SExpr::List { values, span } if !values.is_empty() => {
+        SExpr::List { values, span, .. } if !values.is_empty() => {
             if ctx.direct_return_region
                 && ctx.expr_context == ExprContext::Statement
                 && let Some(result) = emit_direct_assignment_request(expr, None, ctx, registry)
@@ -979,6 +983,7 @@ fn emit_expr_inner_mode(
                     values.iter().map(|v| emit_expr(v, ctx, registry)).collect();
                 ctx.expr_context = saved_ctx;
                 SExpr::List {
+                    origin: None,
                     values: new_values,
                     span: *span,
                 }
@@ -1038,7 +1043,7 @@ fn emit_form_inner_async_operand(
 /// Emit a checked kernel escape root directly, bypassing surface dispatch for
 /// its stripped head while retaining the normal context-sensitive kernel roles.
 fn emit_kernel_root(expr: &SExpr, ctx: &mut EmitterContext, registry: &TypeRegistry) -> SExpr {
-    let SExpr::List { values, span } = expr else {
+    let SExpr::List { values, span, .. } = expr else {
         return expr.clone();
     };
     match values.first().and_then(SExpr::as_atom) {
@@ -1109,6 +1114,7 @@ fn emit_direct_try_children(
             clause.extend(emit_body(&items[body_start..], ctx, registry));
             ctx.expr_context = saved_context;
             emitted.push(SExpr::List {
+                origin: None,
                 values: clause,
                 span: child.span(),
             });
@@ -1120,6 +1126,7 @@ fn emit_direct_try_children(
         }
     }
     let mut emitted = SExpr::List {
+        origin: None,
         values: emitted,
         span,
     };
@@ -1135,6 +1142,7 @@ fn emit_kernel_children(
 ) -> SExpr {
     let Some(head) = values.first() else {
         return SExpr::List {
+            origin: None,
             values: Vec::new(),
             span,
         };
@@ -1161,6 +1169,7 @@ fn emit_kernel_children(
     }
     ctx.expr_context = saved_ctx;
     let mut emitted = SExpr::List {
+        origin: None,
         values: new_values,
         span,
     };
@@ -1246,7 +1255,7 @@ fn lower_legacy_catch_binding(expr: &SExpr, ctx: &mut EmitterContext) -> SExpr {
     if expr.as_atom() == Some("_") {
         return SExpr::completion_value_atom(ctx.next_completion_value_id(), expr.span());
     }
-    let SExpr::List { values, span } = expr else {
+    let SExpr::List { values, span, .. } = expr else {
         return expr.clone();
     };
     let Some(head) = values.first().and_then(SExpr::as_atom) else {
@@ -1263,6 +1272,7 @@ fn lower_legacy_catch_binding(expr: &SExpr, ctx: &mut EmitterContext) -> SExpr {
                         let mut mapped = parts.to_vec();
                         mapped[1] = lower_legacy_catch_binding(&parts[1], ctx);
                         SExpr::List {
+                            origin: None,
                             values: mapped,
                             span: member.span(),
                         }
@@ -1277,6 +1287,7 @@ fn lower_legacy_catch_binding(expr: &SExpr, ctx: &mut EmitterContext) -> SExpr {
             };
         }
         return SExpr::List {
+            origin: None,
             values: lowered,
             span: *span,
         };
@@ -1286,6 +1297,7 @@ fn lower_legacy_catch_binding(expr: &SExpr, ctx: &mut EmitterContext) -> SExpr {
             let mut lowered = values.clone();
             lowered[1] = lower_discard_binding_pattern(&values[1], ctx);
             return SExpr::List {
+                origin: None,
                 values: lowered,
                 span: *span,
             };
@@ -1294,6 +1306,7 @@ fn lower_legacy_catch_binding(expr: &SExpr, ctx: &mut EmitterContext) -> SExpr {
             let mut lowered = values.clone();
             lowered[2] = lower_discard_binding_pattern(&values[2], ctx);
             return SExpr::List {
+                origin: None,
                 values: lowered,
                 span: *span,
             };
@@ -1302,6 +1315,7 @@ fn lower_legacy_catch_binding(expr: &SExpr, ctx: &mut EmitterContext) -> SExpr {
             let mut lowered = values.clone();
             lowered[1] = lower_legacy_catch_binding(&values[1], ctx);
             return SExpr::List {
+                origin: None,
                 values: lowered,
                 span: *span,
             };
@@ -1322,11 +1336,13 @@ fn lower_legacy_catch_binding(expr: &SExpr, ctx: &mut EmitterContext) -> SExpr {
             SExpr::List {
                 values: parts,
                 span: part_span,
+                ..
             } if !parts.is_empty() => {
                 if parts.first().and_then(SExpr::as_atom) == Some("spread") && parts.len() >= 2 {
                     let mut mapped = parts.clone();
                     mapped[1] = lower_legacy_catch_binding(&parts[1], ctx);
                     lowered.push(SExpr::List {
+                        origin: None,
                         values: mapped,
                         span: *part_span,
                     });
@@ -1336,6 +1352,7 @@ fn lower_legacy_catch_binding(expr: &SExpr, ctx: &mut EmitterContext) -> SExpr {
                         *value = lower_legacy_catch_binding(value, ctx);
                     }
                     lowered.push(SExpr::List {
+                        origin: None,
                         values: mapped,
                         span: *part_span,
                     });
@@ -1345,6 +1362,7 @@ fn lower_legacy_catch_binding(expr: &SExpr, ctx: &mut EmitterContext) -> SExpr {
         }
     }
     SExpr::List {
+        origin: None,
         values: lowered,
         span: *span,
     }
@@ -1367,6 +1385,7 @@ fn emit_kernel_object(
             .map(|property| emit_kernel_object_property(property, ctx, registry)),
     );
     SExpr::List {
+        origin: None,
         values: emitted,
         span,
     }
@@ -1382,7 +1401,7 @@ fn emit_kernel_object_property(
         ObjectPropertyRole::Shorthand => property.clone(),
         ObjectPropertyRole::Value => emit_in_context(property, ExprContext::Value, ctx, registry),
         ObjectPropertyRole::Pair | ObjectPropertyRole::Dynamic | ObjectPropertyRole::Computed => {
-            let SExpr::List { values, span } = property else {
+            let SExpr::List { values, span, .. } = property else {
                 return property.clone();
             };
             let mut emitted = values.clone();
@@ -1394,7 +1413,7 @@ fn emit_kernel_object_property(
                 }
                 ObjectPropertyRole::Computed => {
                     if let Some((mut marker, marker_span)) = emitted.first().and_then(|item| {
-                        if let SExpr::List { values, span } = item {
+                        if let SExpr::List { values, span, .. } = item {
                             Some((values.clone(), *span))
                         } else {
                             None
@@ -1404,6 +1423,7 @@ fn emit_kernel_object_property(
                             *key = emit_in_context(key, ExprContext::Value, ctx, registry);
                         }
                         emitted[0] = SExpr::List {
+                            origin: None,
                             values: marker,
                             span: marker_span,
                         };
@@ -1417,6 +1437,7 @@ fn emit_kernel_object_property(
                 *value = emit_in_context(value, ExprContext::Value, ctx, registry);
             }
             SExpr::List {
+                origin: None,
                 values: emitted,
                 span: *span,
             }
@@ -1447,6 +1468,7 @@ fn emit_switch_children(
             let SExpr::List {
                 values: clause_values,
                 span: clause_span,
+                ..
             } = clause
             else {
                 // The writer ignores non-list clauses; retain them unchanged.
@@ -1473,6 +1495,7 @@ fn emit_switch_children(
             emitted_clause.extend(emit_body(&clause_values[1..], ctx, registry));
             ctx.expr_context = saved_context;
             emitted.push(SExpr::List {
+                origin: None,
                 values: emitted_clause,
                 span: *clause_span,
             });
@@ -1480,6 +1503,7 @@ fn emit_switch_children(
     }
 
     SExpr::List {
+        origin: None,
         values: emitted,
         span,
     }
@@ -1510,6 +1534,7 @@ fn direct_assignment_request(expr: &SExpr) -> Option<DirectAssignmentRequest> {
             return None;
         };
         let target = SExpr::List {
+            origin: None,
             values: vec![atom("get"), obj, key],
             span: expr.span(),
         };
@@ -1666,6 +1691,7 @@ fn preserve_anonymous_name(value: SExpr) -> SExpr {
     }
     let span = value.span();
     SExpr::List {
+        origin: None,
         values: vec![
             atom("?"),
             bool_lit(true),
@@ -1792,6 +1818,7 @@ fn emit_direct_assignment_write(
                 direct_write_value_plan(value, ctx, registry);
             if prefix.is_empty() {
                 return Some(DirectTailResult::Value(SExpr::List {
+                    origin: None,
                     values: vec![
                         atom(match operator {
                             DirectWriteOperator::Assign => "=",
@@ -1829,6 +1856,7 @@ fn emit_direct_assignment_write(
                 || !key_plan.prefix.is_empty()
                 || !value_prefix.is_empty();
             let normal_target = SExpr::List {
+                origin: None,
                 values: vec![
                     get_head,
                     receiver_plan.value.clone(),
@@ -1838,6 +1866,7 @@ fn emit_direct_assignment_write(
             };
             if !lifted {
                 return Some(DirectTailResult::Value(SExpr::List {
+                    origin: None,
                     values: vec![
                         atom(match operator {
                             DirectWriteOperator::Assign => "=",
@@ -1876,6 +1905,7 @@ fn emit_direct_assignment_write(
                     let old_temp =
                         SExpr::completion_value_atom(ctx.next_completion_value_id(), member_span);
                     let old_value = SExpr::List {
+                        origin: None,
                         values: vec![atom("get"), receiver_temp.clone(), key_temp.clone()],
                         span: member_span,
                     };
@@ -1890,6 +1920,7 @@ fn emit_direct_assignment_write(
 
             statements.extend(value_prefix);
             let write_target = SExpr::List {
+                origin: None,
                 values: vec![atom("get"), receiver_temp, key_temp],
                 span: member_span,
             };
@@ -1920,6 +1951,7 @@ fn direct_write_statements(
         None => value,
     };
     let assignment = SExpr::List {
+        origin: None,
         values: vec![
             atom(match operator {
                 DirectWriteOperator::Assign => "=",
@@ -2022,6 +2054,7 @@ fn direct_call_argument_plan(
     let operand = normalized_values[1].clone();
     let (prefix, operand) = emit_direct_header_value(&operand, ctx, registry);
     let value = SExpr::List {
+        origin: None,
         values: vec![spread_head, operand.clone()],
         span: expr.span(),
     };
@@ -2251,6 +2284,7 @@ fn member_invocation_statements(
         atom("const"),
         callable_temp.clone(),
         SExpr::List {
+            origin: None,
             values: vec![atom("get"), receiver_temp.clone(), plan.key],
             span: plan.member_span,
         },
@@ -2277,6 +2311,7 @@ fn member_invocation_statements(
     let mut callable_reference = callable_temp;
     callable_reference.mark_host_invocation();
     let invocation = SExpr::List {
+        origin: None,
         values: vec![callable_reference, receiver_temp, argv],
         span: plan.call_span,
     };
@@ -2309,6 +2344,7 @@ fn lexical_spread_invocation_statements(
     let mut callable_reference = callee;
     callable_reference.mark_host_invocation();
     let invocation = SExpr::List {
+        origin: None,
         values: vec![callable_reference, receiver, argv],
         span,
     };
@@ -2331,6 +2367,7 @@ fn emit_direct_computed_member_call(
         Ok(Some(parts)) => parts,
         Ok(None) => {
             return DirectTailResult::Value(SExpr::List {
+                origin: None,
                 values: std::iter::once(head.clone())
                     .chain(args.iter().cloned())
                     .collect(),
@@ -2368,10 +2405,12 @@ fn emit_direct_computed_member_call(
             ]));
             statements.extend(reference.key_prefix);
             let member = SExpr::List {
+                origin: None,
                 values: vec![reference.get_head, receiver_temp, reference.key],
                 span: reference.member_span,
             };
             let call = SExpr::List {
+                origin: None,
                 values: std::iter::once(member).chain(arguments).collect(),
                 span,
             };
@@ -2382,7 +2421,9 @@ fn emit_direct_computed_member_call(
             DirectTailResult::Statements(statements)
         }
         OrderedCallPlan::Unlifted(arguments) => DirectTailResult::Value(SExpr::List {
+            origin: None,
             values: std::iter::once(SExpr::List {
+                origin: None,
                 values: vec![reference.get_head, reference.receiver, reference.key],
                 span: reference.member_span,
             })
@@ -2444,6 +2485,7 @@ fn emit_direct_lexical_call(
     let (mut statements, values) = match plan_ordered_call_arguments(plans, false, ctx) {
         OrderedCallPlan::Unlifted(values) => {
             return DirectTailResult::Value(SExpr::List {
+                origin: None,
                 values: std::iter::once(head.clone()).chain(values).collect(),
                 span,
             });
@@ -2463,6 +2505,7 @@ fn emit_direct_lexical_call(
     statements.insert(0, list(vec![atom("const"), callee.clone(), head.clone()]));
 
     let call = SExpr::List {
+        origin: None,
         values: std::iter::once(callee).chain(values).collect(),
         span,
     };
@@ -2485,6 +2528,7 @@ fn emit_direct_member_call(
 ) -> DirectTailResult {
     let Some((base, property)) = direct_member_call_parts(head) else {
         return DirectTailResult::Value(SExpr::List {
+            origin: None,
             values: std::iter::once(head.clone())
                 .chain(args.iter().cloned())
                 .collect(),
@@ -2497,6 +2541,7 @@ fn emit_direct_member_call(
     let arguments = match plan_ordered_call_arguments(plans, false, ctx) {
         OrderedCallPlan::Unlifted(values) => {
             return DirectTailResult::Value(SExpr::List {
+                origin: None,
                 values: std::iter::once(head.clone()).chain(values).collect(),
                 span,
             });
@@ -2654,6 +2699,7 @@ fn emit_direct_if_statement(
     }
     if prefix.is_empty() {
         return SExpr::List {
+            origin: None,
             values: statement,
             span,
         };
@@ -2661,6 +2707,7 @@ fn emit_direct_if_statement(
     let mut block = vec![atom("block")];
     block.extend(prefix);
     block.push(SExpr::List {
+        origin: None,
         values: statement,
         span,
     });
@@ -3298,7 +3345,7 @@ fn emit_returns_mismatch_error(
 }
 
 fn convert_to_expression(expr: SExpr, ctx: &mut EmitterContext, origin: Span) -> SExpr {
-    if let SExpr::List { values, span } = &expr
+    if let SExpr::List { values, span, .. } = &expr
         && !values.is_empty()
         && values[0].as_atom() == Some("if")
     // A6-exempt: `if` is reserved (never bound); transforms an already-identified if-form (DD-50)
@@ -3502,7 +3549,7 @@ fn lower_discard_binding_pattern(expr: &SExpr, ctx: &mut EmitterContext) -> SExp
         SExpr::Atom(_) if expr.as_atom() == Some("_") => {
             SExpr::completion_value_atom(ctx.next_completion_value_id(), expr.span())
         }
-        SExpr::List { values, span }
+        SExpr::List { values, span, .. }
             if matches!(
                 values.first().and_then(SExpr::as_atom),
                 Some("default" | "rest" | "spread")
@@ -3511,11 +3558,12 @@ fn lower_discard_binding_pattern(expr: &SExpr, ctx: &mut EmitterContext) -> SExp
             let mut lowered = values.clone();
             lowered[1] = lower_discard_binding_pattern(&values[1], ctx);
             SExpr::List {
+                origin: None,
                 values: lowered,
                 span: *span,
             }
         }
-        SExpr::List { values, span }
+        SExpr::List { values, span, .. }
             if values.first().and_then(SExpr::as_atom) == Some("object") =>
         {
             let mut lowered = Vec::with_capacity(values.len());
@@ -3532,6 +3580,7 @@ fn lower_discard_binding_pattern(expr: &SExpr, ctx: &mut EmitterContext) -> SExp
                     SExpr::List {
                         values: parts,
                         span: part_span,
+                        ..
                     } if !parts.is_empty() => match parts[0].as_atom() {
                         Some("default") if parts.len() >= 3 => {
                             if parts[1].as_atom() == Some("_") {
@@ -3550,6 +3599,7 @@ fn lower_discard_binding_pattern(expr: &SExpr, ctx: &mut EmitterContext) -> SExp
                             let mut mapped = parts.clone();
                             mapped[1] = lower_discard_binding_pattern(&parts[1], ctx);
                             lowered.push(SExpr::List {
+                                origin: None,
                                 values: mapped,
                                 span: *part_span,
                             });
@@ -3558,6 +3608,7 @@ fn lower_discard_binding_pattern(expr: &SExpr, ctx: &mut EmitterContext) -> SExp
                             let mut mapped = parts.clone();
                             mapped[2] = lower_discard_binding_pattern(&parts[2], ctx);
                             lowered.push(SExpr::List {
+                                origin: None,
                                 values: mapped,
                                 span: *part_span,
                             });
@@ -3566,6 +3617,7 @@ fn lower_discard_binding_pattern(expr: &SExpr, ctx: &mut EmitterContext) -> SExp
                             let mut mapped = parts.clone();
                             mapped[1] = lower_discard_binding_pattern(&parts[1], ctx);
                             lowered.push(SExpr::List {
+                                origin: None,
                                 values: mapped,
                                 span: *part_span,
                             });
@@ -3576,11 +3628,12 @@ fn lower_discard_binding_pattern(expr: &SExpr, ctx: &mut EmitterContext) -> SExp
                 }
             }
             SExpr::List {
+                origin: None,
                 values: lowered,
                 span: *span,
             }
         }
-        SExpr::List { values, span }
+        SExpr::List { values, span, .. }
             if values.first().and_then(SExpr::as_atom) == Some("array") =>
         {
             let mut lowered = Vec::with_capacity(values.len());
@@ -3590,11 +3643,13 @@ fn lower_discard_binding_pattern(expr: &SExpr, ctx: &mut EmitterContext) -> SExp
                     SExpr::List {
                         values: parts,
                         span: part_span,
+                        ..
                     } if !parts.is_empty() => match parts[0].as_atom() {
                         Some("default" | "rest" | "spread") if parts.len() >= 2 => {
                             let mut mapped = parts.clone();
                             mapped[1] = lower_discard_binding_pattern(&parts[1], ctx);
                             lowered.push(SExpr::List {
+                                origin: None,
                                 values: mapped,
                                 span: *part_span,
                             });
@@ -3603,6 +3658,7 @@ fn lower_discard_binding_pattern(expr: &SExpr, ctx: &mut EmitterContext) -> SExp
                             let mut mapped = parts.clone();
                             mapped[2] = lower_discard_binding_pattern(&parts[2], ctx);
                             lowered.push(SExpr::List {
+                                origin: None,
                                 values: mapped,
                                 span: *part_span,
                             });
@@ -3617,6 +3673,7 @@ fn lower_discard_binding_pattern(expr: &SExpr, ctx: &mut EmitterContext) -> SExp
                 }
             }
             SExpr::List {
+                origin: None,
                 values: lowered,
                 span: *span,
             }
@@ -5210,6 +5267,7 @@ fn stage_ordinary_callable(
                 vec![atom("block")]
             };
             *site = SExpr::List {
+                origin: None,
                 values: replacement_values,
                 span,
             };
@@ -6867,12 +6925,16 @@ fn stage_generator_live_callable(
         list([vec![atom("block")], initializers].concat()),
     ])]);
     let initialize_call = if argument_snapshot.is_some() {
-        let SExpr::List { values, span } = initialize else {
+        let SExpr::List { values, span, .. } = initialize else {
             unreachable!("generated initializer call is a list")
         };
         let mut call = values;
         call.push(atom("arguments"));
-        SExpr::List { values: call, span }
+        SExpr::List {
+            origin: None,
+            values: call,
+            span,
+        }
     } else {
         initialize
     };
@@ -7477,7 +7539,7 @@ fn instrument_yields(
     ctx: &mut EmitterContext,
 ) -> SExpr {
     match expr {
-        SExpr::List { values, span } if !values.is_empty() => {
+        SExpr::List { values, span, .. } if !values.is_empty() => {
             // DD-61 §A6: a bound `yield` head is a call, not the yield form.
             let head = values[0].as_form_head();
 
@@ -7502,11 +7564,13 @@ fn instrument_yields(
                         list(vec![atom("return"), atom(&var_name)]),
                     ])]);
                     return SExpr::List {
+                        origin: None,
                         values: vec![atom("yield"), iife],
                         span: *span,
                     };
                 }
                 return SExpr::List {
+                    origin: None,
                     values: vec![atom("yield"), inner],
                     span: *span,
                 };
@@ -7523,6 +7587,7 @@ fn instrument_yields(
                 .map(|v| instrument_yields(v, yields_annotation, func_name, ctx))
                 .collect();
             SExpr::List {
+                origin: None,
                 values: new_values,
                 span: *span,
             }
@@ -8892,15 +8957,18 @@ mod tests {
         );
         let marker = atom("default").with_name_res(NameRes::BindingRef);
         let clause = SExpr::List {
+            origin: None,
             values: vec![marker, list(vec![atom("break")])],
             span: source_span,
         };
         let empty = SExpr::List {
+            origin: None,
             values: Vec::new(),
             span: source_span,
         };
         let nonlist = atom("ignored");
         let switch = SExpr::List {
+            origin: None,
             values: vec![atom("switch"), num(1.0), clause, empty, nonlist],
             span: source_span,
         };

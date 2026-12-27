@@ -7,6 +7,7 @@ import { prepareImportedExpansion } from "./expander-core.js";
 import { closureInputs, rebuildProducerForest, sameData } from "./producer-build.js";
 import { decodeIdentifierEscapes, toJsIdentifier } from "./identifier.js";
 import { surfaceGraph, importedOwners, importedCallables } from "./checked-imports.js";
+import { validateImportGroups } from "./import-groups.js";
 
 const fail = (message) => { throw new TypeError("modules: " + message); };
 const physical = (name) => decodeIdentifierEscapes(toJsIdentifier(name));
@@ -62,6 +63,7 @@ function edgesFor(source, input) {
     }
     if (name === "export" && form.values[1]?.type === "string") fail("unsupported direct reexport");
     if (name === "import") {
+      validateImportGroups(form);
       const [, path, specs] = form.values;
       const s = path?.value;
       if (path?.type !== "string" || typeof s !== "string" ||

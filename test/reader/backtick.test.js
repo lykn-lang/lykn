@@ -3,7 +3,7 @@ import { read } from "lang/reader.js";
 
 Deno.test("backtick: wraps atom in quasiquote", () => {
   assertEquals(read("`foo"), [
-    { type: 'list', values: [{ type: 'atom', value: 'quasiquote' }, { type: 'atom', value: 'foo' }] }
+    { type: 'list', origin: 'quasiquote', values: [{ type: 'atom', value: 'quasiquote' }, { type: 'atom', value: 'foo' }] }
   ]);
 });
 
@@ -29,19 +29,19 @@ Deno.test("backtick: wraps string", () => {
 
 Deno.test("comma: wraps atom in unquote", () => {
   assertEquals(read(",x"), [
-    { type: 'list', values: [{ type: 'atom', value: 'unquote' }, { type: 'atom', value: 'x' }] }
+    { type: 'list', origin: 'unquote', values: [{ type: 'atom', value: 'unquote' }, { type: 'atom', value: 'x' }] }
   ]);
 });
 
 Deno.test("comma-at: wraps atom in unquote-splicing", () => {
   assertEquals(read(",@xs"), [
-    { type: 'list', values: [{ type: 'atom', value: 'unquote-splicing' }, { type: 'atom', value: 'xs' }] }
+    { type: 'list', origin: 'unquote-splicing', values: [{ type: 'atom', value: 'unquote-splicing' }, { type: 'atom', value: 'xs' }] }
   ]);
 });
 
 Deno.test("quote: wraps atom in quote", () => {
   assertEquals(read("'foo"), [
-    { type: 'list', values: [{ type: 'atom', value: 'quote' }, { type: 'atom', value: 'foo' }] }
+    { type: 'list', origin: 'quote', values: [{ type: 'atom', value: 'quote' }, { type: 'atom', value: 'foo' }] }
   ]);
 });
 

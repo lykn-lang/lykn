@@ -1,3 +1,5 @@
+import { validateImportGroups } from "./import-groups.js";
+
 /** The kernel escape dispatches to the same static module forms. */
 export function sourceModuleHead(form) {
   const head = form?.type === "list" ? form.values[0] : null;
@@ -26,6 +28,7 @@ export function validateImportRoutes(forms, graph) {
 export function importedTypeBindings(form, graph) {
   if (!graph || sourceModuleHead(form) !== "import" ||
       form.values[1]?.type !== "string") return [];
+  validateImportGroups(form);
   const specifier = form.values[1].value;
   const specs = form.values[2]?.type === "list" ? form.values[2] : form.values[3];
   if (specs?.type !== "list") return [];

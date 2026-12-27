@@ -281,7 +281,7 @@ fn data_binding_needs_layout(
 }
 
 fn needs_layout_correction(expr: &SExpr, view: &SourceView, source: &str) -> bool {
-    let SExpr::List { values, span } = expr else {
+    let SExpr::List { values, span, .. } = expr else {
         return false;
     };
     if let Some(binding) = data_binding(values, view, source)
@@ -405,7 +405,7 @@ fn render_source_expr_at_limit(
     width: usize,
     column: usize,
 ) -> Result<String, LyknError> {
-    if let SExpr::List { values, span } = expr {
+    if let SExpr::List { values, span, .. } = expr {
         let (start, end) = span_range(*span, view).ok_or_else(|| LyknError::Read {
             message: "formatter could not map a parsed list to source bytes".into(),
             location: span.start,
@@ -613,7 +613,7 @@ fn render_data_binding(
 }
 
 fn render_compact_expr(expr: &SExpr, view: &SourceView, source: &str) -> Result<String, LyknError> {
-    if let SExpr::List { values, span } = expr {
+    if let SExpr::List { values, span, .. } = expr {
         let (start, end) = span_range(*span, view).ok_or_else(|| LyknError::Read {
             message: "formatter could not map a compact list to source bytes".into(),
             location: span.start,
@@ -654,7 +654,7 @@ fn render_overwide_children_in_place(
     width: usize,
     column: usize,
 ) -> Result<Option<String>, LyknError> {
-    let SExpr::List { values, span } = expr else {
+    let SExpr::List { values, span, .. } = expr else {
         return Ok(None);
     };
     let Some((form_start, form_end)) = span_range(*span, view) else {
@@ -785,7 +785,7 @@ fn render_function(
     width: usize,
     column: usize,
 ) -> Result<String, LyknError> {
-    let SExpr::List { values, span } = expr else {
+    let SExpr::List { values, span, .. } = expr else {
         return Err(LyknError::Read {
             message: "formatter expected a function list".into(),
             location: expr.span().start,
@@ -1042,6 +1042,7 @@ mod tests {
 
     fn list(vals: Vec<SExpr>) -> SExpr {
         SExpr::List {
+            origin: None,
             values: vals,
             span: s(),
         }
