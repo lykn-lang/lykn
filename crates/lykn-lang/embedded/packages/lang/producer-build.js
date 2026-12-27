@@ -44,11 +44,14 @@ function optionsFor(input) {
     ...(Object.hasOwn(o, "profile") ? { profile } : {}), ...(o.owner ? { owner: o.owner } : {}) });
 }
 
-// Admit only direct type declarations and explicit type exports.
-// No imports, macro definitions or calls, executable expressions or kernel escapes.
+// Admit direct declarations and explicit exports. Function bodies and mapping
+// signatures are checked by the ordinary parametric checker before publication.
 function admit(forms, options) {
   const owners = new Map();
+  const functions = new Set();
   const exported = new Set();
+  const typedExports = new Set();
+  const callableExports = new Set();
   const fields = [];
   for (const form of forms) {
     if (head(form, "type")) {
@@ -76,17 +79,26 @@ function admit(forms, options) {
           fields.push([type, slots]);
         }
       }
+    } else if (head(form, "func")) {
+      const h = form.values[1];
+      const name = h?.type === "list" ? h.values[0] : null;
+      if (!atom(name) || h.values.length < 2 || functions.has(name.value)) fail("expected a unique direct generic function");
+      functions.add(name.value);
     } else if (head(form, "exports")) {
       if (form.values.length < 2) fail("expected an explicit type export");
       for (const item of form.values.slice(1)) {
-        if (!head(item, "type") || item.values.length !== 2 || !atom(item.values[1]) ||
-            exported.has(item.values[1].value)) fail("expected unique explicit type exports");
-        exported.add(item.values[1].value);
+        const typed = head(item, "type") && item.values.length === 2;
+        const name = typed ? item.values[1] : item;
+        if (!atom(name) || exported.has(name.value)) fail("expected unique explicit type or callable exports");
+        exported.add(name.value);
+        (typed ? typedExports : callableExports).add(name.value);
       }
     } else fail("only direct type declarations and explicit type exports are supported");
   }
   if (!owners.size || !exported.size) fail("a producer needs a type and an explicit type export");
-  for (const name of exported) if (!owners.has(name)) fail("unknown exported type " + name);
+  for (const name of exported) if (!owners.has(name) && !functions.has(name)) fail("unknown export " + name);
+  for (const name of typedExports) if (!owners.has(name)) fail("expected unique explicit type exports");
+  for (const name of callableExports) if (!functions.has(name)) fail("expected unique explicit type exports or callable exports");
   function checkType(node, slots) {
     if (node?.type === "keyword") {
       if (!builtins.has(node.value) && !slots.has(node.value) && !owners.has(node.value)) {
@@ -131,7 +143,7 @@ function preserveApplicationGuards(types) {
   }
 }
 
-function interfaceFor(moduleId, owners, types) {
+function interfaceFor(moduleId, owners, types, forms) {
   const ref = (name) => ({ moduleId, declarationId: name });
   const names = new Set(owners.map((owner) => owner.name));
   function wireType(type, scope) {
@@ -168,13 +180,52 @@ function interfaceFor(moduleId, owners, types) {
   });
   const exports = owners.filter((owner) => owner.abi).map((owner) =>
     ({ name: owner.name, ownerRef: ref(owner.name), ...owner.abi }));
+  const callables = [];
+  const functions = forms.filter((form) => head(form, "func"));
+  const publicNames = new Set(forms.filter((form) => head(form, "exports"))
+    .flatMap((form) => form.values.slice(1).filter((n) => n.type === "atom").map((n) => n.value)));
+  for (const form of functions) {
+    const h = form.values[1];
+    const name = (h?.type === "list" ? h.values[0] : h)?.value;
+    // Private helpers were checked during expansion. Their signatures are
+    // unnecessary at the module boundary.
+    if (!publicNames.has(name)) continue;
+    const slots = new Map((h?.type === "list" ? h.values.slice(1) : [])
+      .map((p, i) => [p.value, i]));
+    const clauses = new Map();
+    for (let i = 2; i < form.values.length; i += 2) clauses.set(form.values[i]?.value, form.values[i + 1]);
+    function type(t) {
+      if (t?.type === "keyword") {
+        if (slots.has(t.value)) return { kind: "param", binderId: slots.get(t.value) };
+        if (builtins.has(t.value)) return { kind: "builtin", keyword: t.value };
+        if (names.has(t.value)) return { kind: "owner", ownerRef: ref(t.value), arguments: [] };
+      }
+      if (t?.type === "list" && t.values[0]?.type === "keyword") {
+        const base = t.values[0].value;
+        if (base === "function" && t.values.length === 3 && t.values[1]?.type === "list") {
+          return { kind: "function", parameters: t.values[1].values.map(type), result: type(t.values[2]) };
+        }
+        if (names.has(base)) return { kind: "owner", ownerRef: ref(base), arguments: t.values.slice(1).map(type) };
+      }
+      fail("unsupported callable signature type");
+    }
+    const args = clauses.get("args");
+    if (args?.type !== "list" || args.values.length % 2 || !clauses.has("returns")) fail("invalid callable signature");
+    const parameters = [];
+    for (let i = 0; i < args.values.length; i += 2) parameters.push(type(args.values[i]));
+    const callableRef = ref(name);
+    callables.push({ callableRef, name, parameters: [...slots].map(([name, binderId]) => ({ name, binderId })),
+      signature: { kind: "function", parameters, result: type(clauses.get("returns")) } });
+    exports.push({ name, callableRef, valueExport: physical(name) });
+  }
   return { schema: "lykn.type-interfaces", version: 2, currentModuleId: moduleId,
-    modules: [{ moduleId, imports: [], typeDefinitions, callables: [], exports }] };
+    modules: [{ moduleId, imports: [], typeDefinitions, callables, exports }] };
 }
 
 function checkEmittedExports(typeInterfaces, forms) {
   const expected = typeInterfaces.modules[0].exports.flatMap((item) =>
-    [item.namespaceExport, item.ownerTokenExport, ...Object.values(item.caseExports)]);
+    item.callableRef ? [item.valueExport] :
+      [item.namespaceExport, item.ownerTokenExport, ...Object.values(item.caseExports)]);
   const actual = [];
   for (const form of forms) {
     if (!head(form, "export")) continue;
@@ -513,7 +564,7 @@ export function createProducerCompiler() {
       });
       const unit = prepareProducerExpansion(forms, { strict: true, ...selection }, collect);
       const javascript = compile(unit.result);
-      const typeInterfaces = interfaceFor(options.moduleId, owners, unit.typeContext.parametricTypes);
+      const typeInterfaces = interfaceFor(options.moduleId, owners, unit.typeContext.parametricTypes, forms);
       readTypeInterfaces(typeInterfaces, options.moduleId);
       checkEmittedExports(typeInterfaces, unit.result);
       freezeData(typeInterfaces);

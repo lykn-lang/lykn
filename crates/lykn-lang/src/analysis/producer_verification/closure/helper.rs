@@ -383,7 +383,7 @@ pub(super) fn build(
         true,
         None,
         false,
-        InterfaceMode::Resolved(&lowering, graph, None),
+        InterfaceMode::Resolved(&lowering, graph, None, None),
     )
     .map_err(|e| e.to_string())?;
     let kernel = crate::emitter::emit(&analyzed, unit.options.assertions == Assertions::Stripped)

@@ -47,6 +47,17 @@ pub struct ClosureBuild {
     issuer: Arc<()>,
     inputs: ClosureInputs,
     products: Vec<ClosureProduct>,
+    operations:
+        BTreeMap<crate::type_interfaces::OwnerRef, crate::type_interfaces::versioned::CallableRef>,
+}
+
+pub(crate) struct VerifiedClosure<'a> {
+    pub(crate) units: &'a [ClosureUnit],
+    pub(crate) products: &'a [ClosureProduct],
+    pub(crate) operations: &'a BTreeMap<
+        crate::type_interfaces::OwnerRef,
+        crate::type_interfaces::versioned::CallableRef,
+    >,
 }
 
 impl ClosureBuild {
@@ -56,12 +67,16 @@ impl ClosureBuild {
 }
 
 impl ProducerCompiler {
-    pub(crate) fn verified_products<'a>(
+    pub(crate) fn verified_closure<'a>(
         &self,
         build: &'a ClosureBuild,
-    ) -> Result<&'a [ClosureProduct], String> {
+    ) -> Result<VerifiedClosure<'a>, String> {
         self.verify_closure(build, &build.inputs, &build.products)?;
-        Ok(&build.products)
+        Ok(VerifiedClosure {
+            units: &build.inputs.units,
+            products: &build.products,
+            operations: &build.operations,
+        })
     }
 }
 
@@ -107,7 +122,10 @@ fn source_kind(source: &str) -> Result<SourceKind, String> {
                 .and_then(SExpr::as_form_head)
         })
         .collect::<Vec<_>>();
-    if heads.iter().all(|h| matches!(h, Some("type" | "exports"))) && heads.contains(&Some("type"))
+    if heads
+        .iter()
+        .all(|h| matches!(h, Some("type" | "func" | "exports")))
+        && heads.contains(&Some("type"))
     {
         return Ok(SourceKind::Definition);
     }
@@ -388,6 +406,10 @@ impl ProducerCompiler {
             issuer: self.issuer.clone(),
             inputs: inputs.clone(),
             products,
+            operations: definitions
+                .values()
+                .flat_map(|build| build.operations.clone())
+                .collect(),
         })
     }
 
@@ -488,11 +510,19 @@ fn resolve_binding(
             SourceKind::Definition => {
                 let graph = InterfaceGraph::from_json(&graph.definitions[&id].wire)
                     .map_err(|e| e.to_string())?;
-                let BoundaryExport::Owner(export) = graph
+                let export = graph
                     .module_export(&id, &name)
-                    .map_err(|e| format!("module {id:?} export {name:?}: {e}"))?
-                else {
-                    return Err(format!("unsupported callable export {name:?}"));
+                    .map_err(|e| format!("module {id:?} export {name:?}: {e}"))?;
+                let export = match export {
+                    BoundaryExport::Owner(export) => export,
+                    BoundaryExport::Callable(export) => {
+                        let mut result = export.clone();
+                        if let Some(alias) = aliases.first() {
+                            result.name = alias.clone();
+                            result.value_export = to_js_identifier(alias);
+                        }
+                        return Ok(ResolvedBinding::Callable(result));
+                    }
                 };
                 let owner = graph
                     .owner(&export.owner_ref)
@@ -683,6 +713,428 @@ mod tests {
         (exports issue)
     "#;
     const SHOP: &str = r#"(import "./helper.js" ((alias issue sell))) (exports sell)"#;
+
+    const OPTION: &str = r#"
+        (type (Option T) :constructors ((Some :T value) None)
+          :implements ((>>= and-then)))
+        (func (and-then A B)
+          :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+          :returns (:Option :B)
+          :body (match option ((Option:Some value) (next value))
+                              (Option:None Option:None)))
+        (exports (type Option) and-then)
+    "#;
+
+    fn composition_fixture() -> ClosureInputs {
+        let mut inputs = ClosureInputs {
+            current_module_id: "barrel".into(),
+            units: vec![
+                unit(
+                    "barrel",
+                    r#"(import "./option.js" ((alias Option Maybe) (alias and-then chain)))
+                    (exports Maybe chain)"#,
+                    &[("./option.js", "option")],
+                    false,
+                ),
+                unit("option", OPTION, &[], false),
+            ],
+        };
+        inputs.units[1].options.profile = Profile::Default;
+        inputs
+    }
+
+    #[test]
+    fn imported_owner_requires_its_explicit_rebuilt_implementation() {
+        let compiler = ProducerCompiler::new();
+        let mut inputs = composition_fixture();
+        inputs.units.push(unit("twin", OPTION, &[], false));
+        inputs.units.last_mut().unwrap().options.profile = Profile::Default;
+        inputs.current_module_id = "root".into();
+        inputs.units.push(unit(
+            "root",
+            r#"
+            (import "./barrel.js" (Maybe chain))
+            (import "./option.js" ((alias Option Direct) (alias and-then direct-chain)))
+            (import "./twin.js" ((alias Option Twin) (alias and-then twin-chain)))
+            (exports Maybe chain Direct direct-chain Twin twin-chain)
+        "#,
+            &[
+                ("./barrel.js", "barrel"),
+                ("./option.js", "option"),
+                ("./twin.js", "twin"),
+            ],
+            false,
+        ));
+        let build = compiler
+            .build_closure(&inputs)
+            .expect("checked composition producers");
+        let edges = [ClosureEdge {
+            specifier: "./root.js".into(),
+            target_module_id: "root".into(),
+        }];
+        let source = r#"
+          (import "@lykn/fp" ((alias >>= join) (alias >=> chain-fn)))
+          (import "./root.js" (Maybe chain (alias direct-chain same) Twin twin-chain))
+          (bind (:Maybe :number) input (Maybe:Some 3))
+          (bind (:function (:number) (:Maybe :string)) show
+            (fn (:number n) (Maybe:Some (template "n=" n))))
+          (bind (:Maybe :string) result (join input show))
+          (bind (:function (:number) (:Maybe :string)) saved
+            (chain-fn (fn (:number n) (Maybe:Some n)) show))
+          (bind (:Maybe :string) other (saved 5))
+          (bind (:Maybe :string) explicit (same input show))
+        "#;
+        let analyze = |source: &str| {
+            crate::analysis::analyze_resolved_consumer(
+                &compiler,
+                source,
+                "consumer",
+                &edges,
+                std::slice::from_ref(&build),
+            )
+        };
+        let analyzed = analyze(source).expect("renamed canonical implementation");
+        for stripped in [false, true] {
+            let kernel = crate::emitter::emit(&analyzed, stripped).unwrap();
+            let js = crate::codegen::emit_module_js(&kernel).unwrap();
+            assert!(js.contains("fp_implementation") && !js.contains("@lykn/fp"));
+        }
+        assert!(
+            analyze(
+                &source
+                    .replace("(alias direct-chain same)", "(alias twin-chain same)")
+                    .replace("(same input show)", "(join input show)")
+            )
+            .is_ok()
+        );
+        let no_impl = source
+            .replace("(alias direct-chain same)", "(alias twin-chain same)")
+            .replace(
+                "chain (alias direct-chain same) Twin twin-chain",
+                "twin-chain (alias chain ignored) Twin",
+            );
+        assert!(analyze(&no_impl).is_err());
+        let wrong = source
+            .replace("(alias direct-chain same)", "(alias twin-chain same)")
+            .replace(
+                "chain (alias twin-chain same) Twin twin-chain",
+                "(alias twin-chain same) Twin",
+            );
+        assert!(analyze(&wrong).is_err());
+        let bad = source.replace("(join input show)", "(join input input)");
+        assert!(analyze(&bad).is_err());
+        let bad = source.replace("(join input show)", "(join (Twin:Some 3) show)");
+        assert!(analyze(&bad).is_err());
+        let mut changed = inputs.clone();
+        changed.units[1].source.push(' ');
+        assert!(
+            compiler
+                .verify_closure(&build, &changed, build.products())
+                .is_err()
+        );
+        assert!(ProducerCompiler::new().verified_closure(&build).is_err());
+    }
+
+    #[test]
+    fn imported_generic_stage_specializes_in_direct_and_saved_composition() {
+        let compiler = ProducerCompiler::new();
+        let mut inputs = composition_fixture();
+        inputs.current_module_id = "steps".into();
+        inputs.units.remove(0);
+        inputs.units.push(unit(
+            "steps",
+            r#"
+          (import "./option.js" (Option))
+          (func (wrap T) :args (:T value) :returns (:Option :T) :body (Option:Some value))
+          (exports wrap)
+        "#,
+            &[("./option.js", "option")],
+            false,
+        ));
+        let build = compiler
+            .build_closure(&inputs)
+            .expect("generic stage producer");
+        let edges = [
+            ClosureEdge {
+                specifier: "./option.js".into(),
+                target_module_id: "option".into(),
+            },
+            ClosureEdge {
+                specifier: "./steps.js".into(),
+                target_module_id: "steps".into(),
+            },
+        ];
+        let source = r#"
+          (import "@lykn/fp" (>>= >=> >>>))
+          (import "./option.js" (Option and-then))
+          (import "./steps.js" ((alias wrap stage)))
+          (bind (:function (:number) (:Option :string)) show
+            (fn (:number n) (Option:Some (template "n=" n))))
+          (bind (:Option :number) input (Option:Some 4))
+          (bind (:Option :number) direct (>>= input stage))
+          (bind (:function (:number) (:Option :string)) saved (>=> stage show))
+          (bind (:Option :string) result (saved 5))
+          (bind (:function (:number) (:Option :number)) forward
+            (>>> (fn (:number n) (+ n 1)) stage))
+          (bind (:Option :number) forwarded (forward 4))
+          (bind (:function ((:Option :number)) (:Option :string)) label
+            (fn ((:Option :number) box) (Option:Some "kept")))
+          (bind composed (>>> stage label))
+          (bind (:Option :string) kept (composed 5))
+        "#;
+        let analyze = |source: &str| {
+            crate::analysis::analyze_resolved_consumer(
+                &compiler,
+                source,
+                "consumer",
+                &edges,
+                std::slice::from_ref(&build),
+            )
+        };
+        let analyzed = analyze(source).expect("contextual generic stage");
+        for stripped in [false, true] {
+            let kernel = crate::emitter::emit(&analyzed, stripped).unwrap();
+            let js = crate::codegen::emit_module_js(&kernel).unwrap();
+            assert!(js.contains("fp_implementation") && !js.contains("@lykn/fp"));
+        }
+        assert!(
+            analyze(&source.replace("(:Option :string)) show", "(:Option :boolean)) show"))
+                .is_err()
+        );
+        assert!(
+            analyze(&source.replace(
+                "(>=> stage show)",
+                "(>=> stage (fn (:string s) (Option:Some s)))"
+            ))
+            .is_err()
+        );
+        assert!(
+            analyze(&source.replace("(:Option :number) direct", "(:Option :string) direct"))
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn import_labels_are_not_intrinsic_references_and_monomorphic_helpers_export() {
+        let compiler = ProducerCompiler::new();
+        let mut inputs = composition_fixture();
+        inputs.units.remove(0);
+        inputs.current_module_id = "format".into();
+        inputs.units.push(unit(
+            "format",
+            r#"
+          (import "./option.js" (Option))
+          (func format :args (:number n) :returns (:Option :string)
+            :body (Option:Some "formatted"))
+          (exports format)
+        "#,
+            &[("./option.js", "option")],
+            false,
+        ));
+        let format_build = compiler
+            .build_closure(&inputs)
+            .expect("checked monomorphic helper");
+        let mut unsupported = inputs.clone();
+        unsupported.units.last_mut().unwrap().source = r#"
+          (import "./option.js" (Option))
+          (func label :args ((:Option :number) box) :returns (:Option :string)
+            :body (Option:Some "kept"))
+          (exports label)
+        "#
+        .into();
+        assert!(
+            compiler.build_closure(&unsupported).err().is_some_and(
+                |error| error.contains("helper arguments must be builtin or rigid types")
+            )
+        );
+        let forward_edges = [
+            ClosureEdge {
+                specifier: "./option.js".into(),
+                target_module_id: "option".into(),
+            },
+            ClosureEdge {
+                specifier: "./format.js".into(),
+                target_module_id: "format".into(),
+            },
+        ];
+        let forward_source = r#"
+          (import "@lykn/fp" (>>>))
+          (import "./option.js" (Option))
+          (import "./format.js" (format))
+          (func (identity T) :args (:T value) :returns :T :body value)
+          (bind pipeline (>>> identity format))
+          (bind (:Option :string) result (pipeline 4))
+        "#;
+        crate::analysis::analyze_resolved_consumer(
+            &compiler,
+            forward_source,
+            "consumer",
+            &forward_edges,
+            &[format_build],
+        )
+        .expect("generic first stage specializes from checked monomorphic second");
+        let build = compiler
+            .build_closure(&composition_fixture())
+            .expect("checked barrel");
+        let edges = [ClosureEdge {
+            specifier: "./barrel.js".into(),
+            target_module_id: "barrel".into(),
+        }];
+        let source = r#"
+          (import "@lykn/fp" ((alias >=> chain)))
+          (import "./barrel.js" ((alias Maybe Box) (alias chain attach)))
+          (bind (:Box :number) value (Box:Some 3))
+          (bind (:function (:number) (:Box :string)) show
+            (fn (:number n) (Box:Some (template "n=" n))))
+          (bind (:Box :string) result (attach value show))
+          (bind (:function (:number) (:Box :string)) saved
+            (chain (fn (:number n) (Box:Some n)) show))
+        "#;
+        crate::analysis::analyze_resolved_consumer(
+            &compiler,
+            source,
+            "consumer",
+            &edges,
+            std::slice::from_ref(&build),
+        )
+        .expect("import label must remain a module name");
+    }
+
+    #[test]
+    fn imported_operation_products_keep_runtime_and_declaration_identity() {
+        let compiler = ProducerCompiler::new();
+        for assertions in [Assertions::Checked, Assertions::Stripped] {
+            let mut inputs = composition_fixture();
+            for unit in &mut inputs.units {
+                unit.options.assertions = assertions;
+            }
+            let build = compiler.build_closure(&inputs).expect("checked producer");
+            let dir = tempfile::tempdir().unwrap();
+            for product in build.products() {
+                std::fs::write(
+                    dir.path().join(format!("{}.js", product.module_id)),
+                    &product.javascript,
+                )
+                .unwrap();
+                std::fs::write(
+                    dir.path().join(format!("{}.d.ts", product.module_id)),
+                    &product.declaration,
+                )
+                .unwrap();
+            }
+            std::fs::write(dir.path().join("witness.ts"), r#"
+              // @deno-types="./barrel.d.ts"
+              import { Maybe, chain } from "./barrel.js";
+              // @deno-types="./option.d.ts"
+              import { Option, andThen } from "./option.js";
+              const value: Maybe<number> = Maybe.Some(4);
+              const output: Option<string> = chain(value, n => Option.Some(String(n)));
+              // @ts-expect-error the callback input must match the owner
+              chain(value, (s: string) => Option.Some(s));
+              // @ts-expect-error the result preserves the inferred payload
+              const wrong: Option<number> = chain(value, n => Option.Some(String(n)));
+              if (Maybe !== Option || chain !== andThen || output.tag !== "Some" || output.value !== "4")
+                throw new Error("wrong forwarded operation");
+              void wrong;
+            "#).unwrap();
+            for command in ["check", "run"] {
+                // Run skips the intentionally invalid calls below.
+                if command == "run" {
+                    std::fs::write(dir.path().join("runtime.ts"), r#"
+                      import { Maybe, chain } from "./barrel.js";
+                      import { Option, andThen } from "./option.js";
+                      const output = chain(Maybe.Some(4), n => Option.Some(String(n)));
+                      if (Maybe !== Option || chain !== andThen || output.tag !== "Some" || output.value !== "4")
+                        throw new Error("wrong forwarded operation");
+                    "#).unwrap();
+                }
+                let file = if command == "check" {
+                    "witness.ts"
+                } else {
+                    "runtime.ts"
+                };
+                let output = std::process::Command::new("deno")
+                    .args([
+                        command,
+                        "--no-config",
+                        "--cached-only",
+                        "--no-remote",
+                        "--no-npm",
+                        file,
+                    ])
+                    .current_dir(dir.path())
+                    .output()
+                    .expect("Deno required");
+                assert!(
+                    output.status.success(),
+                    "{command}: {}",
+                    String::from_utf8_lossy(&output.stderr)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn overlapping_builds_require_identical_source_authority() {
+        let compiler = ProducerCompiler::new();
+        let mut inputs = composition_fixture();
+        let detached = compiler.build_closure(&inputs).unwrap();
+        inputs.units.remove(0);
+        inputs.current_module_id = "option".into();
+        let first = compiler.build_closure(&inputs).unwrap();
+        let identical = compiler.build_closure(&inputs).unwrap();
+        inputs.units[0].source = inputs.units[0]
+            .source
+            .replace(":implements ((>>= and-then))", "");
+        let unmapped = compiler.build_closure(&inputs).unwrap();
+        assert_eq!(
+            first.products(),
+            unmapped.products(),
+            "the mapping has no runtime or wire representation"
+        );
+        let edges = [ClosureEdge {
+            specifier: "./option.js".into(),
+            target_module_id: "option".into(),
+        }];
+        let source = r#"(import "@lykn/fp" (>>=))
+          (import "./option.js" (Option and-then))
+          (bind (:Option :number) input (Option:Some 3))
+          (bind (:function (:number) (:Option :string)) show
+            (fn (:number n) (Option:Some (template "n=" n))))
+          (bind (:Option :string) output (>>= input show))"#;
+        assert!(
+            crate::analysis::analyze_resolved_consumer(
+                &compiler,
+                source,
+                "consumer",
+                &edges,
+                &[detached]
+            )
+            .is_err(),
+            "a detached barrel remains invalid"
+        );
+        crate::analysis::analyze_resolved_consumer(
+            &compiler,
+            source,
+            "consumer",
+            &edges,
+            &[first, identical],
+        )
+        .expect("identical source authority");
+        let mut original = inputs.clone();
+        original.units[0].source = OPTION.into();
+        let first = compiler.build_closure(&original).unwrap();
+        assert!(
+            crate::analysis::analyze_resolved_consumer(
+                &compiler,
+                source,
+                "consumer",
+                &edges,
+                &[first, unmapped]
+            )
+            .is_err_and(|error| error.contains("conflicting rebuilt source"))
+        );
+    }
 
     fn helper_fixture() -> ClosureInputs {
         ClosureInputs {

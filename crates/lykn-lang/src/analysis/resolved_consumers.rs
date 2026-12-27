@@ -143,8 +143,28 @@ pub fn analyze_resolved_consumer(
         return Err("resolved edges do not match source imports".into());
     }
     let mut modules = BTreeMap::<String, Value>::new();
+    let mut operations = BTreeMap::new();
+    let mut sources = BTreeMap::new();
     for build in builds {
-        for product in compiler.verified_products(build)? {
+        let verified = compiler.verified_closure(build)?;
+        for unit in verified.units {
+            let id = &unit.options.module_id;
+            if let Some(previous) = sources.insert(id.clone(), unit)
+                && previous != unit
+            {
+                return Err(format!(
+                    "conflicting rebuilt source or options for module {id:?}"
+                ));
+            }
+        }
+        for (owner, callable) in verified.operations {
+            if let Some(previous) = operations.insert(owner.clone(), callable.clone())
+                && previous != *callable
+            {
+                return Err(format!("conflicting rebuilt operation for {owner:?}"));
+            }
+        }
+        for product in verified.products {
             let wire: Value = serde_json::from_str(&product.wire).map_err(|e| e.to_string())?;
             for module in wire["modules"]
                 .as_array()
@@ -230,14 +250,26 @@ pub fn analyze_resolved_consumer(
             && full.as_atom().is_some_and(|name| names.contains(&name))
         {
             if !direct_head {
-                return Err("imported callable must remain a direct call".into());
+                return Err(format!(
+                    "imported callable must remain a direct call or composition stage: {} at {}",
+                    full.as_atom().unwrap_or_default(),
+                    full.span()
+                ));
             }
             let start = full.span().start;
             out.insert((start.line, start.column));
         }
         if let (Some(a), Some(b)) = (full.as_list(), without.as_list()) {
+            let intrinsic = a.first().is_some_and(|head| {
+                matches!(
+                    head.name_res(),
+                    crate::ast::sexpr::NameRes::IntrinsicBind
+                        | crate::ast::sexpr::NameRes::IntrinsicKleisli
+                        | crate::ast::sexpr::NameRes::IntrinsicForward
+                )
+            });
             for (index, (a, b)) in a.iter().zip(b).enumerate() {
-                collect_refs(a, b, names, index == 0, out)?;
+                collect_refs(a, b, names, index == 0 || intrinsic, out)?;
             }
         }
         Ok(())
@@ -262,7 +294,7 @@ pub fn analyze_resolved_consumer(
         true,
         None,
         false,
-        InterfaceMode::Resolved(&lowering, &graph, Some(&imported_refs)),
+        InterfaceMode::Resolved(&lowering, &graph, Some(&imported_refs), Some(&operations)),
     )
     .map_err(|e| e.to_string())
 }

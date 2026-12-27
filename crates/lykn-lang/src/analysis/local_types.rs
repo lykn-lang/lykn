@@ -1120,6 +1120,9 @@ impl LocalTypes {
             if parts.first().and_then(SExpr::as_form_head) != Some("import") {
                 continue;
             }
+            if crate::fp::reserved_import(raw) && crate::fp::import_bindings(raw).is_some() {
+                continue;
+            }
             let Some(SExpr::String {
                 value: specifier, ..
             }) = parts.get(1)

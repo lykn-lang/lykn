@@ -3861,7 +3861,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     signature.body = body[0];
     signature.imported = importedCallables?.includes(form);
     // Imported signatures come only from the restricted constructor helper verifier.
-    signature.pure = signature.imported || body[0]?.type === "atom" &&
+    signature.pure = signature.imported && !parametricTypes.impureCallables?.includes(form) ||
+      body[0]?.type === "atom" &&
       names.has(body[0].value) || Boolean(primitiveFact(body[0]));
     const tail = body[0]?.values?.[0]?.value === "do" &&
       !body[0].values.slice(1, -1).some((part) => part?.values?.[0]?.value === "bind")
@@ -3924,7 +3925,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       if (env.has(node.value)) return Boolean(env.get(node.value)?.callable?.pure);
       const generic = !shadowedNames.has(node.value) && genericFunctions.get(node.value);
       return Boolean(instanceFunctions.get(node.value)?.pure || generic &&
-        (generic.pure || isPureCallbackExpression(generic.body, new Set(generic.params.map((param) => param.name)))));
+        (generic.pure || !generic.imported &&
+          isPureCallbackExpression(generic.body, new Set(generic.params.map((param) => param.name)))));
     }
     if (selectedCalls.get(node)?.pure) return true;
     if (node?.values?.[0]?.value !== "fn" || node.values.length !== 3) return false;
@@ -3933,6 +3935,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     return isPureCallbackExpression(node.values[2], params);
   }
   function pureInvocation(signature, args, env) {
+    if (signature.imported && !signature.pure) return false;
     const callbacks = new Set();
     for (let index = 0; index < signature.params.length; index++) {
       if (!Array.isArray(signature.params[index].expected?.inputs)) {
@@ -3990,10 +3993,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     erasedAliases.add(form);
     return true;
   }
-  for (const owner of owners.values()) {
-    const clause = owner.form.values[5];
-    if (!clause) continue;
-    const target = clause.values[0].values[1].value;
+  function installImplementation(owner, target, importedMapping = false) {
     const signature = genericFunctions.get(target);
     const input = signature?.params[0]?.expected;
     const callback = signature?.params[1]?.expected;
@@ -4004,7 +4004,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     const changed = Array.isArray(inputs) && Array.isArray(outputs)
       ? inputs.flatMap((slot, index) => slot === outputs[index] ? [] : [index]) : [];
     const index = changed[0];
-    if (!owner.generic || !signature || signature.imported || localCounts.get(toJsIdentifier(target)) !== 1 ||
+    if (!owner?.generic || !signature || Boolean(signature.imported) !== importedMapping ||
+        (!importedMapping && localCounts.get(toJsIdentifier(target)) !== 1) ||
         signature.params.length !== 2 || input?.owner !== owner || result?.owner !== owner ||
         !Array.isArray(inputs) || inputs.length !== owner.slots.size ||
         !Array.isArray(outputs) || outputs.length !== inputs.length ||
@@ -4013,9 +4014,16 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         !Array.isArray(callback?.inputs) || callback.inputs.length !== 1 ||
         callback.inputs[0] !== inputs[index] || !sameFact(callback.result, result) ||
         signature.slots.size !== inputs.length + 1) {
-      parametricError("implements", `'${owner.name}' requires a unique checked local bind with one changing slot: '${target}'`);
+      parametricError("implements", `'${owner?.name ?? "unknown"}' requires a unique checked bind with one changing slot: '${target}'`);
     }
     implementations.set(owner, { signature, index });
+  }
+  for (const owner of owners.values()) {
+    const clause = owner.form.values[5];
+    if (clause) installImplementation(owner, clause.values[0].values[1].value);
+  }
+  for (const [ownerName, target] of parametricTypes.importedMappings ?? []) {
+    installImplementation(owners.get(ownerName), target, true);
   }
 
   function instantiateCall(signature, args, expected, env) {
@@ -4436,7 +4444,35 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         return { inputs: [substituteField(named.params[0].expected, subst)],
           result: substituteField(named.returnType, subst) };
       }
-      const first = stageFact(args[0], expected?.inputs?.[0], null);
+      let firstResultHint = null;
+      const namedFirst = args[0]?.type === "atom" && !env.has(args[0].value) &&
+        !shadowedNames.has(args[0].value) && genericFunctions.get(args[0].value);
+      if (namedFirst && !expected?.inputs?.[0] &&
+          (operation === ">>>" || operation === ">=>" && namedFirst.returnType?.owner)) {
+        const implementation = implementations.get(namedFirst.returnType.owner);
+        const secondName = args[1]?.type === "atom" ? args[1].value : null;
+        const secondSignature = secondName && genericFunctions.get(secondName);
+        const localFact = secondName && env.get(secondName);
+        const localCallable = localFact?.callable ??
+          (!env.has(secondName) && instanceFunctions.get(secondName));
+        const secondHint = secondName && ((localCallable ? {
+          inputs: localCallable.params.map((p) => p.expected), result: localCallable.returnType,
+        } : localFact) ??
+          (secondSignature && !secondSignature.slots.size ? {
+            inputs: secondSignature.params.map((p) => p.expected), result: secondSignature.returnType,
+          } : null));
+        if ((operation === ">>>" || implementation) &&
+            (env.has(secondName) || instanceFunctions.has(secondName) || !shadowedNames.has(secondName))) {
+          if (operation === ">>>" && secondHint?.inputs?.length === 1) {
+            firstResultHint = secondHint.inputs[0];
+          } else if (implementation && secondHint?.result?.owner === namedFirst.returnType.owner && secondHint.inputs?.length === 1) {
+            const slots = [...secondHint.result.args];
+            slots[implementation.index] = secondHint.inputs[0];
+            firstResultHint = { owner: secondHint.result.owner, args: slots };
+          }
+        }
+      }
+      const first = stageFact(args[0], expected?.inputs?.[0], firstResultHint);
       if (!Array.isArray(first?.inputs) || first.inputs.length !== 1 || !provedFpFact(first)) {
         parametricError("application", "composition requires a proved unary first stage");
       }
@@ -6469,7 +6505,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (entries.some((entry) => entry?.type === "atom" && callableSignatures.has(entry.value))) {
       parametricError("construction", "applied callables cannot be exported in L2");
     }
-    if (entries.some((entry) => entry?.type === "atom" && genericFunctions.has(entry.value))) {
+    if (!producerBuild && entries.some((entry) => entry?.type === "atom" && genericFunctions.has(entry.value))) {
       parametricError("application", "generic callables cannot be exported");
     }
   }
@@ -6715,6 +6751,8 @@ function createPrivateExpansionSetup(imported) {
         for (const form of imported.callables) parametricTypes.genericFunctionForms.add(form);
       }
       if (parametricTypes && imported?.localHelpers) parametricTypes.localHelpers = true;
+      if (parametricTypes && imported?.mappings) parametricTypes.importedMappings = imported.mappings;
+      if (parametricTypes && imported?.impureCallables) parametricTypes.impureCallables = imported.impureCallables;
     },
   };
 }

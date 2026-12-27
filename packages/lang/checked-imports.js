@@ -108,3 +108,34 @@ export function importedCallables(graph, bindings, ids) {
   }
   return result;
 }
+
+// The caller supplies only the freshly rebuilt, verified forest. A declaration
+// clause establishes the association and the checked callable establishes its
+// signature. An exported function with the same shape is never sufficient.
+export function importedMappings(graph, bindings, sourceForms) {
+  const declarations = new Map();
+  for (const [moduleId, forms] of sourceForms) for (const form of forms) {
+    if (form?.type !== "list" || form.values[0]?.value !== "type") continue;
+    const h = form.values[1];
+    const owner = h?.type === "list" ? h.values[0]?.value : h?.value;
+    const target = form.values[5]?.values?.[0]?.values?.[1]?.value;
+    if (owner && target) declarations.set(refKey({ moduleId, declarationId: owner }), target);
+  }
+  const entries = bindings.map((binding) => ({
+    ...binding, entry: graph.resolveExport(binding.specifier, binding.from),
+  }));
+  const mappings = [];
+  const installed = new Set();
+  for (const binding of entries) {
+    const ref = binding.entry?.ownerRef;
+    if (!ref || installed.has(refKey(ref))) continue;
+    const target = declarations.get(refKey(ref));
+    const callable = entries.find(({ entry }) => entry?.callableRef &&
+      entry.callableRef.moduleId === ref.moduleId && entry.callableRef.declarationId === target);
+    if (callable) {
+      mappings.push([binding.local, callable.local]);
+      installed.add(refKey(ref));
+    }
+  }
+  return mappings;
+}

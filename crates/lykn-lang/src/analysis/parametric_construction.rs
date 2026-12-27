@@ -57,8 +57,16 @@ pub(super) fn check(
     observations: &[MatchObservation],
     graph: Option<&crate::type_interfaces::versioned::InterfaceGraph>,
     imported_refs: Option<&std::collections::HashSet<(u32, u32)>>,
+    operations: Option<
+        &std::collections::BTreeMap<
+            crate::type_interfaces::OwnerRef,
+            crate::type_interfaces::versioned::CallableRef,
+        >,
+    >,
+    verified_helper_exports: bool,
 ) -> (Vec<Diagnostic>, FpCalls) {
     let mut checker = Checker {
+        verified_helper_exports,
         forms,
         local_types: &collected.local_types,
         lexical_owners: &collected.lexical_owners,
@@ -101,6 +109,9 @@ pub(super) fn check(
     }
     checker.collect_callable_signatures();
     checker.collect_fp_owners();
+    if let (Some(graph), Some(operations)) = (graph, operations) {
+        checker.install_imported_operations(graph, operations);
+    }
     checker.collect_unvalidated_ordinary_call_targets();
     for form in forms {
         match form {
@@ -176,7 +187,13 @@ pub(super) fn check(
                 checker.clear_invalidated_facts_after(&expression);
             }
             SurfaceForm::KernelPassthrough { raw, .. } => {
-                if !crate::fp::reserved_import(raw) {
+                let is_import = raw
+                    .as_list()
+                    .and_then(|p| p.first())
+                    .and_then(SExpr::as_form_head)
+                    == Some("import");
+                // Import labels and aliases are module syntax.
+                if !is_import {
                     checker.check_fp_uses(raw);
                 }
                 checker.check_stored_function_uses(Some(raw));
@@ -282,6 +299,7 @@ fn proved_fp_term(term: &TypeTerm) -> bool {
 }
 
 struct Checker<'a> {
+    verified_helper_exports: bool,
     fp_owners: std::collections::HashMap<DeclarationId, (String, usize)>,
     fp_calls: FpCalls,
     /// Bindings descended from a helper call, including unproved shadowed
@@ -713,6 +731,87 @@ fn collect_surface_deferred_calls(
 }
 
 impl Checker<'_> {
+    /// Only the rebuilt source route supplies operations. A matching public
+    /// signature alone cannot establish the owner/implementation relation.
+    fn install_imported_operations(
+        &mut self,
+        graph: &crate::type_interfaces::versioned::InterfaceGraph,
+        operations: &std::collections::BTreeMap<
+            crate::type_interfaces::OwnerRef,
+            crate::type_interfaces::versioned::CallableRef,
+        >,
+    ) {
+        use crate::type_interfaces::versioned::BoundaryExport;
+        let forms = self
+            .forms
+            .iter()
+            .filter_map(|form| match form {
+                SurfaceForm::KernelPassthrough { raw, .. }
+                    if raw
+                        .as_list()
+                        .and_then(|p| p.first())
+                        .and_then(SExpr::as_form_head)
+                        == Some("import") =>
+                {
+                    Some(raw.clone())
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        let Ok(imports) = super::resolved_consumers::imports(&forms) else {
+            return;
+        };
+        let mut owners = Vec::new();
+        let mut callables = Vec::new();
+        for (specifier, bindings) in imports {
+            for (original, local) in bindings {
+                match graph.resolve_export(&specifier, &original) {
+                    Ok(BoundaryExport::Owner(export)) => owners.push(export.owner_ref.clone()),
+                    Ok(BoundaryExport::Callable(export)) => {
+                        callables.push((export.callable_ref.clone(), local))
+                    }
+                    _ => {}
+                }
+            }
+        }
+        for owner in owners {
+            let Some(reference) = operations.get(&owner) else {
+                continue;
+            };
+            let Some((_, name)) = callables.iter().find(|(r, _)| r == reference) else {
+                continue;
+            };
+            let Some(local_owner) = self.local_types.graph_owner(&owner) else {
+                continue;
+            };
+            let Some(signature) = self.signatures.get(name) else {
+                continue;
+            };
+            let Some(Some(TypeTerm::Application {
+                arguments: input, ..
+            })) = signature.arguments.first()
+            else {
+                continue;
+            };
+            let Some(TypeTerm::Application {
+                arguments: output, ..
+            }) = &signature.returns
+            else {
+                continue;
+            };
+            let changed = input
+                .iter()
+                .zip(output)
+                .enumerate()
+                .filter(|(_, (a, b))| a != b)
+                .map(|(i, _)| i)
+                .collect::<Vec<_>>();
+            if let [slot] = changed.as_slice() {
+                self.fp_owners
+                    .insert(local_owner.declaration, (name.clone(), *slot));
+            }
+        }
+    }
     fn check_fp_uses(&mut self, expression: &SExpr) {
         if matches!(
             expression.name_res(),
@@ -2445,6 +2544,14 @@ impl Checker<'_> {
         for form in self.forms {
             let mut expressions = Vec::new();
             match form {
+                SurfaceForm::Exports { .. } if self.verified_helper_exports => {}
+                SurfaceForm::KernelPassthrough { raw, .. }
+                    if self.verified_helper_exports
+                        && raw
+                            .as_list()
+                            .and_then(|p| p.first())
+                            .and_then(SExpr::as_form_head)
+                            == Some("exports") => {}
                 SurfaceForm::Bind {
                     name: binding,
                     value,
@@ -2532,6 +2639,17 @@ impl Checker<'_> {
         }
         for form in self.forms {
             let expressions = match form {
+                SurfaceForm::Exports { .. } if self.verified_helper_exports => continue,
+                SurfaceForm::KernelPassthrough { raw, .. }
+                    if self.verified_helper_exports
+                        && raw
+                            .as_list()
+                            .and_then(|p| p.first())
+                            .and_then(SExpr::as_form_head)
+                            == Some("exports") =>
+                {
+                    continue;
+                }
                 SurfaceForm::Bind { value, .. } => vec![value],
                 SurfaceForm::BindGroup { bindings, .. } => {
                     bindings.iter().map(|binding| &binding.value).collect()
@@ -4941,10 +5059,121 @@ impl Checker<'_> {
             fail(self, "composition requires exactly two arguments");
             return None;
         };
-        let previous = self.inferring_callable_argument;
-        self.inferring_callable_argument = true;
-        let first_type = self.infer_expr(first, None);
-        self.inferring_callable_argument = previous;
+        // A named generic first stage can be specialized from the second
+        // stage's concrete input. Its reference has no evaluation effects.
+        let named_first = first.as_atom().filter(|name| {
+            first.name_res() == NameRes::BindingRef
+                && self.generic_functions.contains_key(*name)
+                && !self.facts.contains_key(*name)
+                && self.checked_callable_reference(first)
+        });
+        let contextual_first = named_first.and_then(|name| {
+            let TypeTerm::Function {
+                arguments: expected_args,
+                ..
+            } = expected?
+            else {
+                return None;
+            };
+            let [input] = expected_args.as_slice() else {
+                return None;
+            };
+            let signature = self.signatures.get(name)?;
+            let [Some(formal)] = signature.arguments.as_slice() else {
+                return None;
+            };
+            let mut slots = vec![None; self.generic_functions.get(name)?.len()];
+            if !unify_callable(formal, input, name, &mut slots) || slots.iter().any(Option::is_none)
+            {
+                return None;
+            }
+            Some(TypeTerm::Function {
+                arguments: vec![input.clone()],
+                result: Box::new(substitute_callable(
+                    signature.returns.as_ref()?,
+                    name,
+                    &slots,
+                )?),
+            })
+        });
+        let first_type = if operation != NameRes::IntrinsicBind && contextual_first.is_some() {
+            contextual_first
+        } else if operation != NameRes::IntrinsicBind && named_first.is_some() {
+            // Read an existing exact binding as a hint. Do not inspect an
+            // expression by evaluating its inference flow out of source order.
+            let second_hint = second.as_atom().and_then(|name| {
+                self.facts.get(name).cloned().or_else(|| {
+                    if !self.checked_callable_reference(second)
+                        || !self.generic_functions.get(name)?.is_empty()
+                    {
+                        return None;
+                    }
+                    let signature = self.signatures.get(name)?;
+                    Some(TypeTerm::Function {
+                        arguments: signature
+                            .arguments
+                            .iter()
+                            .cloned()
+                            .collect::<Option<Vec<_>>>()?,
+                        result: Box::new(signature.returns.clone()?),
+                    })
+                })
+            });
+            let Some(TypeTerm::Function {
+                arguments: second_args,
+                result: second_result,
+            }) = &second_hint
+            else {
+                fail(self, "composition requires a proved second function");
+                return None;
+            };
+            let [input] = second_args.as_slice() else {
+                fail(self, "composition requires unary functions");
+                return None;
+            };
+            let target = if operation == NameRes::IntrinsicKleisli {
+                let TypeTerm::Application { owner, arguments } = second_result.as_ref() else {
+                    fail(self, ">=> requires a proved second result owner");
+                    return None;
+                };
+                let Some((_, slot)) = self.fp_owners.get(owner) else {
+                    fail(self, ">=> has no checked implementation for this owner");
+                    return None;
+                };
+                let mut arguments = arguments.clone();
+                *arguments.get_mut(*slot)? = input.clone();
+                TypeTerm::Application {
+                    owner: owner.clone(),
+                    arguments,
+                }
+            } else {
+                input.clone()
+            };
+            let name = named_first?;
+            let signature = self.signatures.get(name)?.clone();
+            let mut slots = vec![None; self.generic_functions.get(name)?.len()];
+            if !unify_callable(signature.returns.as_ref()?, &target, name, &mut slots)
+                || slots.iter().any(Option::is_none)
+            {
+                fail(self, "composition cannot specialize the first function");
+                return None;
+            }
+            let arguments = signature
+                .arguments
+                .iter()
+                .map(|arg| substitute_callable(arg.as_ref()?, name, &slots))
+                .collect::<Option<Vec<_>>>()?;
+            Some(TypeTerm::Function {
+                arguments,
+                result: Box::new(target),
+            })
+        } else {
+            let previous = self.inferring_callable_argument;
+            self.inferring_callable_argument = true;
+            let inferred = self.infer_expr(first, None);
+            self.inferring_callable_argument = previous;
+            inferred
+        };
         if first_type
             .as_ref()
             .is_some_and(|term| !proved_fp_term(term))
@@ -4994,7 +5223,43 @@ impl Checker<'_> {
         } else {
             None
         };
-        let second_type = if let Some((name, _)) = selected.as_ref()
+        let named_second = second.as_atom().filter(|name| {
+            operation == NameRes::IntrinsicForward
+                && second.name_res() == NameRes::BindingRef
+                && self.generic_functions.contains_key(*name)
+                && !self.facts.contains_key(*name)
+                && self.checked_callable_reference(second)
+        });
+        let second_type = if let Some(name) = named_second {
+            let signature = self.signatures.get(name)?.clone();
+            let [Some(formal)] = signature.arguments.as_slice() else {
+                fail(self, "composition requires unary functions");
+                return None;
+            };
+            let mut slots = vec![None; self.generic_functions.get(name)?.len()];
+            if !unify_callable(formal, &result, name, &mut slots) {
+                fail(self, ">>> requires matching stage types");
+                return None;
+            }
+            let output = signature.returns.as_ref()?;
+            if let Some(TypeTerm::Function {
+                result: expected_result,
+                ..
+            }) = expected
+                && !unify_callable(output, expected_result, name, &mut slots)
+            {
+                fail(self, ">>> result conflicts with its expected type");
+                return None;
+            }
+            if slots.iter().any(Option::is_none) {
+                fail(self, ">>> cannot specialize the second function");
+                return None;
+            }
+            Some(TypeTerm::Function {
+                arguments: vec![*result.clone()],
+                result: Box::new(substitute_callable(output, name, &slots)?),
+            })
+        } else if let Some((name, _)) = selected.as_ref()
             && let Some(callback) = second.as_atom()
             && second.name_res() == NameRes::BindingRef
             && self.generic_functions.contains_key(callback)

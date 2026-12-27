@@ -6,8 +6,9 @@ import { normalizeCompileOptions } from "./compile-options.js";
 import { prepareImportedExpansion } from "./expander-core.js";
 import { closureInputs, rebuildProducerForest, sameData } from "./producer-build.js";
 import { decodeIdentifierEscapes, toJsIdentifier } from "./identifier.js";
-import { surfaceGraph, importedOwners, importedCallables } from "./checked-imports.js";
+import { surfaceGraph, importedOwners, importedCallables, importedMappings } from "./checked-imports.js";
 import { validateImportGroups } from "./import-groups.js";
+import { extractFpImports } from "./fp-import.js";
 
 const fail = (message) => { throw new TypeError("modules: " + message); };
 const physical = (name) => decodeIdentifierEscapes(toJsIdentifier(name));
@@ -63,6 +64,10 @@ function edgesFor(source, input) {
     }
     if (name === "export" && form.values[1]?.type === "string") fail("unsupported direct reexport");
     if (name === "import") {
+      if (form.values[1]?.type === "string" && form.values[1].value === "@lykn/fp") {
+        extractFpImports([form]);
+        return;
+      }
       validateImportGroups(form);
       const [, path, specs] = form.values;
       const s = path?.value;
@@ -135,6 +140,14 @@ function compileModules(source, options) {
     !typeGraph.graph.resolveExport(binding.specifier, binding.from)?.callableRef);
   const imported = importedOwners(typeGraph.graph, wire, ownerBindings, parsed.forms);
   imported.callables = importedCallables(typeGraph.graph, parsed.bindings, imported.ids);
+  const sourceForms = new Map(request.units.map((u) => [u.moduleId, read(u.source)]));
+  const mixed = new Set([...sourceForms].filter(([, forms]) =>
+    forms.some((f) => head(f, "type"))).map(([id]) => id));
+  const callableBindings = parsed.bindings.filter((b) =>
+    typeGraph.graph.resolveExport(b.specifier, b.from)?.callableRef);
+  imported.impureCallables = imported.callables.filter((_, i) =>
+    mixed.has(typeGraph.graph.resolveExport(callableBindings[i].specifier, callableBindings[i].from).callableRef.moduleId));
+  imported.mappings = importedMappings(typeGraph.graph, parsed.bindings, sourceForms);
   const unit = prepareImportedExpansion(parsed.forms, typeGraph, imported);
   return emit(unit.result);
 }

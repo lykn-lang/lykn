@@ -459,6 +459,12 @@ enum InterfaceMode<'a> {
         &'a crate::type_interfaces::TypeGraph,
         &'a crate::type_interfaces::versioned::InterfaceGraph,
         Option<&'a HashSet<(u32, u32)>>,
+        Option<
+            &'a std::collections::BTreeMap<
+                crate::type_interfaces::OwnerRef,
+                crate::type_interfaces::versioned::CallableRef,
+            >,
+        >,
     ),
     Producer,
     ProducerFrozen,
@@ -514,13 +520,18 @@ fn analyze_inner(
             &collected,
             &observations,
             match mode {
-                InterfaceMode::Resolved(_, graph, _) => Some(graph),
+                InterfaceMode::Resolved(_, graph, ..) => Some(graph),
                 _ => None,
             },
             match mode {
-                InterfaceMode::Resolved(_, _, refs) => refs,
+                InterfaceMode::Resolved(_, _, refs, _) => refs,
                 _ => None,
             },
+            match mode {
+                InterfaceMode::Resolved(_, _, _, operations) => operations,
+                _ => None,
+            },
+            matches!(mode, InterfaceMode::Resolved(_, _, None, None)),
         );
         collected.diagnostics.extend(diagnostics);
         fp_calls = calls;
@@ -717,7 +728,7 @@ fn collect_analysis_inputs_with_graph(
             ),
         ));
     }
-    if let InterfaceMode::Resolved(_, graph, _) = mode {
+    if let InterfaceMode::Resolved(_, graph, ..) = mode {
         diagnostics.extend(local_types.install_resolved_generics(graph));
     }
 

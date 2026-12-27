@@ -1,19 +1,25 @@
 //! In-process producer builds for a closed, self-contained source subset.
 //! A wire description is useful for inspection, but cannot issue authority.
 
-use std::{collections::BTreeSet, sync::Arc};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 
 use serde_json::{Value, json};
 
 use super::{AnalyzedUnit, BuiltinDtsType, InterfaceMode, ResolvedType, analyze_inner};
-use crate::ast::surface::SurfaceForm;
+use crate::ast::surface::{ParamShape, SurfaceForm, TypeReference};
 use crate::classifier;
 #[cfg(test)]
 use crate::classifier::ClassifierOptions;
 use crate::codegen::names::{
     emitted_identifier_key, emitted_text_identifier_key, to_js_identifier,
 };
-use crate::type_interfaces::versioned::InterfaceGraph;
+use crate::type_interfaces::{
+    OwnerRef,
+    versioned::{CallableRef, InterfaceGraph},
+};
 use crate::{codegen, emitter, reader, resolver};
 
 pub mod closure;
@@ -61,6 +67,9 @@ pub struct ProducerBuild {
     wire: String,
     javascript: String,
     declaration: String,
+    // Issued only after the normal source checker validates :implements and
+    // every callable body. This relation is deliberately absent from wire.
+    operations: BTreeMap<OwnerRef, CallableRef>,
 }
 
 impl ProducerBuild {
@@ -83,20 +92,26 @@ impl ProducerCompiler {
     }
 
     pub fn build(&self, source: &str, options: &Options) -> Result<ProducerBuild, String> {
-        // Only direct type declarations and explicit type exports are
-        // supported. Check the authored forms before resolving any input.
+        // The closed producer accepts direct declarations and explicit exports.
+        // The ordinary strict checker proves callable bodies and :implements.
         let parsed = reader::read(source).map_err(|e| e.to_string())?;
         for form in &parsed {
             let head = form
                 .as_list()
                 .and_then(|v| v.first())
                 .and_then(|v| v.as_form_head());
-            if !matches!(head, Some("type" | "exports")) {
-                return Err("producer requires direct, macro-free type and exports forms".into());
+            if !matches!(head, Some("type" | "func" | "exports")) {
+                return Err("producer requires direct, macro-free declarations and exports".into());
             }
         }
         let resolved = resolver::resolve(&parsed);
-        let forms = classifier::classify_producer(&resolved).map_err(|e| format!("{e:?}"))?;
+        let forms = classifier::classify_producer(&resolved).map_err(|errors| {
+            errors
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join("\n")
+        })?;
         for form in &forms {
             if let SurfaceForm::Type { name, .. } = form
                 && BuiltinDtsType::parse(name).is_some()
@@ -115,11 +130,42 @@ impl ProducerCompiler {
                         source_name(&case.name)
                             && case.fields.iter().all(|field| source_name(&field.name))
                     }) => {}
+                SurfaceForm::GenericFunc { .. } => {}
                 SurfaceForm::Exports {
                     names, type_names, ..
-                } if names.is_empty() && !type_names.is_empty() => {}
+                } if !names.is_empty() || !type_names.is_empty() => {}
                 _ => {
-                    return Err("producer requires direct types and explicit type exports".into());
+                    return Err("producer requires direct declarations and explicit exports".into());
+                }
+            }
+        }
+        // The type marker is part of the export's role. A value export
+        // cannot stand in for a declared type, or vice versa.
+        let mut exported = BTreeSet::new();
+        for form in &forms {
+            if let SurfaceForm::Exports {
+                names, type_names, ..
+            } = form
+            {
+                for (entries, is_type) in [(type_names, true), (names, false)] {
+                    for entry in entries {
+                        let name = entry
+                            .as_atom()
+                            .ok_or("producer requires unique explicit exports")?;
+                        let declared = forms.iter().any(|form| match form {
+                            SurfaceForm::Type { name: declared, .. } if is_type => declared == name,
+                            SurfaceForm::GenericFunc { name: declared, .. } if !is_type => {
+                                declared == name
+                            }
+                            _ => false,
+                        });
+                        if !declared || !exported.insert(emitted_identifier_key(name)) {
+                            return Err(
+                                "producer requires unique explicit type and callable exports"
+                                    .into(),
+                            );
+                        }
+                    }
                 }
             }
         }
@@ -145,16 +191,18 @@ impl ProducerCompiler {
             return Err("frozen producer must select an explicitly exported owner".into());
         }
         let description = describe(&unit, options)?;
+        let operations = checked_operations(&unit, options)?;
         let wire = description.to_string();
         InterfaceGraph::from_json(&wire).map_err(|e| e.to_string())?;
         let kernel = emitter::emit(&unit, options.assertions == Assertions::Stripped)
             .map_err(|e| e.to_string())?;
         check_emitted_exports(&description, &kernel)?;
         let javascript = codegen::emit_module_js(&kernel).map_err(|e| e.to_string())?;
-        let (declaration, warnings) = emitter::dts::emit_dts_module(&unit, &options.module_id);
+        let (mut declaration, warnings) = emitter::dts::emit_dts_module(&unit, &options.module_id);
         if declaration.is_empty() || !warnings.is_empty() {
             return Err(format!("producer declaration unavailable: {warnings:?}"));
         }
+        declaration.push_str(&callable_declarations(&description)?);
         check_declaration_exports(&description, &declaration)?;
         Ok(ProducerBuild {
             issuer: self.issuer.clone(),
@@ -163,6 +211,7 @@ impl ProducerCompiler {
             wire,
             javascript,
             declaration,
+            operations,
         })
     }
 
@@ -190,6 +239,88 @@ impl ProducerCompiler {
         }
         Ok(())
     }
+}
+
+// Generic functions are local-only in the ordinary declaration emitter.
+// This producer route has checked the complete signature and its body.
+fn callable_declarations(description: &Value) -> Result<String, String> {
+    fn render(ty: &Value) -> Result<String, String> {
+        Ok(match ty["kind"].as_str().ok_or("missing type kind")? {
+            "builtin" => BuiltinDtsType::parse(ty["keyword"].as_str().ok_or("missing builtin")?)
+                .ok_or("unsupported builtin")?
+                .as_typescript()
+                .into(),
+            "param" => format!(
+                "__lykn_T{}",
+                ty["binderId"].as_u64().ok_or("missing binder")?
+            ),
+            "owner" => {
+                let name = ty["ownerRef"]["declarationId"]
+                    .as_str()
+                    .ok_or("missing owner")?;
+                let args = ty["arguments"]
+                    .as_array()
+                    .ok_or("missing owner arguments")?
+                    .iter()
+                    .map(render)
+                    .collect::<Result<Vec<_>, _>>()?;
+                let name = to_js_identifier(name);
+                if args.is_empty() {
+                    name
+                } else {
+                    format!("{name}<{}>", args.join(", "))
+                }
+            }
+            "function" => {
+                let args = ty["parameters"]
+                    .as_array()
+                    .ok_or("missing function arguments")?
+                    .iter()
+                    .enumerate()
+                    .map(|(i, t)| Ok(format!("arg{i}: {}", render(t)?)))
+                    .collect::<Result<Vec<_>, String>>()?;
+                format!("({}) => {}", args.join(", "), render(&ty["result"])?)
+            }
+            _ => return Err("unsupported declaration type".into()),
+        })
+    }
+    let mut out = String::new();
+    for callable in description["modules"][0]["callables"]
+        .as_array()
+        .ok_or("missing callables")?
+    {
+        let name = to_js_identifier(callable["name"].as_str().ok_or("missing callable name")?);
+        let parameters = callable["parameters"]
+            .as_array()
+            .ok_or("missing callable binders")?
+            .iter()
+            .map(|p| {
+                Ok(format!(
+                    "__lykn_T{}",
+                    p["binderId"].as_u64().ok_or("missing binder")?
+                ))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        let binders = if parameters.is_empty() {
+            String::new()
+        } else {
+            format!("<{}>", parameters.join(", "))
+        };
+        let signature = &callable["signature"];
+        let args = signature["parameters"]
+            .as_array()
+            .ok_or("missing arguments")?
+            .iter()
+            .enumerate()
+            .map(|(i, t)| Ok(format!("arg{i}: {}", render(t)?)))
+            .collect::<Result<Vec<_>, String>>()?;
+        out.push_str(&format!(
+            "export declare function {name}{binders}({}): {};\n",
+            args.join(", "),
+            render(&signature["result"])?
+        ));
+    }
+    Ok(out)
 }
 
 // Keep the first producer subset aligned across the two compilers. Source
@@ -229,6 +360,12 @@ fn described_exports(description: &Value) -> Result<BTreeSet<String>, String> {
         .as_array()
         .ok_or("missing exports")?;
     for export in exports {
+        if let Some(name) = export["valueExport"].as_str() {
+            if !expected.insert(emitted_text_identifier_key(name)) {
+                return Err("duplicate described export".into());
+            }
+            continue;
+        }
         for key in ["namespaceExport", "ownerTokenExport"] {
             let name = export[key].as_str().ok_or("missing ABI binding")?;
             if !expected.insert(emitted_text_identifier_key(name)) {
@@ -322,6 +459,7 @@ fn check_declaration_exports(description: &Value, declaration: &str) -> Result<(
 fn describe(unit: &AnalyzedUnit, options: &Options) -> Result<Value, String> {
     let mut definitions = Vec::new();
     let mut exports = Vec::new();
+    let mut callables = Vec::new();
     for ordinal in 0..unit.forms.len() {
         let Some(decl) = unit.declared_type_at(ordinal) else {
             continue;
@@ -369,11 +507,152 @@ fn describe(unit: &AnalyzedUnit, options: &Options) -> Result<Value, String> {
     if exports.is_empty() {
         return Err("producer requires at least one explicit type export".into());
     }
+    let public_names = unit
+        .forms
+        .iter()
+        .filter_map(|form| match form {
+            SurfaceForm::Exports { names, .. } => Some(names),
+            _ => None,
+        })
+        .flatten()
+        .filter_map(|name| name.as_atom())
+        .collect::<BTreeSet<_>>();
+    for form in &unit.forms {
+        let (name, parameters, clauses) = match form {
+            SurfaceForm::GenericFunc {
+                name,
+                parameters,
+                clauses,
+                ..
+            } => (
+                name,
+                parameters
+                    .iter()
+                    .map(|p| p.name.as_str())
+                    .collect::<Vec<_>>(),
+                clauses,
+            ),
+            SurfaceForm::Func { name, clauses, .. } => (name, Vec::new(), clauses),
+            _ => continue,
+        };
+        if !public_names.contains(name.as_str()) {
+            continue;
+        }
+        let [clause] = clauses.as_slice() else {
+            return Err("exported callable requires one clause".into());
+        };
+        let args = clause
+            .args
+            .iter()
+            .map(|arg| {
+                let ParamShape::Simple(param) = arg else {
+                    return Err("exported callable requires simple arguments".into());
+                };
+                describe_annotation(&param.type_ann, &parameters, &definitions)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let result = describe_annotation(
+            clause.returns.as_ref().ok_or("missing callable result")?,
+            &parameters,
+            &definitions,
+        )?;
+        let reference = json!({"moduleId":options.module_id,"declarationId":name});
+        callables.push(json!({"callableRef":reference,"name":name,
+            "parameters":parameters.iter().enumerate().map(|(id,name)| json!({"binderId":id,"name":name})).collect::<Vec<_>>(),
+            "signature":{"kind":"function","parameters":args,"result":result}}));
+        exports.push(
+            json!({"name":name,"callableRef":reference,"valueExport":to_js_identifier(name)}),
+        );
+    }
     Ok(
         json!({"schema":"lykn.type-interfaces","version":2,"currentModuleId":options.module_id,
         "modules":[{"moduleId":options.module_id,"imports":[],"typeDefinitions":definitions,
-            "callables":[],"exports":exports}]}),
+            "callables":callables,"exports":exports}]}),
     )
+}
+
+fn describe_annotation(
+    annotation: &crate::ast::surface::TypeAnnotation,
+    parameters: &[&str],
+    definitions: &[Value],
+) -> Result<Value, String> {
+    fn reference(
+        r: &TypeReference,
+        parameters: &[&str],
+        definitions: &[Value],
+    ) -> Result<Value, String> {
+        if !r.is_application {
+            if let Some(slot) = parameters.iter().position(|p| *p == r.name) {
+                return Ok(json!({"kind":"param","binderId":slot}));
+            }
+            if BuiltinDtsType::parse(&r.name).is_some() {
+                return Ok(json!({"kind":"builtin","keyword":r.name}));
+            }
+        }
+        if r.name == "function" && r.arguments.len() == 2 {
+            let args = r.arguments[0]
+                .arguments
+                .iter()
+                .map(|a| reference(a, parameters, definitions))
+                .collect::<Result<Vec<_>, _>>()?;
+            return Ok(json!({"kind":"function","parameters":args,
+                "result":reference(&r.arguments[1], parameters, definitions)?}));
+        }
+        let owner = definitions
+            .iter()
+            .find(|d| d["name"] == r.name)
+            .ok_or_else(|| format!("unknown callable owner {:?}", r.name))?;
+        let args = r
+            .arguments
+            .iter()
+            .map(|a| reference(a, parameters, definitions))
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(json!({"kind":"owner","ownerRef":owner["ownerRef"],"arguments":args}))
+    }
+    if let Some(r) = annotation.application.as_deref() {
+        reference(r, parameters, definitions)
+    } else {
+        reference(
+            &TypeReference {
+                name: annotation.name.clone(),
+                name_span: annotation.span,
+                span: annotation.span,
+                is_application: false,
+                arguments: Vec::new(),
+            },
+            parameters,
+            definitions,
+        )
+    }
+}
+
+fn checked_operations(
+    unit: &AnalyzedUnit,
+    options: &Options,
+) -> Result<BTreeMap<OwnerRef, CallableRef>, String> {
+    let mut operations = BTreeMap::new();
+    for (ordinal, form) in unit.forms.iter().enumerate() {
+        if let SurfaceForm::Type {
+            name, implements, ..
+        } = form
+            && let Some((implementation, _)) = implements.first()
+        {
+            if unit.local_types.owner_at(ordinal).is_none() {
+                return Err("missing checked owner".into());
+            }
+            operations.insert(
+                OwnerRef {
+                    module_id: options.module_id.clone(),
+                    declaration_id: name.clone(),
+                },
+                CallableRef {
+                    module_id: options.module_id.clone(),
+                    declaration_id: implementation.clone(),
+                },
+            );
+        }
+    }
+    Ok(operations)
 }
 
 fn describe_type(
@@ -556,6 +835,35 @@ mod tests {
                     build.javascript()
                 );
             }
+        }
+    }
+
+    #[test]
+    fn producer_exports_require_the_declared_role() {
+        let compiler = ProducerCompiler::new();
+        let options = options(Profile::Default, Assertions::Checked);
+        let mixed = "(type (Receipt T) :constructors ((Issued :T value) Pending)) \
+            (type (Pair L R) :constructors ((Both :L left :R right))) \
+            (type (Batch T) :constructors ((Pack (:Pair :string (:Receipt :T)) data :number count) \
+            (Next (:Batch :T) tail) (Hidden (:Tag :T) label) Empty)) \
+            (type (Tag T) :constructors ((Label :T item))) \
+            (exports (type Receipt) (type Pair) (type Batch))";
+        compiler
+            .build(mixed, &options)
+            .expect("explicit type exports");
+        let duplicate = mixed.replace("(type Pair)", "(type Pair) (type Pair)");
+        let error = compiler
+            .build(&duplicate, &options)
+            .err()
+            .expect("duplicate export");
+        assert!(error.contains("more than once"), "{error}");
+        for source in [
+            mixed.replace("(exports (type Receipt)", "(exports Receipt"),
+            "(type (Receipt T) :constructors ((Issued :T value) Pending)) (exports Receipt)".into(),
+            "(type Receipt :constructors (Pending)) (func (make T) :args (:T value) :returns :T :body value) (exports (type Receipt) (type make))".into(),
+        ] {
+            let error = compiler.build(&source, &options).err().expect("invalid export role");
+            assert!(error.contains("unique explicit"), "{error}");
         }
     }
 

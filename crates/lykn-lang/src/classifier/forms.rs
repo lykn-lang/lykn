@@ -628,11 +628,13 @@ pub(crate) fn parametric_declaration_diagnostics_for_mode(
                 && values.first().and_then(SExpr::as_form_head) == Some("exports")
                 && values.len() > 1
                 && values[1..].iter().all(|entry| {
-                    entry.as_list().is_some_and(|parts| {
-                        parts.len() == 2
-                            && parts[0].as_form_head() == Some("type")
-                            && parts[1].as_atom().is_some()
-                    })
+                    entry.as_atom().is_some() || {
+                        entry.as_list().is_some_and(|parts| {
+                            parts.len() == 2
+                                && parts[0].as_form_head() == Some("type")
+                                && parts[1].as_atom().is_some()
+                        })
+                    }
                 })
             {
                 continue;
