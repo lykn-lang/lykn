@@ -1,0 +1,10 @@
+# GC-02 acceptance
+
+[Plan](slice-plan.md) · [Arc ledger](../ledger.md)
+
+| ID | Evidence required | Status |
+| --- | --- | --- |
+| TF-01 | Reproduce checked named functions and mismatch controls under the new grammar. Separate automatic selection from explicit calls. | Open |
+| TF-02 | Compare the type-local contract for Option, Result and Writer with Duncan. | Open |
+| TF-03 | Same two operator names in one scope for all three owners, typed success and failure, saved-stage order and error preservation. | Held for TF-02 |
+| TF-04 | Cross-backend comparison with rejection, ordinary shift and lexical controls. Independent review and cost handoff. | Open |

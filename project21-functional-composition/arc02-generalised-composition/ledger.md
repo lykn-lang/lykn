@@ -4,7 +4,8 @@
 
 GC-02 can use the [Project03 Arc22 handoff](../../project03-language-evolution/arc22-required-constructors/slice04-teaching-and-acceptance/artifacts/composition-handoff.md)
 at local compiler d0ef1e3d. The three-family trial is open.
-The [author sketch](arc-plan.md#author-review) is still under review.
+The [author sketch](arc-plan.md#author-review) is under
+[review in GC-02](slice02-three-family-selection/ledger.md).
 
 Duncan selected lexical import on 2026-12-26. The [local trial](artifacts/lexical-imports.md)
 exercises actual imports, shadowing and selective aliases with one

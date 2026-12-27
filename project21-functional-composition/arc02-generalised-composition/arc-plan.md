@@ -60,6 +60,11 @@ Keep these proposals distinct from the approved consumer syntax.
 
 ## Author review
 
+2026-12-26 · [GC-02](slice02-three-family-selection/slice-plan.md) is
+open together with LC-02 from d0ef1e3d. Retain the existing Autonomous
+Mode roles. The current assignment ends at those two criteria or a
+design decision requiring Duncan. Both Arc22 hosted gates passed.
+
 On 2026-12-26 Duncan preferred the capability on the type itself. He chose a required
 `:constructors` list even for a single, simple constructor and ruled out
 migration work. [Project03 Arc22](../../project03-language-evolution/arc22-required-constructors/arc-plan.md)

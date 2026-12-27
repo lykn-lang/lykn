@@ -8,6 +8,11 @@ planned-release: unassigned
 
 # Lexical composition
 
+2026-12-26 · After both [Arc22 integrations](../arc22-required-constructors/release-d0ef1e3d.md)
+passed, Duncan authorised [LC-02](slice02-local-owner-selection/slice-plan.md)
+and GC-02 under the same Autonomous Mode roles below. The dedicated
+task branch is now based on d0ef1e3d. The next gate is the author review.
+
 Duncan accepted explicit lexical imports on 2026-12-26 and asked to
 implement them. This is the compiler work for [Project21 Arc02](../../project21-functional-composition/arc02-generalised-composition/arc-plan.md).
 Use `(import "@lykn/fp" (>>> >>= >=>))` as the local consumer target.
