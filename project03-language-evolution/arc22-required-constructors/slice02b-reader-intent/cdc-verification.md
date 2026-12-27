@@ -226,3 +226,28 @@ Lead separately reports the release-profile build,140/140 role observations,
 bytes against the122880-byte cap. Those are lead execution, not CDC reruns.
 S03 has now been authorised against this accepted commit; no S04 teaching or
 Book acceptance is claimed here.
+
+Subsequent S03 intake found one additional direct Rust list constructor in the
+runnable `codegen/mod.rs` API doctest. It needs `origin: None`; workspace
+`check --all-targets --all-features` does not compile doctests. The failing
+S03 full-Rust log is preserved and that fixture is assigned to S03's tooling
+refresh. This is an explicit limit of S02b's executed gate, not a claim that
+all Rust documentation examples were already compiled here.
+
+S03's subsequent full Rust run also exposed four existing true-non-list
+diagnostic assertions preempted by broad S02b syntax-list guards. CDC expanded
+the same-mechanism review to nine native classifier guards, including adjacent
+generator/cond and if-let/when-let span handling. Lead authorised
+[S03 correction01](../slice03-tooling-and-consumers/cc-prompt-iteration01.md)
+to narrow them to actual origin-bearing lists while preserving the original
+assertions. This later discovery and its repair belong to S03's evidence; the
+S02b executed checks above did not establish ordinary non-list diagnostic parity.
+
+S03's first fresh configured Deno suite found that `reader-intent.test.js`
+mixed direct source imports with browser wrappers resolving `lang/` to built
+packages. That creates separate macro registries and module-product ownership
+maps. The source override used in the focused S02b run unified those instances
+and did not expose this harness mismatch. S03 aligns those test imports with
+the repository's configured built entrypoints and replays the normal full
+suite. The source-level behavior probes above remain their original observations;
+they are not relabelled as fresh-package full-suite evidence.

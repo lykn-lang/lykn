@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-26. [S03](arc22-required-constructors/slice03-tooling-and-consumers/closing-report.md)
+accepted locally at 97cf6271. The diagnostic repair is d7b8da60.
+The fence isolation follow-up passed at ecebfc3f. RC-05 and RC-06 remain
+for S04. No release integration.
+
 2026-12-26. [S02b](arc22-required-constructors/slice02b-reader-intent/closing-report.md)
 completed the RC-02 extension at 4f0a55e1. S03 is active for RC-04.
 

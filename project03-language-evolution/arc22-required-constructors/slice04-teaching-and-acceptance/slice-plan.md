@@ -14,3 +14,11 @@ Cover structural grouping and reader shorthand using ordinary language,
 keeping runtime expressions and intentionally supported patterns separate.
 Check developer documentation for the Rust list shape and JS reader fact.
 The [reader assignment](../slice02b-reader-intent/slice-plan.md) precedes S03.
+
+S04 opened on 97cf6271 and ed248c7. Include a separate Luna 6 High
+author without inherited examples after the guidance freezes. Use the
+skill, guides it references and CLI help only. Have the author select
+their own small type, parameterised type and nested payload, retaining
+first attempts and any necessary revisions. CDC reviews the result.
+The lead verifies committed source and Book revisions locally.
+Use ecebfc3f as the compiler base after the verified S03 test follow-up.

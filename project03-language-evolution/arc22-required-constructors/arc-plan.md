@@ -81,8 +81,8 @@ independent checks and the retrospective with the owning slice.
 at `494b1cba` on 2026-12-26. [S02 accepted locally](slice02-modules-and-generation/closing-report.md)
 at `2400fa8b`. [Duncan's review](artifacts/source-review.md) settled
 type-first fields and opened S02b before S03. [S02b accepted locally](slice02b-reader-intent/closing-report.md)
-at `4f0a55e1`. Use the same roles and
-continue through S04. Keep the separate duplicate-name defect in the discovery register.
+at `4f0a55e1`. [S03 accepted locally](slice03-tooling-and-consumers/closing-report.md)
+at `97cf6271`. Continue with S04. Keep the separate duplicate-name defect in the discovery register.
 
 [Arc21 S01](../arc21-lexical-composition/release-ac262de0.md) landed at
 `ac262de0` with green CI. On 2026-12-26 Duncan authorised Arc22 **S01
