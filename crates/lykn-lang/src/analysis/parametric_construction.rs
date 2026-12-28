@@ -6020,9 +6020,12 @@ impl Checker<'_> {
         let fields = if let Some(generic) = self.generic_owner_for(&case.owner).cloned() {
             let Some(TypeTerm::Function { result, .. }) = expected else {
                 self.diagnostics.push(diagnostic(
-                    "generic constructor reference requires an exact function type".into(),
+                    format!(
+                        "generic owner `{}` cannot escape as an untyped value or constructor alias",
+                        generic.name
+                    ),
                     expr.span(),
-                    None,
+                    Some("provide an exact function type with a complete result application".into()),
                 ));
                 return None;
             };
