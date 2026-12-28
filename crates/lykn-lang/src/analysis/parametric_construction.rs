@@ -95,6 +95,9 @@ pub(super) fn check(
         callback_result_origin: None,
         primitive_signatures: std::collections::HashMap::new(),
         unvalidated_call_targets: std::collections::HashSet::new(),
+        unvalidated_call_slots: std::collections::HashSet::new(),
+        contradictory_call_slots: std::collections::HashSet::new(),
+        contradictory_formals: std::collections::HashSet::new(),
         captured_payload_names: captured_payload_names(forms),
         guarded_number_payload: None,
         imported_refs,
@@ -370,6 +373,9 @@ struct Checker<'a> {
     callback_result_origin: Option<CallbackResultOrigin>,
     primitive_signatures: std::collections::HashMap<String, Vec<TypeTerm>>,
     unvalidated_call_targets: std::collections::HashSet<String>,
+    unvalidated_call_slots: std::collections::HashSet<(String, usize)>,
+    contradictory_call_slots: std::collections::HashSet<(String, usize)>,
+    contradictory_formals: std::collections::HashSet<String>,
     captured_payload_names: std::collections::HashSet<String>,
     guarded_number_payload: Option<String>,
 }
@@ -494,7 +500,10 @@ fn collect_deferred_calls(
     expression: &SExpr,
     signatures: &std::collections::HashMap<String, CallableSignature>,
     targets: &mut std::collections::HashSet<String>,
+    slots: &mut std::collections::HashSet<(String, usize)>,
+    contradictions: &mut std::collections::HashSet<(String, usize)>,
     deferred: bool,
+    forwarded: Option<&std::collections::HashMap<String, TypeTerm>>,
 ) {
     match expression {
         SExpr::List { values, .. } => {
@@ -529,28 +538,133 @@ fn collect_deferred_calls(
                     .filter(|head| head.name_res() == NameRes::BindingRef)
                     .and_then(SExpr::as_atom)
                     .filter(|name| signatures.contains_key(*name))
+                    .filter(|name| !forwarded.is_some_and(|facts| facts.contains_key(*name)))
             {
                 targets.insert(name.to_owned());
+                for (index, expected) in signatures[name].arguments.iter().enumerate() {
+                    // A literal scalar can establish this slot independently
+                    // of opaque arguments in the same deferred call.
+                    let literal = match values.get(index + 1) {
+                        Some(SExpr::String { .. }) => Some(BuiltinDtsType::String),
+                        Some(SExpr::Number { .. }) => Some(BuiltinDtsType::Number),
+                        Some(SExpr::Bool { .. }) => Some(BuiltinDtsType::Boolean),
+                        _ => None,
+                    };
+                    let spread_before = values
+                        .iter()
+                        .skip(1)
+                        .take(index + 1)
+                        .any(|arg| arg.as_atom().is_some_and(|name| name.starts_with("...")));
+                    let written_formal = values.get(index + 1).and_then(|argument| {
+                        (argument.name_res() == NameRes::BindingRef)
+                            .then(|| argument.as_atom())
+                            .flatten()
+                            .and_then(|name| forwarded.and_then(|facts| facts.get(name)))
+                    });
+                    if written_formal.is_some_and(|actual| {
+                        expected.as_ref().is_some_and(|expected| {
+                            is_stable_scalar(expected) && actual != expected
+                        })
+                    }) {
+                        contradictions.insert((name.to_owned(), index));
+                    }
+                    if values.len() != signatures[name].arguments.len() + 1
+                        || spread_before
+                        || !(written_formal.is_some_and(|actual| Some(actual) == expected.as_ref())
+                            || literal.is_some_and(|literal| {
+                                expected.as_ref() == Some(&TypeTerm::Builtin(literal))
+                            }))
+                    {
+                        slots.insert((name.to_owned(), index));
+                    }
+                }
             }
             for child in values {
-                collect_deferred_calls(child, signatures, targets, deferred);
+                collect_deferred_calls(
+                    child,
+                    signatures,
+                    targets,
+                    slots,
+                    contradictions,
+                    deferred,
+                    None,
+                );
             }
         }
         SExpr::Cons { car, cdr, .. } => {
-            collect_deferred_calls(car, signatures, targets, deferred);
-            collect_deferred_calls(cdr, signatures, targets, deferred);
+            collect_deferred_calls(
+                car,
+                signatures,
+                targets,
+                slots,
+                contradictions,
+                deferred,
+                None,
+            );
+            collect_deferred_calls(
+                cdr,
+                signatures,
+                targets,
+                slots,
+                contradictions,
+                deferred,
+                None,
+            );
         }
         _ => {}
     }
+}
+
+fn fixed_scalar_forwarding_facts(
+    clause: &crate::ast::surface::FuncClause,
+    expression: &SExpr,
+) -> Option<std::collections::HashMap<String, TypeTerm>> {
+    let mut facts = std::collections::HashMap::new();
+    let mut names = std::collections::HashSet::new();
+    for shape in &clause.args {
+        let crate::ast::surface::ParamShape::Simple(parameter) = shape else {
+            return None;
+        };
+        if parameter.is_rest || parameter.default_value.is_some() || !names.insert(&parameter.name)
+        {
+            return None;
+        }
+        if parameter.type_ann.application.is_none()
+            && let Some(term) =
+                BuiltinDtsType::parse(&parameter.type_ann.name).map(TypeTerm::Builtin)
+            && is_stable_scalar(&term)
+        {
+            facts.insert(parameter.name.clone(), term);
+        }
+    }
+    if expression
+        .as_list()
+        .and_then(|parts| parts.first())
+        .and_then(SExpr::as_atom)
+        .is_some_and(|head| names.contains(&head.to_owned()))
+    {
+        return None;
+    }
+    Some(facts)
 }
 
 fn collect_surface_deferred_calls(
     form: &SurfaceForm,
     signatures: &std::collections::HashMap<String, CallableSignature>,
     targets: &mut std::collections::HashSet<String>,
+    slots: &mut std::collections::HashSet<(String, usize)>,
+    contradictions: &mut std::collections::HashSet<(String, usize)>,
 ) {
     let mut scan = |expression: &SExpr, deferred| {
-        collect_deferred_calls(expression, signatures, targets, deferred);
+        collect_deferred_calls(
+            expression,
+            signatures,
+            targets,
+            slots,
+            contradictions,
+            deferred,
+            None,
+        );
     };
     match form {
         SurfaceForm::Bind { value, .. } => scan(value, false),
@@ -569,6 +683,23 @@ fn collect_surface_deferred_calls(
         }
         SurfaceForm::Func { name, clauses, .. } => {
             let deferred = !signatures.contains_key(name);
+            if let [clause] = clauses.as_slice()
+                && let [expression] = clause.body.as_slice()
+                && clause.pre.is_none()
+                && clause.post.is_none()
+                && let Some(facts) = fixed_scalar_forwarding_facts(clause, expression)
+            {
+                collect_deferred_calls(
+                    expression,
+                    signatures,
+                    targets,
+                    slots,
+                    contradictions,
+                    deferred,
+                    Some(&facts),
+                );
+                return;
+            }
             for expression in clauses.iter().flat_map(|clause| &clause.body) {
                 scan(expression, deferred);
             }
@@ -728,7 +859,7 @@ fn collect_surface_deferred_calls(
         }
         SurfaceForm::KernelPassthrough { raw, .. } => scan(raw, false),
         SurfaceForm::Async { inner, .. } => {
-            collect_surface_deferred_calls(inner, signatures, targets)
+            collect_surface_deferred_calls(inner, signatures, targets, slots, contradictions)
         }
         SurfaceForm::Export {
             inner, extra_args, ..
@@ -736,7 +867,7 @@ fn collect_surface_deferred_calls(
             for argument in extra_args {
                 scan(argument, false);
             }
-            collect_surface_deferred_calls(inner, signatures, targets);
+            collect_surface_deferred_calls(inner, signatures, targets, slots, contradictions);
         }
         SurfaceForm::Conj { arr, value, .. } => {
             scan(arr, false);
@@ -1149,6 +1280,16 @@ impl Checker<'_> {
         }
         expr.as_list()
             .is_some_and(|parts| parts.iter().any(|part| self.contains_unproved_source(part)))
+    }
+
+    fn contains_contradictory_formal(&self, expr: &SExpr) -> bool {
+        expr.as_atom()
+            .is_some_and(|name| self.contradictory_formals.contains(name))
+            || expr.as_list().is_some_and(|parts| {
+                parts
+                    .iter()
+                    .any(|part| self.contains_contradictory_formal(part))
+            })
     }
 
     fn contains_imported_call(&self, expr: &SExpr) -> bool {
@@ -1812,6 +1953,8 @@ impl Checker<'_> {
                 form,
                 &self.signatures,
                 &mut self.unvalidated_call_targets,
+                &mut self.unvalidated_call_slots,
+                &mut self.contradictory_call_slots,
             );
         }
     }
@@ -1923,6 +2066,7 @@ impl Checker<'_> {
             self.finite_number_bindings.clear();
             self.helper_results.clear();
             self.unproved_formals.clear();
+            self.contradictory_formals.clear();
             self.trusted_formal_names.clear();
             // Referent paths are lexical to this callable. Reused formal
             // names in a different function cannot inherit its effects.
@@ -1942,11 +2086,22 @@ impl Checker<'_> {
                     // A local generic body is checked for every rigid instance.
                     // Its direct callers and instantiated callback uses are
                     // checked at their respective boundaries.
-                    if !self.generic_functions.contains_key(&name)
-                        && !self.trusted_formals.contains(&(name.clone(), index))
-                        && !(environments.contains_key(&name) && is_stable_scalar(expected))
+                    let unchecked_edge = environments.contains_key(&name)
+                        && self.unvalidated_call_slots.contains(&(name.clone(), index));
+                    let written_body_fact = environments.contains_key(&name)
+                        && (is_stable_scalar(expected) || is_parametric_term(expected));
+                    if unchecked_edge
+                        || (!self.generic_functions.contains_key(&name)
+                            && !self.trusted_formals.contains(&(name.clone(), index))
+                            && !written_body_fact)
                     {
                         self.unproved_formals.insert(parameter.name.clone());
+                        if self
+                            .contradictory_call_slots
+                            .contains(&(name.clone(), index))
+                        {
+                            self.contradictory_formals.insert(parameter.name.clone());
+                        }
                     } else {
                         self.trusted_formal_names.insert(parameter.name.clone());
                     }
@@ -5125,6 +5280,23 @@ impl Checker<'_> {
             fail(self, "composition requires exactly two arguments");
             return None;
         };
+        if self.checking_callable {
+            for operand in [first, second] {
+                if self.contains_unproved_source(operand) {
+                    let contradictory = self.contains_contradictory_formal(operand);
+                    self.diagnostics.push(diagnostic(
+                        if contradictory {
+                            "composition operand has a contradictory written scalar at a call boundary"
+                        } else {
+                            "composition operand uses an unproved formal at an unchecked call boundary"
+                        }.into(),
+                        operand.span(),
+                        None,
+                    ));
+                    return None;
+                }
+            }
+        }
         // A named generic first stage can be specialized from the second
         // stage's concrete input. Its reference has no evaluation effects.
         let named_first = first.as_atom().filter(|name| {
@@ -8691,6 +8863,92 @@ mod tests {
                 "unproved body accepted: {source}"
             );
         }
+    }
+
+    #[test]
+    fn test_fp_body_rejects_unchecked_ordinary_call_edges_by_slot() {
+        let prefix = r#"
+          (import "@lykn/fp" (>>=))
+          (type (Option T) :constructors ((Some :T value) None)
+            :implements ((>>= join-option)))
+          (func (join-option A B)
+            :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+            :returns (:Option :B)
+            :body (match option ((Option:Some v) (next v)) (Option:None Option:None)))
+          (bind (:function (:string) (:Option :number)) lookup
+            (fn (:string key) (if (= key "fast") (Option:Some 0) Option:None)))
+          (bind (:function (:number) (:Option :string)) describe
+            (fn (:number n) (Option:Some (String n))))
+        "#;
+        for (reader, good, correct_wrapper, bad) in [
+            (
+                "(func read :args ((:Option :number) input) :returns (:Option :string) :body (>>= input describe))",
+                "(read (Option:Some 2))",
+                "(invoke (Option:Some 2))",
+                "(invoke (obj :tag \"Some\" :value \"bad\"))",
+            ),
+            (
+                "(func read :args (:string key) :returns (:Option :string) :body (>>= (lookup key) describe))",
+                "(read \"fast\")",
+                "(invoke \"fast\")",
+                "(invoke 7)",
+            ),
+        ] {
+            analyze(&format!("{prefix}{reader}")).expect("declared-only reader");
+            analyze(&format!("{prefix}{reader}{good}")).expect("checked direct call");
+            let invoke = "(func invoke :args (:any raw) :returns :object :body (read raw))";
+            for caller in ["", correct_wrapper, bad] {
+                let failure = analyze(&format!("{prefix}{reader}{invoke}{caller}"))
+                    .expect_err("an unchecked caller cannot supply the reader's proof");
+                assert!(
+                    failure.to_string().contains(
+                        "composition operand uses an unproved formal at an unchecked call boundary"
+                    ),
+                    "{failure}"
+                );
+            }
+        }
+        analyze(&format!(
+            r#"{prefix}
+          (func read :args (:string key :any spare) :returns (:Option :string)
+            :body (>>= (lookup key) describe))
+          (func invoke :args (:any raw) :returns :object :body (read "fast" raw))
+        "#
+        ))
+        .expect("an unrelated opaque slot does not taint a literal key");
+        let reader = "(func read :args (:string key) :returns (:Option :string) :body (>>= (lookup key) describe))";
+        let wrapper = "(func invoke :args (:string key) :returns :object :body (read key))";
+        for caller in ["", "(invoke \"fast\")"] {
+            analyze(&format!("{prefix}{reader}{wrapper}{caller}"))
+                .expect("a fixed written scalar formal proves direct forwarding");
+        }
+        for wrapper in [
+            "(func invoke :args (:any key) :returns :object :body (read key))",
+            "(func invoke :args (:string key) :returns :object :body (let ((key 7)) (read key)))",
+            "(func invoke :args (:string key) :returns :object :body ((fn (:number key) (read key)) 7))",
+            "(func invoke :args (:string key) :returns :object :body (read))",
+            "(func invoke :args (:string key) :returns :object :body (read ...key))",
+            "(func invoke :args (:string key) :returns :object :body (read key 7))",
+            "(func invoke :args ((rest :string key)) :returns :object :body (read key))",
+            "(func invoke :args ((default :string key \"fast\")) :returns :object :body (read key))",
+        ] {
+            let failure = analyze(&format!("{prefix}{reader}{wrapper}"))
+                .expect_err("unsupported forwarding cannot establish the reader's proof");
+            assert!(
+                failure
+                    .to_string()
+                    .contains("unproved formal at an unchecked call boundary"),
+                "{wrapper}: {failure}"
+            );
+        }
+        let wrong = analyze(&format!(
+            "{prefix}{reader}(func invoke :args (:number key) :returns :object :body (read key))"
+        ))
+        .expect_err("a written number cannot prove a string");
+        assert!(
+            wrong.to_string().contains("contradictory written scalar"),
+            "{wrong}"
+        );
     }
 
     #[test]

@@ -49,6 +49,28 @@ Deno.test("named and typed closure bodies select composition at definition", asy
   }
 });
 
+Deno.test("unchecked ordinary callers cannot supply composition input evidence", () => {
+  const prefix = `(import "@lykn/fp" (>>=)) ${declaration}
+    (bind (:function (:string) (:Option :number)) lookup
+      (fn (:string key) (if (= key "fast") (Option:Some 0) Option:None)))
+    (bind (:function (:number) (:Option :string)) describe
+      (fn (:number n) (Option:Some (String n))))`;
+  for (const route of routes) {
+    for (const [reader, diagnostic, correct, wrong] of [
+      ["(func read :args ((:Option :number) input) :returns (:Option :string) :body (>>= input describe))",
+        "bound value does not match the typed bind instance", "(invoke (Option:Some 2))", '(invoke (obj :tag "Some" :value "bad"))'],
+      ["(func read :args (:string key) :returns (:Option :string) :body (>>= (lookup key) describe))",
+        "bound value does not match the typed bind instance", '(invoke "fast")', "(invoke 7)"],
+    ]) {
+      route(`${prefix} ${reader}`);
+      const invoke = "(func invoke :args (:any raw) :returns :object :body (read raw))";
+      for (const call of ["", correct, wrong]) {
+        assertThrows(() => route(`${prefix} ${reader} ${invoke} ${call}`), Error, diagnostic);
+      }
+    }
+  }
+});
+
 Deno.test("local composition selects a checked owner and emits no provider import", () => {
   const source = `
 (import "@lykn/fp" ((alias >>= flat-map) >=>))
