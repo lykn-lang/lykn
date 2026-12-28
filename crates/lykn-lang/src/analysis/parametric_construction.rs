@@ -4914,6 +4914,19 @@ impl Checker<'_> {
         if self.is_generic_value(expr) || self.is_generic_call(expr) {
             return self.infer_constructor(expr, expected);
         }
+        if let Some(case) = expr
+            .as_list()
+            .and_then(|values| values.first())
+            .and_then(SExpr::qualified_call_id)
+            .and_then(|id| self.lexical_owners.qualified_call_case(id))
+            .or_else(|| {
+                expr.qualified_call_id()
+                    .and_then(|id| self.lexical_owners.qualified_value_case(id))
+            })
+            .cloned()
+        {
+            return self.infer_nominal_constructor(expr, &case, expected);
+        }
         if let Some(values) = expr.as_list()
             && let Some(head) = values.first()
             && head.name_res() == NameRes::BindingRef
@@ -5974,6 +5987,61 @@ impl Checker<'_> {
         joined
     }
 
+    fn infer_nominal_constructor(
+        &mut self,
+        expr: &SExpr,
+        case: &super::local_types::CaseRef,
+        expected: Option<&TypeTerm>,
+    ) -> Option<TypeTerm> {
+        let ordinal = self.local_types.owner_source_ordinal(&case.owner)?;
+        let declaration = self.local_types.declaration_at_forms(self.forms, ordinal)?;
+        if !declaration.parameters.is_empty() {
+            return None;
+        }
+        let constructor = declaration.constructors.get(case.constructor_index)?;
+        let fields = constructor.field_types.clone();
+        let actuals = expr.as_list().map_or(&[][..], |values| &values[1..]);
+        // Check every argument even when an earlier field cannot prove the
+        // outer owner or the call has the wrong arity.
+        let actual_terms = actuals
+            .iter()
+            .map(|actual| self.infer_expr(actual, None))
+            .collect::<Vec<_>>();
+        if fields.len() != actuals.len() {
+            return None;
+        }
+        let result = TypeTerm::Nominal(case.owner.declaration.clone());
+        // A broad ordinary annotation keeps its runtime boundary and does not
+        // establish the narrower nominal type.
+        let broad = matches!(expected, Some(TypeTerm::Builtin(_)));
+        if !broad
+            && self
+                .check_expected(result.clone(), expected, expr.span())
+                .is_none()
+        {
+            return None;
+        }
+        for (index, (field, actual)) in fields.iter().zip(actual_terms).enumerate() {
+            let expected_field = self
+                .local_types
+                .external_field_owner(ordinal, case.constructor_index, index)
+                .map(|owner| TypeTerm::Nominal(owner.declaration.clone()))
+                .or_else(|| self.resolve_type_reference(field));
+            let Some(expected_field) = expected_field else {
+                return None;
+            };
+            // The declaration deliberately admits any field value. The outer
+            // constructor still identifies its owner without narrowing it.
+            if expected_field == TypeTerm::Builtin(BuiltinDtsType::Any) {
+                continue;
+            }
+            if actual.as_ref() != Some(&expected_field) {
+                return None;
+            }
+        }
+        (!broad).then_some(result)
+    }
+
     fn infer_constructor(&mut self, expr: &SExpr, expected: Option<&TypeTerm>) -> Option<TypeTerm> {
         let (id, actuals, span) = match expr {
             SExpr::List { values, span, .. } => {
@@ -6953,6 +7021,14 @@ impl Checker<'_> {
     }
 
     fn owner_name_by_id(&self, id: &DeclarationId) -> Option<&str> {
+        if let Some(binding) = self
+            .local_types
+            .imported()
+            .iter()
+            .find(|binding| binding.owner.declaration == *id)
+        {
+            return Some(&binding.local);
+        }
         self.forms.iter().enumerate().find_map(|(ordinal, _)| {
             let owner = self.local_types.owner_at(ordinal)?;
             (owner.declaration == *id).then(|| self.local_types.owner_name(&owner, self.forms))?
@@ -8566,6 +8642,35 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn nominal_payloads_preserve_owner_and_fixed_fields() {
+        let declarations = "(type Parcel :constructors ((Box :number mass) Unsent))\n\
+            (type Decoy :constructors ((OtherBox :number mass) OtherUnsent))\n\
+            (type (Pocket T) :constructors ((Packed :T item) Empty))\n\
+            (type (Delivery T) :constructors ((Arrived (:Pocket :T) contents) Delayed))";
+        let positive = "(bind boxed (Parcel:Box 7)) (bind alias boxed)\n\
+            (bind (:Pocket :Parcel) wrapped (Pocket:Packed alias))\n\
+            (bind (:Delivery :Parcel) arrived (Delivery:Arrived wrapped))";
+        analyze(&format!("{declarations}\n{positive}")).expect("checked nominal payload");
+        for negative in [
+            "(bind (:Pocket :Parcel) value (Pocket:Packed (Decoy:OtherBox 7)))",
+            "(bind (:Pocket :Parcel) value (Pocket:Packed (obj :tag \"Box\" :mass 7)))",
+            "(bind (:Pocket :Parcel) value (Pocket:Packed (Parcel:Box \"bad\")))",
+            "(bind (:Pocket :Parcel) value (Pocket:Packed (Parcel:Box 7 8)))",
+            "(bind (:Delivery :Parcel) value (Delivery:Arrived (Pocket:Packed (Decoy:OtherBox 7))))",
+        ] {
+            assert!(
+                analyze(&format!("{declarations}\n{negative}")).is_err(),
+                "{negative}"
+            );
+        }
+        let later_child = "(type Label :constructors ((Named :number first :any second)))\n\
+            (type (Pocket T) :constructors ((Packed :T item) Empty))\n\
+            (bind raw (JSON:parse \"7\"))\n\
+            (bind wrapped (Label:Named raw (Pocket:Packed (JSON:parse \"7\"))))";
+        assert!(analyze(later_child).is_err());
     }
 
     #[test]

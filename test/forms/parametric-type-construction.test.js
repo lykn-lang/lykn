@@ -6,6 +6,102 @@ import { compileLykn } from "../../packages/browser/compiler.js";
 const resultType = "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))";
 const optionType = "(type (Option T) :constructors ((Some :T value) None))";
 
+Deno.test("nominal payloads retain declaration identity through nested construction", async () => {
+  const declarations = `
+    (type Parcel :constructors ((Box :number mass) Unsent))
+    (type Decoy :constructors ((OtherBox :number mass) OtherUnsent))
+    (type (Pocket T) :constructors ((Packed :T item) Empty))
+    (type (Delivery T) :constructors ((Arrived (:Pocket :T) contents) Delayed))`;
+  const source = `${declarations}
+    (bind boxed (Parcel:Box 7))
+    (bind alias boxed)
+    (bind (:Pocket :Parcel) wrapped (Pocket:Packed alias))
+    (bind (:Delivery :Parcel) arrived (Delivery:Arrived wrapped))
+    (console:log arrived:contents:item:mass (= arrived:contents:item boxed))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, source), "7 true\n");
+    assertEquals(await execute(compile, source, { strict: true, stripAssertions: true }), "7 true\n");
+    for (const body of [
+      "(bind (:Pocket :Parcel) value (Pocket:Packed (Decoy:OtherBox 7)))",
+      "(bind (:Pocket :Parcel) value (Pocket:Packed (obj :tag \"Box\" :mass 7)))",
+      "(bind (:Pocket :Parcel) value (Pocket:Packed (Parcel:Box \"bad\")))",
+      "(bind (:Pocket :Parcel) value (Pocket:Packed (Parcel:Box 7 8)))",
+      "(bind (:Delivery :Parcel) value (Delivery:Arrived (Pocket:Packed (Decoy:OtherBox 7))))",
+    ]) assertThrows(() => compile(declarations + body), Error);
+  }
+  for (const compile of [lykn, compileLykn]) {
+    const failure = assertThrows(() => compile(`${declarations}
+      (bind (:Pocket :Parcel) value (Pocket:Packed (Decoy:OtherBox 7)))`), Error);
+    assertStringIncludes(failure.message, "Parcel");
+    assertStringIncludes(failure.message, "Decoy");
+  }
+});
+
+Deno.test("an any field proves only its directly constructed nominal owner", async () => {
+  const declarations = `
+    (type Label :constructors ((Named :any text)))
+    (type Other :constructors ((OtherNamed :any text)))
+    (type (Pocket T) :constructors ((Packed :T item) Empty))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, `${declarations}
+      (bind child (obj :count 7))
+      (bind (:Pocket :Label) wrapped (Pocket:Packed (Label:Named child)))
+      (set! child:count 8)
+      (console:log wrapped:item:text:count)`), "8\n");
+    assertThrows(() => compile(`${declarations}
+      (bind (:Pocket :Label) wrapped (Pocket:Packed (Other:OtherNamed 7)))`), Error);
+    assertThrows(() => compile(`${declarations}
+      (bind (:Pocket :Label) wrapped
+        (Pocket:Packed (Label:Named (Pocket:Packed (JSON:parse "7")))))`), Error);
+    assertThrows(() => compile(`${declarations}
+      (bind :object wrapped (Label:Named (Pocket:Packed (JSON:parse "7"))))`), Error);
+    assertThrows(() => compile(`
+      (type Label :constructors ((Named :number first :any second)))
+      (type (Pocket T) :constructors ((Packed :T item) Empty))
+      (bind raw (JSON:parse "7"))
+      (bind wrapped (Label:Named raw (Pocket:Packed (JSON:parse "7"))))`), Error);
+  }
+});
+
+Deno.test("ordinary nominal constructors retain their runtime guards and broad bindings", async () => {
+  const declarations = `
+    (type Parcel :constructors ((Box :number mass) Unsent))
+    (type (Pocket T) :constructors ((Packed :T item) Empty))`;
+  for (const compile of [lykn, compileLykn]) {
+    for (const annotation of ["object", "any"]) {
+      const source = `${declarations}
+        (bind raw (JSON:parse "7"))
+        (bind :${annotation} boxed (Parcel:Box raw))
+        (console:log boxed:mass)`;
+      assertEquals(await execute(compile, source), "7\n");
+      await assertRejects(() => execute(compile, source.replace('"7"', '"\\"bad\\""')), Error);
+      assertThrows(() => compile(`${declarations}
+        (bind :${annotation} boxed (Parcel:Box 7))
+        (bind (:Pocket :Parcel) wrapped (Pocket:Packed boxed))`), Error);
+    }
+  }
+});
+
+Deno.test("ordinary nominal construction preserves checked values only across stable arguments", async () => {
+  const source = `
+    (type (Container T) :constructors ((Hold :T value :any metadata)))
+    (type Label :constructors ((Named :any child)))
+    (bind (:Container :number) previous (Container:Hold 0 (obj :n 1)))
+    (bind metadata previous:metadata)
+    (bind effect (Label:Named 7))
+    (bind (:Container :number) copied previous)
+    (console:log metadata:n copied:value effect:child)`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, source), "1 0 7\n");
+    const changed = source.replace("(Label:Named 7)",
+      '(Label:Named (Reflect:set metadata "n" "changed"))');
+    assertThrows(() => compile(changed), Error);
+    assertEquals(await execute(compile, changed.replace(
+      "(bind (:Container :number) copied previous)", "(bind copied previous)")),
+      "changed 0 true\n");
+  }
+});
+
 function assertConstructionError(source, message) {
   assertThrows(() => lykn(source), Error, message);
   assertThrows(() => compileLykn(source), Error, message);

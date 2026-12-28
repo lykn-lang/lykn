@@ -1,0 +1,9 @@
+(type Parcel :constructors ((Box :number mass) Unsent))
+(type (Pocket T) :constructors ((Packed :T item) Empty))
+(type (Delivery T) :constructors ((Arrived (:Pocket :T) contents) Delayed))
+
+(bind boxed (Parcel:Box 7))
+(bind alias boxed)
+(bind (:Pocket :Parcel) wrapped (Pocket:Packed alias))
+(bind (:Delivery :Parcel) arrived (Delivery:Arrived wrapped))
+(console:log arrived:contents:item:mass (= arrived:contents:item boxed))

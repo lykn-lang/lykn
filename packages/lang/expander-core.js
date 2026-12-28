@@ -3660,6 +3660,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     return true;
   };
   const factOrigins = new WeakMap();
+  const checkedNominalConstructors = new WeakSet();
   const factFieldDeps = new WeakMap();
   const originsOf = (fact) => fact && typeof fact === "object" ? factOrigins.get(fact) ?? null : null;
   const mergeFieldDeps = (left, right) => {
@@ -4275,6 +4276,12 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   }
 
   function unifyField(field, actual, subst, owner, caseName) {
+    if (field?.generic === false) {
+      if (!sameFact(field, actual)) {
+        parametricError("construction", `payload for '${owner.name}:${caseName}' has an incompatible nominal owner`);
+      }
+      return;
+    }
     if (field?.owner === owner && Number.isInteger(field.index)) {
       if (actual === null || actual === abruptFact) return;
       const previous = subst.get(field);
@@ -5873,19 +5880,25 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     const parts = directMemberCallParts(head);
     if (!parts) return null;
     const owner = owners.get(parts.base);
-    if (!owner?.generic) return null;
+    if (!owner) return null;
     if (head.binding === "ref" || shadowedOwners.has(parts.base) || env.has(parts.base)) return null;
     const fields = caseFact(owner, parts.property);
+    if (!owner.generic && !fields) return null;
     if (!fields) parametricError("construction", `unknown case '${parts.property}' for '${owner.name}'`);
     const argumentsList = isCall ? node.values.slice(1) : [];
+    // A failed outer proof must not hide checks in later arguments.
+    const nominalActuals = !owner.generic
+      ? argumentsList.map((argument) => inferExpression(argument, null, env, allowPartial))
+      : null;
+    if (!owner.generic && argumentsList.length !== fields.length) return null;
     if (!isCall && fields.length > 0) {
       parametricError("construction", `bare constructor '${parts.base}:${parts.property}' has no instance; call it directly or use a typed bind`);
     }
     if (argumentsList.length !== fields.length) {
       parametricError("construction", `'${owner.name}:${parts.property}' expects ${fields.length} field(s), got ${argumentsList.length}`);
     }
-    if (expected && expected.owner !== owner) {
-      parametricError("construction", `expected '${expected.owner?.name ?? expected}', found '${owner.name}'`);
+    if (expected && (expected.owner ?? expected) !== owner) {
+      parametricError("construction", `expected '${expected.owner?.name ?? expected.name ?? expected}', found '${owner.name}'`);
     }
     const inferred = new Array(owner.slots.size);
     const known = expected?.args ?? inferred;
@@ -5898,7 +5911,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       rejectGenericOwnerAccess(argumentsList[index]);
       const field = fields[index];
       const fieldExpected = substituteField(field, subst);
-      const actual = inferExpression(argumentsList[index], fieldExpected, env, allowPartial);
+      const checked = nominalActuals ? nominalActuals[index]
+        : inferExpression(argumentsList[index], fieldExpected, env, allowPartial);
+      const actual = !owner.generic && fieldExpected === "any" ? null : checked;
+      if (!owner.generic && fieldExpected !== "any" &&
+          (actual === null || actual === "any" || !sameFact(fieldExpected, actual))) return null;
       actualFields[index] = actual;
       unifyField(field, actual, subst, owner, parts.property);
       if (fieldExpected !== null && fieldExpected !== "any" && actual === null) {
@@ -5910,10 +5927,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       const missing = [...owner.slots.keys()].filter((_, index) => args[index] === undefined);
       parametricError("construction", `cannot infer ${missing.map((slot) => `'${owner.name}.${slot}'`).join(", ")}; add a fully applied typed bind`);
     }
-    if (expected && args.some((arg, index) => !sameFact(arg, expected.args[index]))) {
+    if (expected && args.some((arg, index) => !sameFact(arg, expected.args?.[index]))) {
       parametricError("construction", `constructor instance does not match typed bind for '${owner.name}'`);
     }
     const fact = { owner, args };
+    if (!owner.generic) checkedNominalConstructors.add(node);
     factOrigins.set(fact, new Set([node]));
     factFieldDeps.set(fact, new Map([[parts.property, actualFields.map((actual) => ({
       fact: actual,
@@ -6585,8 +6603,14 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       }
       requireComplete(valueFact);
     }
-    const monomorphicFact = valueFact ? null : inferMonomorphicSubject(initializer, valueFacts);
-    const opaqueInitializer = monomorphicFact ? false : guardedReconstruction
+    const broadNominal = annotation?.type === "keyword" &&
+      ["object", "any"].includes(annotation.value) && valueFact?.owner?.generic === false;
+    if (broadNominal) valueFact = null;
+    const monomorphicFact = valueFact || broadNominal ? null : inferMonomorphicSubject(initializer, valueFacts);
+    const checkedNominal = checkedNominalConstructors.has(initializer);
+    const opaqueInitializer = checkedNominal
+      ? initializer?.type === "list" && initializer.values.slice(1).some((argument) => hasOpaqueCall(argument))
+      : monomorphicFact ? false : guardedReconstruction
       ? hasOpaqueCall(initializer.values[2]) || hasOpaqueCall(initializer.values[3])
       : hasOpaqueCall(initializer);
     if (opaqueInitializer) {

@@ -144,6 +144,92 @@ fn setup(dir: &Path, stripped: bool) {
 }
 
 #[test]
+fn fixed_nominal_fields_require_the_same_fresh_installation() {
+    let provider = "(type Badge :constructors ((Named :string text)))\n\
+        (type (Envelope T) :constructors ((Stamped :Badge badge)))\n\
+        (exports (type Badge) (type Envelope))";
+    let good = r#"(import "./a.js" ((alias Badge Seal) Envelope))
+        (import "./b.js" ((alias Badge Twin)))
+        (bind :Seal badge (Seal:Named "approved"))
+        (bind (:Envelope :number) stamped (Envelope:Stamped badge))
+        (console:log (= stamped:badge badge) stamped:badge:text)"#;
+    let wrong = good.replace(":Seal badge (Seal:Named", ":Twin badge (Twin:Named");
+    for mode in ["checked", "stripped"] {
+        let scratch = tempfile::tempdir().unwrap();
+        let dir = scratch.path();
+        fs::write(dir.join("a.lykn"), provider).unwrap();
+        fs::write(dir.join("b.lykn"), provider).unwrap();
+        fs::write(dir.join("good.lykn"), good).unwrap();
+        fs::write(dir.join("wrong.lykn"), &wrong).unwrap();
+        let manifest = json!({"modules": [
+            {"source":"a.lykn","output":"a.js","assertions":mode},
+            {"source":"b.lykn","output":"b.js","assertions":mode}
+        ]});
+        fs::write(dir.join("modules.json"), manifest.to_string()).unwrap();
+        for (source, output) in [("a.lykn", "a.js"), ("b.lykn", "b.js")] {
+            succeeds(
+                dir,
+                &[
+                    "compile",
+                    "--producer-modules",
+                    "modules.json",
+                    source,
+                    "-o",
+                    output,
+                ],
+            );
+        }
+        succeeds(
+            dir,
+            &["check", "--resolved-modules", "modules.json", "good.lykn"],
+        );
+        let mut args = vec![
+            "compile",
+            "--resolved-modules",
+            "modules.json",
+            "good.lykn",
+            "-o",
+            "good.js",
+        ];
+        if mode == "stripped" {
+            args.push("--strip-assertions");
+        }
+        succeeds(dir, &args);
+        let run = Command::new("deno")
+            .current_dir(dir)
+            .args([
+                "run",
+                "--no-config",
+                "--cached-only",
+                "--no-remote",
+                "--no-npm",
+                "good.js",
+            ])
+            .output()
+            .unwrap();
+        assert!(run.status.success(), "{run:?}");
+        assert_eq!(String::from_utf8_lossy(&run.stdout), "true approved\n");
+        let mut reject_args = vec![
+            "compile",
+            "--resolved-modules",
+            "modules.json",
+            "wrong.lykn",
+            "-o",
+            "wrong.js",
+        ];
+        if mode == "stripped" {
+            reject_args.push("--strip-assertions");
+        }
+        let rejected = cli(dir, &reject_args);
+        assert!(!rejected.status.success(), "{rejected:?}");
+        assert!(
+            String::from_utf8_lossy(&rejected.stderr).contains("Twin does not match expected Seal")
+        );
+        assert!(!dir.join("wrong.js").exists());
+    }
+}
+
+#[test]
 fn staged_aliases_slots_and_installations_execute() {
     for stripped in [false, true] {
         let scratch = tempfile::tempdir().unwrap();

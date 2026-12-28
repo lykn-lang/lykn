@@ -182,3 +182,42 @@ Deno.test("opt-in entry retains the exact legacy v1 interface route", () => {
   resetGensym();
   if (output !== lykn(input, options)) throw new Error("legacy output differs");
 });
+
+Deno.test("fixed nominal fields distinguish fresh installations through aliases", async () => {
+  const provider = `(type Badge :constructors ((Named :string text)))
+    (type (Envelope T) :constructors ((Stamped :Badge badge)))
+    (exports (type Badge) (type Envelope))`;
+  const units = ["primary", "copy"].map((moduleId) => ({
+    moduleId, source: provider, imports: [], options: { moduleId },
+  }));
+  const products = buildModules({ currentModuleId: "primary", units });
+  const options = { moduleId: "consumer", modules: { units, products, imports: [
+    { specifier: "./primary.js", targetModuleId: "primary" },
+    { specifier: "./copy.js", targetModuleId: "copy" },
+  ] } };
+  const source = `(import "./primary.js" ((alias Badge Seal) Envelope))
+    (import "./copy.js" ((alias Badge Twin)))
+    (bind :Seal badge (Seal:Named "approved"))
+    (bind (:Envelope :number) stamped (Envelope:Stamped badge))
+    (exports stamped badge)`;
+  const output = compile(source, options);
+  rejects(() => compile(source.replace(":Seal badge (Seal:Named", ":Twin badge (Twin:Named"), options),
+    "parametric type");
+  rejects(() => compile(source.replace("(Seal:Named \"approved\")", '(obj :tag "Named" :text "approved")'), options),
+    "parametric type");
+  rejects(() => compile(source, { ...options, modules: { ...options.modules,
+    products: products.map((product, index) => index ? product : { ...product, javascript: product.javascript + "\n" }),
+  } }), "foreign");
+  const directory = await Deno.makeTempDir({ prefix: "lykn-nominal-" });
+  try {
+    await Deno.writeTextFile(`${directory}/primary.js`, products[0].javascript);
+    await Deno.writeTextFile(`${directory}/copy.js`, products[1].javascript);
+    await Deno.writeTextFile(`${directory}/consumer.js`, output);
+    const result = await import(new URL(`file://${directory}/consumer.js`).href);
+    if (result.stamped.badge !== result.badge || result.badge.text !== "approved") {
+      throw new Error("fixed nominal payload identity was lost");
+    }
+  } finally {
+    await Deno.remove(directory, { recursive: true });
+  }
+});

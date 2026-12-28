@@ -186,17 +186,23 @@ contains that optional value. The complete type precedes the field name
 (console:log response:answer)
 ```
 
-The native checker currently cannot establish `Pocket.T` from a
-monomorphic local `Parcel` payload, even with an explicit expected type.
-This example is rejected at the argument to `Pocket:Packed`.
+An ordinary local constructor can supply the nominal type of a generic
+payload. Its declaration identifies `Parcel`, and the checked field
+establishes that this construction is valid.
 
-```lykn,skip
+```lykn
 (type Parcel :constructors ((Box :number mass) Unsent))
 (type (Pocket T) :constructors ((Packed :T item) Empty))
 (bind (:Pocket :Parcel) wrapped (Pocket:Packed (Parcel:Box 7)))
+(console:log wrapped:item:mass)
 ```
 
-The nested `:number` example above checks successfully.
+The [nominal payload example](../../examples/surface/nominal-payloads.lykn)
+also carries the same parcel through a nested delivery. Immutable aliases
+retain the proved declaration identity. Another owner with the same fields,
+an object with a matching tag, or a broad `:any` binding cannot establish
+`Parcel`. A declared `:any` field permits its value without proving a
+more specific type for that field.
 
 Use a source manifest for newly built imports. See the module examples
 in guide 15. The explicit v1 interface route below describes producers
