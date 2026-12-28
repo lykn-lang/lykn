@@ -234,6 +234,12 @@ impl LexicalOwners {
         self.qualified_value_cases.get(&id)
     }
 
+    /// Resolved case identity for a qualified expression, including fielded
+    /// references. Callers distinguish reference and invocation by syntax.
+    pub(super) fn qualified_reference_case(&self, id: QualifiedCallId) -> Option<&CaseRef> {
+        self.qualified_emission_cases.get(&id)
+    }
+
     pub(super) fn take_nested_function_diagnostics(&mut self) -> Vec<Diagnostic> {
         std::mem::take(&mut self.nested_function_diagnostics)
     }

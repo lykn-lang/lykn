@@ -1,0 +1,34 @@
+(type (Result T E)
+  :constructors ((Ok :T value) (Err :E error)))
+
+(type RetryError
+  :constructors
+  ((NegativeRetries :number value)
+   (ExcessiveRetries :number value :number maximum)))
+
+(type ConfigError
+  :constructors
+  ((MissingField :string path)
+   (InvalidType :string path :string expected)
+   (InvalidRetries :RetryError reason)))
+
+(func (map-error A E F)
+  :args ((:Result :A :E) result (:function (:E) :F) convert)
+  :returns (:Result :A :F)
+  :body
+  (match result
+    ((Result:Ok value) (Result:Ok value))
+    ((Result:Err problem) (Result:Err (convert problem)))))
+
+;; An exact binding keeps the constructor function available for later calls.
+(bind (:function (:RetryError) :ConfigError) wrap ConfigError:InvalidRetries)
+(bind problem (RetryError:ExcessiveRetries 12 10))
+(bind (:Result :number :RetryError) failure (Result:Err problem))
+(bind (:Result :number :ConfigError) converted
+  (map-error failure ConfigError:InvalidRetries))
+(console:log (= converted:error:reason problem))
+(console:log (JSON:stringify converted))
+
+(bind (:Result :number :RetryError) valid (Result:Ok 0))
+(bind (:Result :number :ConfigError) good (map-error valid wrap))
+(console:log good:value)

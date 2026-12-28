@@ -144,6 +144,105 @@ fn setup(dir: &Path, stripped: bool) {
 }
 
 #[test]
+fn imported_constructor_callbacks_preserve_installation_identity() {
+    let provider = "(type Reason :constructors ((Bad :number value)))\n\
+        (type Config :constructors ((Invalid :Reason reason) (Missing :string path)))\n\
+        (exports (type Reason) (type Config))";
+    let good = r#"
+      (import "./a.js" ((alias Reason Cause) (alias Config Settings)))
+      (import "./b.js" ((alias Reason OtherCause) (alias Config OtherSettings)))
+      (type (Result T E) :constructors ((Ok :T value) (Err :E error)))
+      (func (map-error A E F)
+        :args ((:Result :A :E) result (:function (:E) :F) convert)
+        :returns (:Result :A :F)
+        :body (match result
+          ((Result:Ok value) (Result:Ok value))
+          ((Result:Err error) (Result:Err (convert error)))))
+      (bind (:function (:Cause) :Settings) wrap Settings:Invalid)
+      (bind cause (Cause:Bad 12))
+      (bind (:Result :number :Cause) input (Result:Err cause))
+      (bind (:Result :number :Settings) output (map-error input wrap))
+      (console:log (= output:error:reason cause) output:error:reason:value)
+    "#;
+    for mode in ["checked", "stripped"] {
+        let scratch = tempfile::tempdir().unwrap();
+        let dir = scratch.path();
+        for (name, source) in [
+            ("a.lykn", provider),
+            ("b.lykn", provider),
+            ("good.lykn", good),
+        ] {
+            fs::write(dir.join(name), source).unwrap();
+        }
+        fs::write(
+            dir.join("bad.lykn"),
+            good.replace(
+                ":Cause) :Settings) wrap Settings:Invalid",
+                ":Cause) :Settings) wrap OtherSettings:Invalid",
+            ),
+        )
+        .unwrap();
+        fs::write(
+            dir.join("modules.json"),
+            json!({"modules":[
+                {"source":"a.lykn","output":"a.js","assertions":mode},
+                {"source":"b.lykn","output":"b.js","assertions":mode}
+            ]})
+            .to_string(),
+        )
+        .unwrap();
+        for (source, output) in [("a.lykn", "a.js"), ("b.lykn", "b.js")] {
+            succeeds(
+                dir,
+                &[
+                    "compile",
+                    "--producer-modules",
+                    "modules.json",
+                    source,
+                    "-o",
+                    output,
+                ],
+            );
+        }
+        succeeds(
+            dir,
+            &["check", "--resolved-modules", "modules.json", "good.lykn"],
+        );
+        let mut args = vec![
+            "compile",
+            "--resolved-modules",
+            "modules.json",
+            "good.lykn",
+            "-o",
+            "good.js",
+        ];
+        if mode == "stripped" {
+            args.push("--strip-assertions");
+        }
+        succeeds(dir, &args);
+        let bad = cli(
+            dir,
+            &["check", "--resolved-modules", "modules.json", "bad.lykn"],
+        );
+        assert!(!bad.status.success(), "{bad:?}");
+        let run = Command::new("deno")
+            .current_dir(dir)
+            .args([
+                "run",
+                "--no-config",
+                "--cached-only",
+                "--no-remote",
+                "--no-npm",
+                "good.js",
+            ])
+            .output()
+            .unwrap();
+        assert!(run.status.success(), "{run:?}");
+        assert_eq!(String::from_utf8_lossy(&run.stdout), "true 12\n");
+    }
+}
+
+#[test]
 fn fixed_nominal_fields_require_the_same_fresh_installation() {
     let provider = "(type Badge :constructors ((Named :string text)))\n\
         (type (Envelope T) :constructors ((Stamped :Badge badge)))\n\

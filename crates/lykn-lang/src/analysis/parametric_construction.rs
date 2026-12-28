@@ -4911,6 +4911,17 @@ impl Checker<'_> {
             }
             return self.infer_inline_function(&params, &body, expected, None, expr.span());
         }
+        if let Some(case) = expr
+            .qualified_call_id()
+            .and_then(|id| self.lexical_owners.qualified_reference_case(id))
+            .cloned()
+            && self
+                .local_types
+                .case_field_count(&case, self.forms)
+                .is_some_and(|n| n > 0)
+        {
+            return self.infer_constructor_function(expr, &case, expected);
+        }
         if self.is_generic_value(expr) || self.is_generic_call(expr) {
             return self.infer_constructor(expr, expected);
         }
@@ -5985,6 +5996,95 @@ impl Checker<'_> {
             return None;
         }
         joined
+    }
+
+    /// A fielded case denotes the declaration's function itself. Generic
+    /// cases require a complete application at this reference site.
+    fn infer_constructor_function(
+        &mut self,
+        expr: &SExpr,
+        case: &super::local_types::CaseRef,
+        expected: Option<&TypeTerm>,
+    ) -> Option<TypeTerm> {
+        // A broad guard establishes callability only. It supplies no generic
+        // application and must never be promoted to an exact signature.
+        if let Some(TypeTerm::Builtin(kind @ (BuiltinDtsType::Function | BuiltinDtsType::Any))) =
+            expected
+        {
+            return Some(TypeTerm::Builtin(*kind));
+        }
+        let ordinal = self.local_types.owner_source_ordinal(&case.owner)?;
+        let declaration = self.local_types.declaration_at_forms(self.forms, ordinal)?;
+        let constructor = declaration.constructors.get(case.constructor_index)?;
+        let result = TypeTerm::Nominal(case.owner.declaration.clone());
+        let fields = if let Some(generic) = self.generic_owner_for(&case.owner).cloned() {
+            let Some(TypeTerm::Function { result, .. }) = expected else {
+                self.diagnostics.push(diagnostic(
+                    "generic constructor reference requires an exact function type".into(),
+                    expr.span(),
+                    None,
+                ));
+                return None;
+            };
+            let TypeTerm::Application { owner, arguments } = result.as_ref() else {
+                self.diagnostics.push(diagnostic(
+                    "generic constructor reference requires a complete result application".into(),
+                    expr.span(),
+                    None,
+                ));
+                return None;
+            };
+            if *owner != case.owner.declaration
+                || arguments.len() != generic.parameter_names.len()
+                || !arguments.iter().all(|term| self.is_complete(term))
+            {
+                self.diagnostics.push(diagnostic(
+                    "generic constructor reference has a conflicting result owner or application"
+                        .into(),
+                    expr.span(),
+                    None,
+                ));
+                return None;
+            }
+            let substitutions = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+            let mut fields = Vec::new();
+            for field in &constructor.fields {
+                let resolved = generic.fields.iter().find(|candidate| {
+                    candidate.constructor == constructor.name && candidate.field == field.name
+                })?;
+                fields.push(self.instantiate_field(&resolved.ty, &generic, &substitutions)?);
+            }
+            return self.check_expected(
+                TypeTerm::Function {
+                    arguments: fields,
+                    result: Box::new(TypeTerm::Application {
+                        owner: owner.clone(),
+                        arguments: arguments.clone(),
+                    }),
+                },
+                expected,
+                expr.span(),
+            );
+        } else {
+            let mut fields = Vec::new();
+            for (index, field) in constructor.field_types.iter().enumerate() {
+                fields.push(
+                    self.local_types
+                        .external_field_owner(ordinal, case.constructor_index, index)
+                        .map(|owner| TypeTerm::Nominal(owner.declaration.clone()))
+                        .or_else(|| self.resolve_type_reference(field))?,
+                );
+            }
+            fields
+        };
+        self.check_expected(
+            TypeTerm::Function {
+                arguments: fields,
+                result: Box::new(result),
+            },
+            expected,
+            expr.span(),
+        )
     }
 
     fn infer_nominal_constructor(

@@ -3761,6 +3761,13 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     return null;
   }
 
+  function isSingletonReference(node, env) {
+    const parts = directMemberCallParts(node);
+    const owner = parts && owners.get(parts.base);
+    return Boolean(owner && node.binding !== "ref" && !env.has(parts.base) &&
+      !shadowedOwners.has(parts.base) && caseFact(owner, parts.property)?.length === 0);
+  }
+
   // Retain only a local outer instance whose complete fields are scalar.
   // Nested and unknown payloads still cross the ordinary invalidation path.
   function scalarLocalOwner(fact) {
@@ -4150,7 +4157,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       return actual;
     });
     for (let index = 0; index < args.length; index++) {
-      if (actuals[index]?.owner && args[index]?.type === "atom" &&
+      if (actuals[index]?.owner && args[index]?.type === "atom" && !isSingletonReference(args[index], env) &&
           !sameFact(env.get(args[index].value), actuals[index])) {
         parametricError("application", `argument ${index + 1} to '${signature.name}' crosses a mutable operation`);
       }
@@ -4213,6 +4220,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     });
     if (signature.returnParameter >= 0 && actuals[signature.returnParameter]?.owner &&
         args[signature.returnParameter]?.type === "atom" &&
+        !isSingletonReference(args[signature.returnParameter], env) &&
         !sameFact(env.get(args[signature.returnParameter].value), actuals[signature.returnParameter])) {
       parametricError("application", `returned argument to '${signature.name}' crosses a mutable operation`);
     }
@@ -4421,6 +4429,31 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       if (fixed) return { inputs: fixed.params.map((param) => param.expected), result: fixed.returnType };
       if (genericFunctions.has(node.value) && !env.has(node.value) && !shadowedNames.has(node.value)) {
         parametricError("application", `generic callable '${node.value}' requires an exact function type`);
+      }
+      const member = directMemberCallParts(node);
+      const owner = member && owners.get(member.base);
+      const fields = owner && node.binding !== "ref" && !env.has(member.base) &&
+        !shadowedOwners.has(member.base) ? caseFact(owner, member.property) : null;
+      if (fields?.length && (expected === "function" || expected === "any")) return expected;
+      if (fields?.length && (!owner.generic || Array.isArray(expected?.inputs))) {
+        let result = owner;
+        let inputs = fields;
+        if (owner.generic) {
+          result = expected.result;
+          if (result?.owner !== owner || !isCompleteFact(result)) {
+            parametricError("construction", "generic constructor reference requires its complete result application");
+          }
+          const substitutions = new Map([...owner.slots.values()].map((slot) => [slot, result.args[slot.index]]));
+          inputs = fields.map((field) => substituteField(field, substitutions));
+          if (inputs.some((input) => input == null)) {
+            parametricError("construction", "generic constructor reference has unresolved fields");
+          }
+        }
+        const signature = { inputs, result };
+        if (expected && !sameFact(signature, expected)) {
+          parametricError("construction", "constructor reference does not match the exact function type");
+        }
+        return signature;
       }
       const direct = inferConstructor(node, expected, env, allowPartial);
       if (direct) return direct;
@@ -5056,6 +5089,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   }
 
   function checkExactFunction(initializer, expected, env) {
+    if (isSymbol(initializer) && ["function", "any"].includes(env.get(initializer.value))) {
+      parametricError("application", "a broad function binding cannot establish an exact signature");
+    }
     if (isSymbol(initializer) && genericFunctions.has(initializer.value) &&
         !env.has(initializer.value) && !shadowedNames.has(initializer.value)) {
       const facts = new Map(expected.inputs.map((type, index) => [`__type_arg_${index}`, type]));
@@ -5510,7 +5546,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env, checkedBody));
     }
     const parts = directMemberCallParts(head);
-    const isGenericConstructor = parts && owners.get(parts.base)?.generic;
+    const isGenericConstructor = checkedNominalConstructors.has(node) ||
+      parts && head.binding !== "ref" && !env?.has(parts.base) &&
+      !shadowedOwners.has(parts.base) && owners.get(parts.base)?.generic;
     const isSurfaceMatch = head?.value === "match" && head.binding !== "ref" &&
       !shadowedNames.has("match");
     const isOpaqueHead = parts && !isGenericConstructor ||
@@ -6634,7 +6672,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       if (index === initializerIndex && valueFact) continue;
       checkValueTree(values[index]);
     }
-    if (annotation?.type === "keyword" && annotation.value === "any") valueFact = "any";
+    if (annotation?.type === "keyword" && ["any", "function"].includes(annotation.value)) {
+      valueFact = annotation.value;
+    }
     const nameIndex = values[1]?.type === "keyword" ||
         (values[1]?.type === "list" && values[1].values[0]?.type === "keyword")
       ? 2

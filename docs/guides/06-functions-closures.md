@@ -1251,10 +1251,17 @@ Parameterise over the things that belong to the caller. Make concrete
 the things that belong to the domain. The [retry application](../../examples/surface/applied-constructor-callback.lykn)
 knows the count is numeric and carries a concrete `RetryError` in
 `ConfigError`. Its local result types allow a constructor callback.
+The [checked callback example](../../examples/surface/checked-constructor-callback.lykn)
+also passes `ConfigError:InvalidRetries` to generic `map-error` directly
+and through an exact function binding. The declaration supplies the
+`RetryError` input and `ConfigError` result. The stored reference is the
+same JavaScript function.
 The [reusable configuration reader](../../examples/surface/applied-result-composition.lykn)
 leaves the reason in `ConfigError E` to the caller. It uses a typed
-function to supply both the path and the reason. The generic callback
-checker cannot yet infer a signature for a bare constructor.
+function to supply both the path and the reason. A constructor with two
+fields takes two arguments in declaration order. Use a closure when the
+caller needs to supply one of them. A zero-field case is a value and
+cannot be called as a function.
 
 See [the Option application](../../examples/surface/applied-option-composition.lykn),
 [the changing middle slot](../../examples/surface/applied-middle-slot.lykn),
