@@ -1241,6 +1241,12 @@ definition. The declared result checks the selected owner and its slots.
 Both readers preserve missing fields and validation errors. The example
 also compares their call order and the identity of the original cause.
 
+The Option example also reuses an earlier scalar result after saving and
+calling other readers. A saved composition runs its stages when called.
+The compiler can retain evidence for a local owner with scalar fields across
+unrelated work. Mutable referents and values passed to opaque calls may lose
+that evidence and need a fresh checked construction.
+
 Parameterise over the things that belong to the caller. Make concrete
 the things that belong to the domain. The [retry application](../../examples/surface/applied-constructor-callback.lykn)
 knows the count is numeric and carries a concrete `RetryError` in

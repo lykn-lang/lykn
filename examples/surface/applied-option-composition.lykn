@@ -41,7 +41,8 @@
 (bind fast (saved "fast"))
 (bind normal (saved "normal"))
 (bind missing (saved "missing"))
-(bind direct (>>= (lookup-limit "fast") describe-limit))
+;; The earlier scalar result remains available after the saved calls.
+(bind direct (>>= input describe-limit))
 (bind ordinary-fast (ordinary "fast"))
 (bind ordinary-missing (ordinary "missing"))
 
@@ -66,6 +67,6 @@
   (not
     (=
       (calls:join ",")
-      "lookup,describe,lookup,describe,lookup,lookup,describe,lookup,describe,lookup"))
+      "lookup,describe,lookup,describe,lookup,describe,lookup,describe,lookup"))
   (throw (new Error "unexpected stage calls")))
 (console:log (show-option fast) (show-option normal) (show-option missing))

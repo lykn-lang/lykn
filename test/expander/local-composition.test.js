@@ -221,3 +221,157 @@ ${declaration}
     assertEquals(module.answer, ["n=3", "next"]);
   }
 });
+const option = `
+(import "@lykn/fp" (>>= >=> >>>))
+(type (Option T) :constructors ((Some :T value) None) :implements ((>>= join-option)))
+(func (join-option A B)
+  :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+  :returns (:Option :B)
+  :body (match option ((Option:Some value) (next value)) (Option:None Option:None)))
+(bind trace #a())
+(bind (:function (:string) (:Option :number)) lookup
+  (fn (:string key) (trace:push "L") (if (= key "zero") (Option:Some 0) Option:None)))
+(bind (:function (:number) (:Option :string)) describe
+  (fn (:number n) (trace:push "D") (Option:Some (String n))))
+`;
+
+Deno.test("independent scalar owner survives construction and invocation", async () => {
+  const source = `${option}
+    (bind (:Option :number) input (lookup "zero"))
+    (bind reference (match input ((Option:Some n) (describe n)) (Option:None Option:None)))
+    (bind saved (>=> lookup describe))
+    (bind ordinary (>>> lookup (fn ((:Option :number) x) x)))
+    (bind fast (saved "zero"))
+    (bind missing (saved "missing"))
+    (bind direct (>>= input describe))
+    (exports answer)
+    (bind answer #a(reference fast missing direct (ordinary "zero") (trace:join "")))`;
+  const some = { tag: "Some", value: "0" };
+  for (const [route, compile] of [lykn, compileLykn].entries()) {
+    const js = compile(source);
+    const module = await import(`data:text/javascript,${encodeURIComponent(js)}#${route}`);
+    assertEquals(module.answer, [some, some, { tag: "None" }, some, { tag: "Some", value: 0 }, "LDLDLDL"]);
+  }
+});
+
+Deno.test("checked scalar producers retain only their own written result", async () => {
+  const prefix = `${option}
+    (func stamp :args (:number n) :returns (:Option :number) :body (Option:Some n))`;
+  for (const [route, compile] of [lykn, compileLykn].entries()) {
+    for (const neighbour of ["", "(func (identity A) :args (:A a) :returns :A :body a)"]) {
+      const js = compile(`${prefix} ${neighbour}
+        (exports answer) (bind answer (>>= (stamp 0) describe))`);
+      const module = await import(`data:text/javascript,${encodeURIComponent(js)}#${route}`);
+      assertEquals(module.answer, { tag: "Some", value: "0" });
+    }
+    for (const body of [
+      '(func stamp :args (:number n) :returns (:Option :number) :body (Option:Some "bad"))',
+      '(func stamp :args () :returns (:Option :number) :body (Option:Some "bad"))',
+      '(type (Other T) :constructors ((Some :T value))) (func stamp :args () :returns (:Option :number) :body (Other:Some 0))',
+      '(func stamp :args (:number n) :returns (:Option :number) :body (Option:Some n)) (stamp "bad")',
+      '(func stamp :args (:number n) :returns (:Option :number) :body (Option:Some n)) (stamp)',
+    ]) assertThrows(() => compile(`${option} ${body}`), Error, "parametric type");
+  }
+});
+
+Deno.test("escaped scalar owners and mutable descendants lose evidence", () => {
+  const prefix = `${option}
+    (func consume :args (:any x) :returns :void :body (Reflect:set x "value" "wrong"))
+    (bind (:Option :number) input (Option:Some 0))`;
+  for (const compile of [lykn, compileLykn]) {
+    for (const effect of ["(consume input)", "(bind ignored (consume input))",
+      "(bind alias input) (consume alias)"]) {
+      assertThrows(() => compile(`${prefix} ${effect} (bind direct (>>= input describe))`), Error, "proved local owner");
+    }
+    compile(`${prefix} (consume 1) (bind direct (>>= input describe))`);
+    const nested = `${option}
+      (type (Box T) :constructors ((Wrap :T item :any metadata)))
+      (bind metadata (obj :value 0))
+      (bind (:Box :number) box (Box:Wrap 1 metadata))`;
+    compile(nested);
+    assertThrows(() => compile(`${nested}
+      (consume box) (bind (:Box :number) later box)`), Error, "proven local value");
+  }
+});
+
+Deno.test("applied producers require a unique emitted binding", async () => {
+  const producer = "(func wrap :args (:number n) :returns (:Option :number) :body (Option:Some n))";
+  for (const [route, compile] of [lykn, compileLykn].entries()) {
+    for (const collision of [
+      "(bind wrap 2)",
+      "(bind other 2 wrap 3)",
+      "(bind (array wrap spare) #a(2 3))",
+      '(import "./unresolved.js" ((alias mystery wrap)))',
+      "(func (wrap A) :args (:A a) :returns :A :body a)",
+    ]) {
+      assertThrows(() => compile(`${option} ${producer} ${collision}`), Error,
+        "conflicts with a runtime declaration");
+    }
+    const distinct = compile(`${option}
+      (func wrapIt :args () :returns (:Option :number) :body (Option:Some 0))
+      (bind wrap-it 2)
+      (exports answer) (bind answer #a((wrapIt) wrap-it))`);
+    const distinctModule = await import(`data:text/javascript,${encodeURIComponent(distinct)}#distinct-${route}`);
+    assertEquals(distinctModule.answer, [{ tag: "Some", value: 0 }, 2]);
+    const js = compile(`${option}
+      (bind (array first spare) #a(2 3))
+      (bind other 4 last 5)
+      (exports answer) (bind answer #a(first spare other last))`);
+    const module = await import(`data:text/javascript,${encodeURIComponent(js)}#unique-${route}`);
+    assertEquals(module.answer, [2, 3, 4, 5]);
+  }
+});
+
+Deno.test("separate own-data writes preserve an earlier scalar owner", async () => {
+  for (const [route, compile] of [lykn, compileLykn].entries()) {
+    for (const target of ["other", "alias"]) {
+      for (const write of [`(Reflect:set ${target} "value" 2)`,
+        `(Object:assign ${target} (obj :value 2))`]) {
+        for (const effect of [write, `(bind ignored ${write})`]) {
+          const js = compile(`${option}
+            (bind (:Option :number) input (lookup "zero"))
+            (bind other (obj :value 1)) (bind alias other)
+            ${effect}
+            (bind direct (>>= input describe))
+            (exports answer)
+            (bind answer #a(other:value direct (trace:join "")))`);
+          const module = await import(`data:text/javascript,${encodeURIComponent(js)}#${route}-${target}-${encodeURIComponent(effect)}`);
+          assertEquals(module.answer, [2, { tag: "Some", value: "0" }, "LD"]);
+        }
+      }
+    }
+    for (const effect of [
+      '(Reflect:set other "newKey" 2)',
+      '(Object:assign other (obj :newKey 2))',
+      '(Reflect:set other "value" (do (trace:push "X") 2))',
+      '(trace:push "X") (Reflect:set other "value" 2)',
+      '(bind ignored (Reflect:set other "newKey" 2))',
+    ]) {
+      assertThrows(() => compile(`${option}
+        (bind (:Option :number) input (lookup "zero"))
+        (bind other (obj :value 1)) ${effect}
+        (bind direct (>>= input describe))`), Error, "proved local owner");
+    }
+    for (const definition of [
+      '(func change :args () :returns :void :body (Reflect:set other "value" 3))',
+      '(bind change (fn () (Reflect:set other "value" 3)))',
+    ]) {
+      const js = compile(`${option}
+        (bind (:Option :number) input (lookup "zero"))
+        (bind other (obj :value 1)) ${definition}
+        (Reflect:set other "value" 2) (bind direct (>>= input describe))
+        (exports answer) (bind answer #a(other:value direct))`);
+      const module = await import(`data:text/javascript,${encodeURIComponent(js)}#definition-${route}-${encodeURIComponent(definition)}`);
+      assertEquals(module.answer, [2, { tag: "Some", value: "0" }]);
+    }
+    for (const effect of [
+      '(do (Reflect:set input "value" "wrong"))',
+      '(bind ignored (do (Reflect:set input "value" "wrong")))',
+      '(bind alias input) (Reflect:set alias "value" "wrong")',
+    ]) {
+      assertThrows(() => compile(`${option}
+        (bind (:Option :number) input (lookup "zero")) ${effect}
+        (bind direct (>>= input describe))`), Error, "proved local owner");
+    }
+  }
+});

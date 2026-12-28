@@ -1,4 +1,4 @@
-import { assertThrows, assertStringIncludes } from "jsr:@std/assert";
+import { assertEquals, assertThrows, assertStringIncludes } from "jsr:@std/assert";
 import { lykn } from "lang/mod.js";
 import { compileLykn } from "../../packages/browser/compiler.js";
 
@@ -55,7 +55,7 @@ Deno.test("applied local formals context direct constructor arguments", () => {
   for (const compile of [lykn, compileLykn]) compile(source);
 });
 
-Deno.test("local callable signatures reject uncalled body and direct argument mismatches", () => {
+Deno.test("local callable signatures reject uncalled body and direct argument mismatches", async () => {
   assertCallableError(`${option}
     (func wrong :args () :returns (:Option :number) :body (Option:Some "wrong"))`, "expects 'number', found 'string'");
   assertCallableError(`${option}
@@ -70,10 +70,14 @@ Deno.test("local callable signatures reject uncalled body and direct argument mi
   assertCallableError(`${option}
     (func takes :args ((:Option :number) value) :body value)
     (bind takes 0)
-    (takes Option:None)`, "cannot infer 'Option.T'");
-  assertCallableError(`${option}
+    (takes Option:None)`, "duplicate applied callable 'takes'");
+  // A checked direct producer can now retain its frozen scalar result.
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await runCompiled(compile, `${option}
     (func make :args () :returns (:Option :number) :body Option:None)
-    (bind (:Option :number) result (make))`, "requires a direct constructor call or a proven local value");
+    (bind (:Option :number) result (make))
+    (console:log result:tag)`), "None\n");
+  }
   assertCallableError(`${option}
     (func forward :args ((:Option :number) value) :returns (:Option :number) :body value)
     (func mutate :args ((:Option :number) value) :returns (:Option :number) :body

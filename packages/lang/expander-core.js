@@ -3777,19 +3777,25 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   let shadowedOwners = new Set();
   let shadowedNames = new Set();
   const valueFacts = new Map();
+  // Top-level fresh objects supply only own-data-property evidence for
+  // separating a write target. They never supply a value type.
+  const separateObjects = new Map();
   const lostValueNames = new Set();
   let checkingCallback = 0;
   let checkingReturnedClosure = 0;
   let checkingStoredUses = 0;
   let checkedGuardCalls = null;
   const finiteNumberBindings = new WeakMap();
-  function clearValueFacts(preserveFunctions = true) {
+  function clearValueFacts({ preserveFunctions = true, preserveScalarOwners = false, preserveObjects = false } = {}) {
     if (checkingCallback || checkingStoredUses) return;
+    if (!preserveObjects) separateObjects.clear();
     for (const [name, fact] of valueFacts) {
       if (fact?.owner && Array.isArray(fact.args)) lostValueNames.add(name);
     }
     for (const [name, fact] of valueFacts) {
-      if (!preserveFunctions || !Array.isArray(fact?.inputs) && !fact?.fpOperation) valueFacts.delete(name);
+      if (preserveScalarOwners && scalarLocalOwner(fact)) {
+        lostValueNames.delete(name);
+      } else if (!preserveFunctions || !Array.isArray(fact?.inputs) && !fact?.fpOperation) valueFacts.delete(name);
     }
   }
   const callableSignatures = new Map();
@@ -3884,6 +3890,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   // Prove the declaration before specializing any individual call. Binder
   // objects carry identity, including when two source binders share a name.
   const localCounts = new Map();
+  const sourceCounts = new Map();
   for (const form of forms) {
     const functionHead = form?.values?.[0]?.value === "func" ? form.values[1] : null;
     const functionName = functionHead?.type === "list" ? functionHead.values[0]?.value
@@ -3891,10 +3898,15 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (functionName) {
       const key = toJsIdentifier(functionName);
       localCounts.set(key, (localCounts.get(key) ?? 0) + 1);
+      if (functionHead?.type === "list") {
+        sourceCounts.set(functionName, (sourceCounts.get(functionName) ?? 0) + 1);
+      }
     }
+    // FP imports have already been removed by extractFpImports.
     for (const site of enclosingDeclarationSites(form, new Set())) {
       const key = toJsIdentifier(site.name);
       localCounts.set(key, (localCounts.get(key) ?? 0) + 1);
+      sourceCounts.set(site.name, (sourceCounts.get(site.name) ?? 0) + 1);
     }
   }
   const implementations = new Map();
@@ -4671,7 +4683,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         category: "application",
         allowPartial,
       });
-      return Array.isArray(signature.returnType?.inputs) ? signature.returnType : null;
+      return Array.isArray(signature.returnType?.inputs) || scalarLocalOwner(signature.returnType)
+        ? signature.returnType : null;
     }
     const primitiveConsumer = head && !env.has(head) && primitiveConsumers.get(head);
     if (primitiveConsumer) {
@@ -5391,8 +5404,67 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       !shadowedNames.has(parts?.base) && !env?.has(parts?.base);
   };
 
+  function simpleLiteral(node) {
+    return node?.type === "number" || node?.type === "string" ||
+      node?.type === "atom" && ["true", "false", "null"].includes(node.value) &&
+        !sourceCounts.has(node.value);
+  }
+
+  function ownLiteralKeys(node) {
+    const head = node?.values?.[0];
+    if (head?.type !== "atom" || head.value !== "obj" || head.binding === "ref" ||
+        sourceCounts.has("obj") || shadowedNames.has("obj") || node.values.length % 2 !== 1) return null;
+    const keys = new Set();
+    for (let index = 1; index < node.values.length; index += 2) {
+      const key = node.values[index];
+      // Restrict to ordinary own keys with identical source and JS spelling.
+      if (key?.type !== "keyword" || !/^[A-Za-z][A-Za-z0-9]*$/.test(key.value) ||
+          toJsIdentifier(key.value) !== key.value || keys.has(key.value) ||
+          !simpleLiteral(node.values[index + 1])) return null;
+      keys.add(key.value);
+    }
+    return keys;
+  }
+
+  function separateOwnWrite(node) {
+    const head = node?.values?.[0];
+    const target = node?.values?.[1];
+    if (target?.type !== "atom") return false;
+    const keys = separateObjects.get(target.value);
+    if (!keys) return false;
+    if (isKnownEffectHead(head, "Reflect:set", valueFacts) && !sourceCounts.has("Reflect")) {
+      const key = node.values[2];
+      return node.values.length === 4 && key?.type === "string" &&
+        keys.has(key.value) && simpleLiteral(node.values[3]);
+    }
+    if (isKnownEffectHead(head, "Object:assign", valueFacts) && !sourceCounts.has("Object")) {
+      const source = node.values.length === 3 && ownLiteralKeys(node.values[2]);
+      return Boolean(source && [...source].every((key) => keys.has(key)));
+    }
+    return false;
+  }
+
+  function isDeferredDefinition(node, env = null) {
+    const head = node?.values?.[0];
+    return head?.type === "atom" && ["fn", "lambda", "func"].includes(head.value) &&
+      head.binding !== "ref" && !env?.has(head.value) && !shadowedNames.has(head.value);
+  }
+
+  function containsHostWrite(node) {
+    if (node?.type !== "list" || isDeferredDefinition(node)) return false;
+    const head = node.values[0];
+    if (["quote", "quasiquote"].includes(head?.value) && head.binding !== "ref") return false;
+    return ["Reflect:set", "Object:assign"].some((name) => isKnownEffectHead(head, name)) ||
+      node.values.slice(1).some(containsHostWrite);
+  }
+
   function hasOpaqueCall(node, safeFrozenTargets = null, trackedWrites = false, env = null, checkedBody = false) {
     if (node?.type !== "list" || node.values.length === 0) return false;
+    if (isDeferredDefinition(node, env)) return false;
+    // A selected composition of lexical values constructs a function.
+    // Its stages run only when that function is invoked.
+    if ([">=>", ">>>"].includes(selectedCalls.get(node)?.operation) &&
+        node.values.slice(1).every((part) => part?.type === "atom")) return false;
     // A checked call can establish a return contract without being pure.
     // This exception is used only while validating the enclosing body.
     if (checkedBody && (checkedBodyCalls.has(node) || selectedCalls.has(node))) {
@@ -5503,6 +5575,30 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   function restoreScalarFacts(restore) {
     for (const [facts, entries] of restore) for (const [name, fact] of entries) facts.set(name, fact);
   }
+
+  function invalidateEscapedScalarOwners(node, env, extraEnv = null) {
+    if (node?.type !== "list" || !node.values.length) return;
+    const head = node.values[0];
+    if (isDeferredDefinition(node, env)) return;
+    if (["quote", "quasiquote"].includes(head?.value) &&
+        head.binding !== "ref" && !env.has(head.value) && !shadowedNames.has(head.value)) return;
+    const composition = [">=>", ">>>"].includes(selectedCalls.get(node)?.operation) &&
+      node.values.slice(1).every((part) => part?.type === "atom");
+    if (composition) return;
+    for (const child of node.values.slice(1)) invalidateEscapedScalarOwners(child, env, extraEnv);
+    const parts = directMemberCallParts(head);
+    const constructor = parts && owners.get(parts.base)?.generic;
+    const ordinaryForm = head?.type === "atom" && nonCallForms.has(head.value) &&
+      head.binding !== "ref" && !env.has(head.value) && !shadowedNames.has(head.value);
+    if (constructor || ordinaryForm || provedCalls.has(node) || selectedCalls.has(node) ||
+        ["Reflect:set", "Object:assign"].some((name) => isKnownEffectHead(head, name, env))) return;
+    for (const arg of node.values.slice(1)) {
+      const fact = arg?.type === "atom" ? env.get(arg.value) : null;
+      if (scalarLocalOwner(fact) && fact.owner.name !== parametricTypes.selectedProducerOwnerName) {
+        invalidatePayloadsFor(arg, env, extraEnv);
+      }
+    }
+  }
   function invalidateAfterArgument(node, env = valueFacts, extraEnv = null, preservePayloads = false, preserveScalar = false) {
     const restore = provedCalls.has(node) || savedCompositionCalls.has(node) || selectedBindCalls.has(node) || preserveScalar
       ? snapshotScalarFacts(env, extraEnv) : [];
@@ -5548,7 +5644,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     for (const child of node.values.slice(1)) invalidateAfterArgument(child, env, extraEnv, preservePayloads);
     if (["set!", "set", "delete"].includes(head?.value)) {
       if (!invalidatePayloadsFor(node.values[1], env, extraEnv, true)) {
-        clearValueFacts(false);
+        clearValueFacts({ preserveFunctions: false });
         if (env !== valueFacts) env.clear();
       }
       return;
@@ -5565,7 +5661,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     if (hasOpaqueCall(node, null, preservePayloads, env) || hasMutation(node)) {
       if (preservePayloads) {
+        invalidateEscapedScalarOwners(node, env, extraEnv);
         const degrade = (fact) => {
+          if (scalarLocalOwner(fact)) return fact;
           if (!fact?.owner || !Array.isArray(fact.args)) return fact;
           const protectedOwner = fact.owner.name === parametricTypes.selectedProducerOwnerName;
           const args = fact.args.map((arg) => arg?.owner ? degrade(arg) : protectedOwner ? arg : undefined);
@@ -5699,8 +5797,6 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         form.values[1]?.type !== "atom" || form.values[2]?.type === "list") return null;
     const clauses = parseKeywordClauses(form.values.slice(2));
     const rawParams = clauses.get("args")?.[0];
-    const returnsFunction = clauses.get("returns")?.[0]?.values?.[0]?.value === "function";
-    const bodyHasComposition = containsFpCall(form, valueFacts);
     const params = [];
     let hasApplied = false;
     let loweredParams = rawParams;
@@ -5718,8 +5814,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
           index += 2;
         } else if (current?.type === "keyword" && rawParams.values[index + 1]?.type === "atom") {
           params.push({ name: rawParams.values[index + 1].value,
-            expected: (returnsFunction || bodyHasComposition) &&
-              ["number", "string", "boolean"].includes(current.value) ? current.value : null });
+            expected: ["number", "string", "boolean"].includes(current.value) ? current.value : null });
           lowered.push(current, rawParams.values[index + 1]);
           index += 2;
         } else if (current?.type === "list") {
@@ -5753,6 +5848,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     const name = form.values[1].value;
     if (owners.get(name)?.generic) parametricError("construction", `callable '${name}' conflicts with generic owner '${name}'`);
+    if (sourceCounts.get(name) !== 1) {
+      parametricError("construction", "duplicate applied callable '" + name + "' conflicts with a runtime declaration");
+    }
     const rewritten = [...form.values];
     for (let index = 2; index < rewritten.length - 1; index++) {
       if (rewritten[index]?.type !== "keyword") continue;
@@ -6134,7 +6232,14 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         const declaredReturn = clauses?.get("returns")?.[0];
         const resultType = declaredReturn?.type === "keyword" &&
           ["number", "string", "boolean"].includes(declaredReturn.value) ? declaredReturn.value : null;
-        checkValueTree({ type: "list", values: [{ type: "atom", value: "do" }, ...bodies] }, local, resultType, true);
+        // Checking a deferred body must not apply its effects to the
+        // definition's outer environment.
+        checkingStoredUses++;
+        try {
+          checkValueTree({ type: "list", values: [{ type: "atom", value: "do" }, ...bodies] }, local, resultType, true);
+        } finally {
+          checkingStoredUses--;
+        }
         return;
       }
     }
@@ -6148,7 +6253,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     if (["set!", "set", "swap!", "update!"].includes(formName) &&
         !invalidatePayloadsFor(node.values[1], env, null, formName === "set!" || formName === "set")) {
-      clearValueFacts(false);
+      clearValueFacts({ preserveFunctions: false });
     }
   }
 
@@ -6383,13 +6488,21 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       }
       checkValueTree(form);
       if (hasOpaqueCall(form)) {
+        invalidateEscapedScalarOwners(form, valueFacts);
+        if (separateOwnWrite(form)) {
+          clearValueFacts({ preserveScalarOwners: true, preserveObjects: true });
+          return form;
+        }
+        separateObjects.clear();
         const head = form?.values?.[0]?.value;
         const target = ["Reflect:set", "Object:assign"].some((name) => isKnownEffectHead(form.values[0], name))
           ? form.values[1]
           : null;
         const fact = target?.type === "atom" ? valueFacts.get(target.value) : null;
         if (fact?.owner?.name !== parametricTypes.selectedProducerOwnerName &&
-            (!target || !invalidatePayloadsFor(target))) clearValueFacts();
+            (!target || !invalidatePayloadsFor(target))) {
+          clearValueFacts({ preserveScalarOwners: !target && !containsHostWrite(form) });
+        }
       }
       return form;
     }
@@ -6477,16 +6590,21 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       ? hasOpaqueCall(initializer.values[2]) || hasOpaqueCall(initializer.values[3])
       : hasOpaqueCall(initializer);
     if (opaqueInitializer) {
+      invalidateEscapedScalarOwners(initializer, valueFacts);
+      const separateWrite = separateOwnWrite(initializer);
+      // Explicit writes still invalidate their target, including scalar owners.
+      if (["Reflect:set", "Object:assign"].some((name) => isKnownEffectHead(initializer?.values?.[0], name))) {
+        invalidatePayloadsFor(initializer.values[1]);
+      }
       const directGeneric = genericFunctions.has(initializer?.values?.[0]?.value);
       const primitiveBindings = directGeneric
         ? [...valueFacts].filter(([, fact]) => ["number", "string", "boolean"].includes(fact))
         : [];
-      const scalarBindings = provedCalls.has(initializer) || savedCompositionCalls.has(initializer) ||
-          selectedBindCalls.has(initializer)
-        ? [...valueFacts].filter(([, fact]) => scalarLocalOwner(fact)) : [];
-      clearValueFacts();
+      clearValueFacts({
+        preserveScalarOwners: separateWrite || !containsHostWrite(initializer),
+        preserveObjects: separateWrite,
+      });
       for (const [name, fact] of primitiveBindings) valueFacts.set(name, fact);
-      for (const [name, fact] of scalarBindings) valueFacts.set(name, fact);
     }
     for (let index = 2; index < values.length; index++) {
       if (index === initializerIndex && valueFact) continue;
@@ -6527,6 +6645,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       for (const binding of bindingNamesInPattern(groupedName)) {
         markBinding(finiteNumberBindings, valueFacts, binding.name, finite);
       }
+    }
+    if (values.length === 3 && nameNode?.type === "atom" && sourceCounts.get(nameNode.value) === 1) {
+      const keys = ownLiteralKeys(initializer) ?? (initializer?.type === "atom"
+        ? separateObjects.get(initializer.value) : null);
+      if (keys) separateObjects.set(nameNode.value, keys);
     }
     return { ...form, values };
   });

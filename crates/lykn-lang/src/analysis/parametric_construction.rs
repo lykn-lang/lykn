@@ -4952,12 +4952,20 @@ impl Checker<'_> {
                     })))
         {
             self.check_direct_call(head, &values[1..], expr.span());
-            if let Some(result @ TypeTerm::Function { .. }) = head
+            if let Some(result) = head
                 .as_atom()
                 .and_then(|name| self.signatures.get(name))
                 .and_then(|signature| signature.returns.clone())
             {
-                return self.check_expected(result, expected, expr.span());
+                // The definition is checked separately. Retain a complete
+                // applied result only when the actuals carry their own proof.
+                let applied = self.is_stable_frozen_primitive_instance(&result)
+                    && !values[1..]
+                        .iter()
+                        .any(|arg| self.contains_unproved_source(arg));
+                if matches!(&result, TypeTerm::Function { .. }) || applied {
+                    return self.check_expected(result, expected, expr.span());
+                }
             }
             // Other ordinary results retain their existing evidence policy.
             return None;
@@ -6717,6 +6725,21 @@ impl Checker<'_> {
             return false;
         }
         if let SExpr::List { values, .. } = expr {
+            if let Some(head) = values.first()
+                && matches!(
+                    head.name_res(),
+                    NameRes::IntrinsicKleisli | NameRes::IntrinsicForward
+                )
+                && head
+                    .intrinsic_id()
+                    .is_some_and(|id| self.fp_calls.contains_key(&id))
+                && values.len() == 3
+                && values[1..].iter().all(|stage| stage.as_atom().is_some())
+            {
+                // Composition of checked lexical stages creates a function.
+                // The stages execute only when that function is invoked.
+                return false;
+            }
             if matches!(
                 values.first().and_then(SExpr::as_form_head),
                 Some("if" | "?")
@@ -8775,6 +8798,39 @@ mod tests {
                 .to_string()
                 .contains("not a checked direct local callable")
         );
+    }
+
+    #[test]
+    fn test_stable_direct_producer_selects_bind_at_checking() {
+        let prefix = r#"
+          (import "@lykn/fp" (>>=))
+          (type (Option T) :constructors ((Some :T value) None)
+            :implements ((>>= join-option)))
+          (func (join-option A B)
+            :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+            :returns (:Option :B)
+            :body (match option ((Option:Some value) (next value)) (Option:None Option:None)))
+          (bind (:function (:number) (:Option :string)) describe
+            (fn (:number n) (Option:Some (String n))))
+        "#;
+        let producer =
+            "(func stamp :args (:number n) :returns (:Option :number) :body (Option:Some n))";
+        for neighbour in ["", "(func (identity A) :args (:A a) :returns :A :body a)"] {
+            let unit = analyze(&format!(
+                "{prefix}{producer}{neighbour}(bind value (>>= (stamp 0) describe))"
+            ))
+            .expect("a checked scalar producer supplies its own result");
+            assert_eq!(unit.fp_calls.len(), 1);
+        }
+        for invalid in [
+            "(func stamp :args () :returns (:Option :number) :body (Option:Some \"bad\")) (>>= (stamp) describe)",
+            "(func stamp :args (:number n) :returns (:Option :number) :body (Option:Some n)) (>>= (stamp \"bad\") describe)",
+            "(func stamp :args (:number n) :returns (:Option :number) :body (Option:Some n)) (>>= (stamp) describe)",
+            "(type (Other T) :constructors ((Some :T value))) (func stamp :args () :returns (:Option :number) :body (Other:Some 0)) (>>= (stamp) describe)",
+        ] {
+            analyze(&format!("{prefix}{invalid}"))
+                .expect_err("invalid producer cannot supply selection");
+        }
     }
 
     #[test]
