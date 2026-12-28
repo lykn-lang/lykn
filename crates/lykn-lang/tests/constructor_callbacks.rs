@@ -29,6 +29,84 @@ fn analyze(source: &str) -> Result<analysis::AnalyzedUnit, String> {
 }
 
 #[test]
+fn exact_signature_heads_agree_at_definition_and_call_boundaries() {
+    for (head, alias) in [(":->", ":function"), (":function", ":->")] {
+        let source = format!(
+            "(func apply-id :args (({head} (:number) :number) f :number n) :returns :number :body (f n))
+             (bind ({head} (:number) :number) inc (fn (:number n) (+ n 1)))
+             (bind ({alias} (:number) :number) again inc)
+             (console:log (apply-id again 41))"
+        );
+        let unit = analyze(&source).expect("mixed exact signatures");
+        for stripped in [false, true] {
+            let js = codegen::emit_module_js(&emitter::emit(&unit, stripped).unwrap()).unwrap();
+            let run = Command::new("deno")
+                .args(["eval", "--no-config", &js])
+                .output()
+                .unwrap();
+            assert!(run.status.success(), "{run:?}");
+            assert_eq!(String::from_utf8_lossy(&run.stdout).trim(), "42");
+        }
+        let local = format!(
+            "(bind ({head} (:number) :number) inc (fn (:number n) (+ n 1)))
+            (let (({alias} (:number) :number) local inc) (console:log (local 41)))"
+        );
+        analyze(&local).expect("nested exact local");
+        for body in [
+            format!("(bind ({head} (:number) :number) f (fn (:string s) s))"),
+            format!("(bind ({head} (:number) :number) f (fn (:number n) \"bad\"))"),
+            format!("(bind ({head} (:number) :number) f (fn (:number n) n)) (f \"bad\")"),
+            format!("(bind ({head} :number :number) f (fn () 42))"),
+            format!(
+                "(type Marker :constructors ((Count :number value) Empty)) (bind ({head} (:number) :Marker) f Marker:Empty)"
+            ),
+        ] {
+            assert!(analyze(&body).is_err(), "{body}");
+        }
+        let nested = format!("(let (n 42) (bind ({head} :number :number) f (fn () 42)) (f))");
+        let parsed = reader::read(&nested).unwrap();
+        assert!(
+            !classifier::validate_nested_void_annotations(&resolver::resolve(&parsed)).is_empty()
+        );
+    }
+}
+
+#[test]
+fn exact_signature_heads_emit_identical_declarations() {
+    let declaration = |head: &str| {
+        let source = format!(
+            "(func apply-id :args (({head} (:number) :number) f) :returns :number :body (f 42))"
+        );
+        let parsed = reader::read(&source).unwrap();
+        let forms = classifier::classify_with_options(
+            &resolver::resolve(&parsed),
+            classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .unwrap();
+        let lykn_lang::ast::surface::SurfaceForm::Func { name, clauses, .. } = &forms[0] else {
+            panic!("expected function");
+        };
+        let mut diagnostics = Vec::new();
+        let dts = emitter::dts::emit_func_dts(
+            name,
+            clauses,
+            true,
+            &Default::default(),
+            "test.lykn",
+            &mut diagnostics,
+        );
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        dts
+    };
+    let arrow = declaration(":->");
+    assert!(arrow.contains("(arg0: number) => number"), "{arrow}");
+    assert_eq!(arrow, declaration(":function"));
+}
+
+#[test]
 fn declared_callbacks_preserve_cause_and_value_on_both_branches() {
     for reference in ["ConfigError:InvalidRetries", "wrap"] {
         for input in [

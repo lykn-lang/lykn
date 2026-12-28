@@ -56,11 +56,16 @@ The tool never derives parameter names or types from later calls.
 Use a local named generic function when two positions must have the
 same type and callers can choose that type independently.
 
+An exact function type uses `:->` followed by the input list and result.
+`(:function (inputs...) result)` is an equal spelling. Bare `:function`
+promises callability alone. Named declarations retain `:returns`, and
+`->` remains the value-threading form.
+
 ```lykn
 (func (identity A) :args (:A value) :returns :A :body value)
 (bind :number grams (identity 42))
 (bind :string label (identity "tea"))
-(bind (:function (:number) :number) copy-weight identity)
+(bind (:-> (:number) :number) copy-weight identity)
 (console:log (copy-weight grams) label)
 ```
 
@@ -112,13 +117,15 @@ callable declaration alone supplies no proof of the returned value. Follow
 
 Use a function type in the parameter list when the result depends on
 what the callback returns. A bare `:function` cannot express this.
+The exact type `(:-> (:A) :B)` also accepts the spelling
+`(:function (:A) :B)`.
 
 ```lykn
 (type (Result T E) :constructors ((Ok :T value) (Err :E error)))
 
 (func (map-result A B E)
   :args ((:Result :A :E) result
-         (:function (:A) :B) transform)
+         (:-> (:A) :B) transform)
   :returns (:Result :B :E)
   :body
   (match result
@@ -478,15 +485,20 @@ field.
 
 ### Store one exact callback signature
 
-Use `(:function (input-types...) result-type)` when a local binding
+Use `(:-> (input-types...) result-type)` when a local binding
 needs one fixed signature. The input list comes first and the result
 type follows it. An unannotated alias retains the proved signature.
 Here the callback captures the immutable finite scalar 2.
 
+`(:function (input-types...) result-type)` is an equal spelling.
+Existing annotations need no migration. A bare `:function` promises
+only callability. The threading form `->` and the named declaration's
+`:returns` keep their usual meanings.
+
 ```lykn
 (func stored-results :args () :returns :array :body
   (bind by-two 2)
-  (bind (:function (:number) :number) add-two
+  (bind (:-> (:number) :number) add-two
     (fn (:number value) (+ value by-two)))
   (bind add-two-again add-two)
   (bind (:function (:number) :string) describe
@@ -772,12 +784,12 @@ captured configuration.
 
 ### Return one exact signature
 
-A local factory can promise `(:function (:number) :number)` as its
+A local factory can promise `(:-> (:number) :number)` as its
 result. The returned closure must prove that signature. Plain bindings,
 exact bindings and aliases retain it.
 
 ```lykn
-(func make-step :args () :returns (:function (:number) :number) :body
+(func make-step :args () :returns (:-> (:number) :number) :body
   (bind by 2)
   (fn (:number n) (+ n by)))
 (bind step (make-step))

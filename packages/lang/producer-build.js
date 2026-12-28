@@ -3,7 +3,7 @@ import { read } from "./reader.js";
 import { prepareProducerExpansion } from "./expander-core.js";
 import { compile, compileExpr } from "./compiler.js";
 import { decodeIdentifierEscapes, toJsIdentifier } from "./identifier.js";
-import { isBuiltinTypeName } from "./surface-type-context.js";
+import { isBuiltinTypeName, isExactFunctionHead } from "./surface-type-context.js";
 import { validateReservedNames } from "./binding.js";
 import { readTypeInterfaces } from "./versioned-type-interfaces.js";
 import { buildHelper } from "./verified-helper.js";
@@ -202,7 +202,7 @@ function interfaceFor(moduleId, owners, types, forms) {
       }
       if (t?.type === "list" && t.values[0]?.type === "keyword") {
         const base = t.values[0].value;
-        if (base === "function" && t.values.length === 3 && t.values[1]?.type === "list") {
+        if (isExactFunctionHead(base) && t.values.length === 3 && t.values[1]?.type === "list") {
           return { kind: "function", parameters: t.values[1].values.map(type), result: type(t.values[2]) };
         }
         if (names.has(base)) return { kind: "owner", ownerRef: ref(base), arguments: t.values.slice(1).map(type) };

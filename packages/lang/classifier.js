@@ -113,11 +113,12 @@ export function mayHaveTailTry(node) {
 }
 
 function deferredExitSpec(funcName, body, returnsType, postClause, generatedNames, ownerContext = null) {
+  const checkReturn = returnsType && !["any", "void"].includes(returnsType.value);
   return {
     body, funcName, returnsType,
     checks(result) {
       const out = [];
-      if (returnsType && !["any", "void"].includes(returnsType.value)) {
+      if (checkReturn) {
         const check = buildTypeCheck(result, returnsType, funcName, "return", ownerContext);
         if (check) out.push(check);
       }
@@ -129,7 +130,7 @@ function deferredExitSpec(funcName, body, returnsType, postClause, generatedName
       }
       return out;
     },
-    checked: Boolean(postClause?.length || returnsType && !["any", "void"].includes(returnsType.value)),
+    checked: Boolean(postClause?.length || checkReturn),
     generatedNames,
   };
 }
@@ -1092,10 +1093,32 @@ export function funcBodyProtectsStatementExit(node) {
     !["any", "void"].includes(declared.value);
 }
 
+function prepareCallableParams(argsClause, funcName, ownerContext) {
+  const params = argsClause?.length === 1 && isArray(argsClause[0]) ? parseTypedParams(argsClause[0]) : [];
+  const prepared = params.map((p) => prepareTypedParam(p, funcName,
+    { ordinaryTracking: true, ownerContext }));
+  return { pNames: prepared.map((p) => p.pattern), checks: prepared.flatMap((p) => p.checks) };
+}
+
+function appendCheckedResult(target, exit) {
+  const gensym = exit.generatedNames.next;
+  const result = gensym("result");
+  target.push(...exit.body.slice(0, -1),
+    array(sym("const"), result, exit.body.at(-1)),
+    ...exit.checks(result), array(sym("return"), result));
+}
+
+function addPrecondition(bodyStmts, preClause, funcName) {
+  if (!preClause?.length) return;
+  const preExpr = preClause[0];
+  const preMsg = `${funcName}: pre-condition failed: ${formatSExpr(preExpr)} — caller blame`;
+  bodyStmts.push(array(sym("if"), array(sym("!"), preExpr),
+    array(sym("throw"), array(sym("new"), hostReference("Error"), { type: "string", value: preMsg }))));
+}
+
 export function buildSingleClauseFunc(funcName, funcNameNode, clauseArgs,
   { generatedNames, typeContext, ownerScope, annotationGuardsEnabled, occurrence } = {}) {
   generatedNames = allocatorFor([sym(funcName), funcNameNode, clauseArgs], generatedNames);
-  const gensym = generatedNames.next;
   const clauses = parseKeywordClauses(clauseArgs);
   const argsClause = clauses.get("args");
   const returnsClause = clauses.get("returns");
@@ -1107,54 +1130,29 @@ export function buildSingleClauseFunc(funcName, funcNameNode, clauseArgs,
     throw new Error(`func ${funcName}: :body is required`);
   }
 
-  // Parse params
-  let params = [];
-  if (argsClause && argsClause.length === 1 && isArray(argsClause[0])) {
-    params = parseTypedParams(argsClause[0]);
-  }
   const ownerContext = { typeContext, ownerScope, generatedNames, annotationGuardsEnabled, occurrence };
-  const prepared = params.map((p) => prepareTypedParam(p, funcName,
-    { ordinaryTracking: true, ownerContext }));
-  const pNames = prepared.map((p) => p.pattern);
+  const { pNames, checks } = prepareCallableParams(argsClause, funcName, ownerContext);
 
   // Build function body statements
   const bodyStmts = [];
 
   // Type checks for params
-  bodyStmts.push(...prepared.flatMap((p) => p.checks));
+  bodyStmts.push(...checks);
 
   // Pre-condition
-  if (preClause && preClause.length > 0) {
-    const preExpr = preClause[0];
-    const preMsg = `${funcName}: pre-condition failed: ${
-      formatSExpr(preExpr)
-    } — caller blame`;
-    bodyStmts.push(
-      array(
-        sym("if"),
-        array(sym("!"), preExpr),
-        array(
-          sym("throw"),
-          array(sym("new"), hostReference("Error"), { type: "string", value: preMsg }),
-        ),
-      ),
-    );
-  }
+  addPrecondition(bodyStmts, preClause, funcName);
 
   // Determine return behavior
-  const hasReturns = returnsClause && returnsClause.length > 0;
-  const returnsType = hasReturns ? returnsClause[0] : null;
+  const returnsType = returnsClause?.[0] ?? null;
+  if (returnsType?.value === "->") assertVoidOnlyReturns(returnsType);
   const isVoid = returnsType && isKeyword(returnsType) &&
     returnsType.value === "void";
-  const hasPost = postClause && postClause.length > 0;
-
+  const exit = deferredExitSpec(funcName, bodyClause, returnsType, postClause, generatedNames, ownerContext);
   if (!isVoid && mayHaveTailTry(bodyClause.at(-1))) {
-    return deferFunctionBody(markKernel(array(sym("function"), funcNameNode, array(...pNames), ...bodyStmts)),
-      deferredExitSpec(funcName, bodyClause, returnsType, postClause, generatedNames, ownerContext));
+    return deferFunctionBody(markKernel(array(sym("function"), funcNameNode, array(...pNames), ...bodyStmts)), exit);
   }
-
-  if (hasPost) {
-    const lastBodyExpr = bodyClause[bodyClause.length - 1];
+  if (exit.checked) {
+    const lastBodyExpr = bodyClause.at(-1);
     if (lastBodyExpr && isStatementOnlyForm(lastBodyExpr)) {
       const headName = isArray(lastBodyExpr) && lastBodyExpr.values.length > 0
         ? lastBodyExpr.values[0].value || "<unknown>"
@@ -1167,87 +1165,7 @@ export function buildSingleClauseFunc(funcName, funcNameNode, clauseArgs,
           `or (b) remove \`:returns :${retType}\` from the function declaration.`,
       );
     }
-    const resultVar = gensym("result");
-    // Body: capture result
-    if (bodyClause.length === 1) {
-      bodyStmts.push(array(sym("const"), resultVar, bodyClause[0]));
-    } else {
-      // Multiple body exprs — last one is the value
-      const initBody = bodyClause.slice(0, -1);
-      bodyStmts.push(...initBody);
-      bodyStmts.push(
-        array(sym("const"), resultVar, bodyClause[bodyClause.length - 1]),
-      );
-    }
-
-    // Returns type check on result
-    if (hasReturns && !isVoid && returnsType.value !== "any") {
-      const retCheck = buildTypeCheck(
-        resultVar,
-        returnsType,
-        funcName,
-        "return",
-        ownerContext,
-      );
-      if (retCheck) bodyStmts.push(retCheck);
-    }
-
-    // Post-condition
-    const postExpr = postClause[0];
-    const postMsg = `${funcName}: post-condition failed: ${
-      formatSExpr(postExpr)
-    } — callee blame`;
-    const postWithResult = replaceTilde(postExpr, resultVar);
-    bodyStmts.push(
-      array(
-        sym("if"),
-        array(sym("!"), postWithResult),
-        array(
-          sym("throw"),
-          array(sym("new"), hostReference("Error"), { type: "string", value: postMsg }),
-        ),
-      ),
-    );
-
-    bodyStmts.push(array(sym("return"), resultVar));
-  } else if (hasReturns && !isVoid) {
-    // Returns type check
-    if (returnsType.value !== "any") {
-      const lastBodyExpr = bodyClause[bodyClause.length - 1];
-      if (lastBodyExpr && isStatementOnlyForm(lastBodyExpr)) {
-        const headName = isArray(lastBodyExpr) && lastBodyExpr.values.length > 0
-          ? lastBodyExpr.values[0].value || "<unknown>"
-          : "<unknown>";
-        throw new Error(
-          `function \`${funcName}\` declared \`:returns :${returnsType.value}\` but body ends with \`${headName}\` ` +
-            `(a statement-only form which cannot produce a value). ` +
-            `Either: (a) add a return-typed expression after the form, ` +
-            `or (b) remove \`:returns :${returnsType.value}\` from the function declaration.`,
-        );
-      }
-      const resultVar = gensym("result");
-      if (bodyClause.length === 1) {
-        bodyStmts.push(array(sym("const"), resultVar, bodyClause[0]));
-      } else {
-        const initBody = bodyClause.slice(0, -1);
-        bodyStmts.push(...initBody);
-        bodyStmts.push(
-          array(sym("const"), resultVar, bodyClause[bodyClause.length - 1]),
-        );
-      }
-      const retCheck = buildTypeCheck(
-        resultVar,
-        returnsType,
-        funcName,
-        "return",
-        ownerContext,
-      );
-      if (retCheck) bodyStmts.push(retCheck);
-      bodyStmts.push(array(sym("return"), resultVar));
-    } else {
-      // :any return — no check
-      bodyStmts.push(...wrapReturnLast(bodyClause));
-    }
+    appendCheckedResult(bodyStmts, exit);
   } else if (isVoid) {
     bodyStmts.push(...bodyClause);
   } else {
@@ -1340,34 +1258,13 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists,
       // Inline type check for dispatch
       switch (dtype) {
         case "number":
-          conditions.push(
-            array(sym("==="), array(sym("typeof"), argAccess), {
-              type: "string",
-              value: "number",
-            }),
-          );
-          break;
         case "string":
-          conditions.push(
-            array(sym("==="), array(sym("typeof"), argAccess), {
-              type: "string",
-              value: "string",
-            }),
-          );
-          break;
         case "boolean":
-          conditions.push(
-            array(sym("==="), array(sym("typeof"), argAccess), {
-              type: "string",
-              value: "boolean",
-            }),
-          );
-          break;
         case "function":
           conditions.push(
             array(sym("==="), array(sym("typeof"), argAccess), {
               type: "string",
-              value: "function",
+              value: dtype,
             }),
           );
           break;
@@ -1404,30 +1301,8 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists,
     // Full type checks (with NaN exclusion etc.)
     clauseBody.push(...prepared.flatMap((p) => p.checks));
 
-    // Pre-condition
-    if (preClause && preClause.length > 0) {
-      const preExpr = preClause[0];
-      const preMsg = `${funcName}: pre-condition failed: ${
-        formatSExpr(preExpr)
-      } — caller blame`;
-      clauseBody.push(
-        array(
-          sym("if"),
-          array(sym("!"), preExpr),
-          array(
-            sym("throw"),
-            array(sym("new"), hostReference("Error"), {
-              type: "string",
-              value: preMsg,
-            }),
-          ),
-        ),
-      );
-    }
-
+    addPrecondition(clauseBody, preClause, funcName);
     // Body + return
-    const hasPost = postClause && postClause.length > 0;
-
     const returnsType = clauses.get("returns")?.[0] ?? null;
     if (returnsType?.value !== "void" && mayHaveTailTry(bodyClause.at(-1))) {
       const region = deferFunctionBody(markClauseIteratorBlock(markKernel(array(sym("block"), ...clauseBody)), iteratorPrepared?.plan),
@@ -1437,35 +1312,8 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists,
       continue;
     }
 
-    if (hasPost) {
-      const resultVar = gensym("result");
-      if (bodyClause.length === 1) {
-        clauseBody.push(array(sym("const"), resultVar, bodyClause[0]));
-      } else {
-        clauseBody.push(...bodyClause.slice(0, -1));
-        clauseBody.push(
-          array(sym("const"), resultVar, bodyClause[bodyClause.length - 1]),
-        );
-      }
-      const postExpr = postClause[0];
-      const postMsg = `${funcName}: post-condition failed: ${
-        formatSExpr(postExpr)
-      } — callee blame`;
-      const postWithResult = replaceTilde(postExpr, resultVar);
-      clauseBody.push(
-        array(
-          sym("if"),
-          array(sym("!"), postWithResult),
-          array(
-            sym("throw"),
-            array(sym("new"), hostReference("Error"), {
-              type: "string",
-              value: postMsg,
-            }),
-          ),
-        ),
-      );
-      clauseBody.push(array(sym("return"), resultVar));
+    if (postClause?.length) {
+      appendCheckedResult(clauseBody, deferredExitSpec(funcName, bodyClause, null, postClause, generatedNames));
     } else {
       clauseBody.push(...wrapReturnLast(bodyClause));
     }
@@ -1583,40 +1431,18 @@ export function emitGenfuncMacro(args,
     throw new Error(`genfunc ${funcName}: :body is required`);
   }
 
-  // Parse params
-  let params = [];
-  if (argsClause && argsClause.length === 1 && isArray(argsClause[0])) {
-    params = parseTypedParams(argsClause[0]);
-  }
   assertVoidOnlyReturns(yieldsClause?.[0]);
   const ownerContext = { typeContext, ownerScope, generatedNames, annotationGuardsEnabled, occurrence };
-  const prepared = params.map((p) => prepareTypedParam(p, funcName,
-    { ordinaryTracking: true, ownerContext }));
-  const pNames = prepared.map((p) => p.pattern);
+  const { pNames, checks } = prepareCallableParams(argsClause, funcName, ownerContext);
 
   // Build generator body
   const bodyStmts = [];
 
   // Type checks for params
-  bodyStmts.push(...prepared.flatMap((p) => p.checks));
+  bodyStmts.push(...checks);
 
   // Pre-condition
-  if (preClause && preClause.length > 0) {
-    const preExpr = preClause[0];
-    const preMsg = `${funcName}: pre-condition failed: ${
-      formatSExpr(preExpr)
-    } — caller blame`;
-    bodyStmts.push(
-      array(
-        sym("if"),
-        array(sym("!"), preExpr),
-        array(
-          sym("throw"),
-          array(sym("new"), hostReference("Error"), { type: "string", value: preMsg }),
-        ),
-      ),
-    );
-  }
+  addPrecondition(bodyStmts, preClause, funcName);
 
   // Instrument yields if :yields type is specified and not :any
   let instrumentedBody = bodyClause;

@@ -8,10 +8,10 @@
 import { compileExpr, formHead, lowerHostReferences, toJsIdentifier } from './compiler.js';
 import { generate } from 'astring';
 import { registerSurfaceMacros } from './surface.js';
-import { createBareSurfaceTypeContext, createSurfaceTypeContext, isBuiltinTypeName, isLexicalOwnerName } from './surface-type-context.js';
+import { createBareSurfaceTypeContext, createSurfaceTypeContext, isBuiltinTypeName, isLexicalOwnerName, isExactFunctionHead } from './surface-type-context.js';
 import { validateTypeInterfaces } from "./type-interfaces.js";
 import { validateImportRoutes } from "./type-interface-imports.js";
-import { isSyntaxList, rebuildList } from "./reader.js";
+import { isSyntaxList, rebuildList, sourceLocation, copySourceLocation } from "./reader.js";
 import { validateImportGroups } from "./import-groups.js";
 import { classifySurfaceForm, emitSurfaceForm, emitMatchStatementMacro, funcBodyProtectsStatementExit, parseKeywordClauses, mayHaveTailTry } from './classifier.js';
 import { KERNEL_FORMS, KERNEL_ONLY_FORMS, closestKernelForm, kernelOnlyMessage } from './kernel-forms.js';
@@ -1003,6 +1003,7 @@ function cloneOccurrenceSyntax(node) {
     : node.type === "cons" ? { ...node, car: cloneOccurrenceSyntax(node.car), cdr: cloneOccurrenceSyntax(node.cdr) }
     : { ...node };
   copySourceFormalOrigin(node, copy);
+  copySourceLocation(node, copy);
   copyExecutionFacts(node, copy);
   return copy;
 }
@@ -1019,6 +1020,7 @@ function cloneDeferredOccurrenceSyntax(root) {
       : node.type === "cons" ? { ...node, car: copy(node.car), cdr: copy(node.cdr) }
       : { ...node };
     copySourceFormalOrigin(node, cloned);
+    copySourceLocation(node, cloned);
     copyExecutionFacts(node, cloned);
     const host = hostReferenceOf(node);
     if (host !== undefined) markHostReference(cloned, host);
@@ -3423,21 +3425,22 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
   const genericFunctionForms = new Set();
   const functionBindings = new Set();
   const hasExactFunctionBind = hasExecutableExactFunctionBind(forms);
-  let hasReturnedFunction = false;
+  let hasTypedFunction = false;
   for (const form of forms) {
-    const head = form?.type === "list" ? form.values[0] : null;
-    if (head?.type === "atom" && head.value === "func" && head.binding !== "ref" &&
-        !functionBindings.has("func") && form.values[1]?.type === "list") {
-      genericFunctionForms.add(form);
-    }
-    if (head?.type === "atom" && head.value === "func" && head.binding !== "ref" &&
-        !functionBindings.has("func") && form.values[1]?.type === "atom" &&
-        parseKeywordClauses(form.values.slice(2)).get("returns")?.[0]?.values?.[0]?.value === "function") {
-      hasReturnedFunction = true;
+    const head = isArray(form) ? form.values[0] : null;
+    if (isSymbol(head) && head.value === "func" && head.binding !== "ref" &&
+        !functionBindings.has("func")) {
+      if (isArray(form.values[1])) genericFunctionForms.add(form);
+      else if (isSymbol(form.values[1])) {
+        const clauses = parseKeywordClauses(form.values.slice(2));
+        hasTypedFunction ||= isExactFunctionHead(clauses.get("returns")?.[0]?.values?.[0]?.value) ||
+          clauses.get("args")?.[0]?.values?.some((arg) => isArray(arg) &&
+            isExactFunctionHead(arg.values[0]?.value));
+      }
     }
     for (const site of enclosingDeclarationSites(form, functionBindings)) functionBindings.add(site.name);
   }
-  const hasFunctions = genericFunctionForms.size > 0 || hasExactFunctionBind || hasReturnedFunction;
+  const hasFunctions = genericFunctionForms.size > 0 || hasExactFunctionBind || hasTypedFunction;
   const bindings = new Set();
   const declarations = [];
   for (const form of forms) {
@@ -3501,10 +3504,10 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
       if (referenced.generic) parametricError("field", `generic owner '${name}' needs arguments`);
       return referenced;
     }
-    if (node?.type !== "list") parametricError("application", "invalid type expression");
+    if (!isArray(node)) parametricError("application", "invalid type expression");
     const typeName = node.values[0];
     const args = node.values.slice(1);
-    if (typeName?.type !== "keyword") parametricError("application", "expected owner keyword");
+    if (!isKeyword(typeName)) parametricError("application", "expected owner keyword");
     if (isBuiltinTypeName(typeName.value) || owner.slots.has(typeName.value)) {
       parametricError("application", `'${typeName.value}' is a proper type and cannot be applied`);
     }
@@ -3610,12 +3613,13 @@ function primitiveFact(node) {
 function checkParametricConstruction(forms, parametricTypes, producerBuild = false, fp = null, generatedNames = null) {
   if (!parametricTypes) return forms;
   const owners = parametricTypes.owners;
-  const builtinFacts = new Set(["number", "string", "boolean", "function", "object", "array", "symbol", "bigint", "promise", "void", "any"]);
+  const isFn = (fact) => Array.isArray(fact?.inputs);
 
   function parseType(node, currentOwner = null) {
     if (node?.type === "keyword") {
+      if (node.value === "->") parametricError("application", ":-> requires an input list and result");
       if (node.value === "void") parametricError("application", ":void is return-only and cannot be a generic argument");
-      if (builtinFacts.has(node.value)) return node.value;
+      if (isBuiltinTypeName(node.value)) return node.value;
       const slot = currentOwner?.slots.get(node.value);
       if (slot) return slot;
       const owner = owners.get(node.value);
@@ -3625,7 +3629,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (!isSyntaxList(node) || node.values[0]?.type !== "keyword") {
       parametricError("application", "expected a type expression");
     }
-    if (node.values[0].value === "function") {
+    if (isExactFunctionHead(node.values[0].value)) {
       const [, inputs, result] = node.values;
       if (node.values.length !== 3 || !isSyntaxList(inputs)) {
         parametricError("application", "fixed function inputs and result required");
@@ -3646,7 +3650,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (left === right) return true;
     if (left?.generic === false && right?.owner === left && right.args?.length === 0 ||
         right?.generic === false && left?.owner === right && left.args?.length === 0) return true;
-    if (Array.isArray(left?.inputs) && Array.isArray(right?.inputs)) {
+    if (isFn(left) && isFn(right)) {
       return left.inputs.length === right.inputs.length &&
         left.inputs.every((input, index) => sameFact(input, right.inputs[index])) &&
         sameFact(left.result, right.result);
@@ -3803,7 +3807,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     for (const [name, fact] of valueFacts) {
       if (preserveScalarOwners && scalarLocalOwner(fact)) {
         lostValueNames.delete(name);
-      } else if (!preserveFunctions || !Array.isArray(fact?.inputs) && !fact?.fpOperation) valueFacts.delete(name);
+      } else if (!preserveFunctions || !isFn(fact) && !fact?.fpOperation) valueFacts.delete(name);
     }
   }
   const callableSignatures = new Map();
@@ -3959,7 +3963,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (signature.imported && !signature.pure) return false;
     const callbacks = new Set();
     for (let index = 0; index < signature.params.length; index++) {
-      if (!Array.isArray(signature.params[index].expected?.inputs)) {
+      if (!isFn(signature.params[index].expected)) {
         if (args[index] !== null && !isPureCallbackExpression(args[index], new Set(env.keys()))) return false;
         continue;
       }
@@ -4019,7 +4023,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   function provedFpFact(fact) {
     if (typeof fact === "string") return fact !== "any" && fact !== "function";
     if (Number.isInteger(fact?.index) && fact.owner?.slots instanceof Map) return true;
-    if (Array.isArray(fact?.inputs)) return fact.inputs.every(provedFpFact) && provedFpFact(fact.result);
+    if (isFn(fact)) return fact.inputs.every(provedFpFact) && provedFpFact(fact.result);
     return Boolean(fact?.owner && Array.isArray(fact.args) && fact.args.every(provedFpFact));
   }
   function aliasOperation(form, env) {
@@ -4050,7 +4054,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         !Array.isArray(outputs) || outputs.length !== inputs.length ||
         !inputs.every(isSlot) || new Set(inputs).size !== inputs.length ||
         changed.length !== 1 || !isSlot(outputs[index]) || inputs.includes(outputs[index]) ||
-        !Array.isArray(callback?.inputs) || callback.inputs.length !== 1 ||
+        !isFn(callback) || callback.inputs.length !== 1 ||
         callback.inputs[0] !== inputs[index] || !sameFact(callback.result, result) ||
         signature.slots.size !== inputs.length + 1) {
       parametricError("implements", `'${owner?.name ?? "unknown"}' requires a unique checked bind with one changing slot: '${target}'`);
@@ -4065,21 +4069,22 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     installImplementation(owners.get(ownerName), target, true);
   }
 
+  function describeType(fact) {
+    if (typeof fact === "string") return `:${fact}`;
+    if (isFn(fact)) return `(:function (${fact.inputs.map(describeType).join(" ")}) ${describeType(fact.result)})`;
+    if (Number.isInteger(fact?.index)) return `:${fact.name}`;
+    if (fact?.owner && Array.isArray(fact.args)) {
+      return `(:${fact.owner.name} ${fact.args.map(describeType).join(" ")})`;
+    }
+    return fact?.name ? `:${fact.name}` : "unknown";
+  }
+
   function instantiateCall(signature, args, expected, env) {
     if (args.length !== signature.params.length) {
       parametricError("application", `direct call to '${signature.name}' expects ${signature.params.length} argument(s), got ${args.length}`);
     }
     const subst = new Map();
     const origins = new Map();
-    function describeType(fact) {
-      if (typeof fact === "string") return `:${fact}`;
-      if (Array.isArray(fact?.inputs)) return `(:function (${fact.inputs.map(describeType).join(" ")}) ${describeType(fact.result)})`;
-      if (Number.isInteger(fact?.index)) return `:${fact.name}`;
-      if (fact?.owner && Array.isArray(fact.args)) {
-        return `(:${fact.owner.name} ${fact.args.map(describeType).join(" ")})`;
-      }
-      return fact?.name ? `:${fact.name}` : "unknown";
-    }
     function constrain(pattern, actual, origin) {
       if (actual == null || actual === abruptFact) return;
       if (pattern?.owner === signature && Number.isInteger(pattern.index)) {
@@ -4089,7 +4094,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         }
         subst.set(pattern, actual);
         if (!origins.has(pattern)) origins.set(pattern, origin);
-      } else if (Array.isArray(pattern?.inputs) && Array.isArray(actual?.inputs) &&
+      } else if (isFn(pattern) && isFn(actual) &&
           pattern.inputs.length === actual.inputs.length) {
         pattern.inputs.forEach((item, index) => constrain(item, actual.inputs[index], origin));
         constrain(pattern.result, actual.result, origin);
@@ -4128,13 +4133,13 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       snapshots.push(copyFactEnv(env));
       const named = arg?.type === "atom" && !env.has(arg.value) && !shadowedNames.has(arg.value)
         && genericFunctions.get(arg.value);
-      if (named && Array.isArray(pattern?.inputs)) {
+      if (named && isFn(pattern)) {
         deferred.set(index, named);
         return null;
       }
       const context = substituteField(pattern, subst);
       const knownAtom = primitiveFact(arg) || arg?.type === "atom" && env.has(arg.value);
-      const actual = inferExpression(arg, knownAtom ? null : context, env, true, Array.isArray(pattern?.inputs));
+      const actual = inferExpression(arg, knownAtom ? null : context, env, true, isFn(pattern));
       if (!actual || actual === abruptFact) {
         parametricError("application", `argument ${index + 1} to '${signature.name}' has no proved type`);
       }
@@ -4147,10 +4152,10 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         });
       if (!["number", "string", "boolean"].includes(actual) && !Array.isArray(actual.inputs) && !frozen) mutable.push(index);
       constrain(pattern, actual, `argument ${index + 1}`);
-      if (Array.isArray(pattern?.inputs) && arg?.values?.[0]?.value === "do") {
+      if (isFn(pattern) && arg?.values?.[0]?.value === "do") {
         for (const prefix of arg.values.slice(1, -1)) invalidateAfterArgument(prefix, env, null, true);
       }
-      if (!Array.isArray(pattern?.inputs) &&
+      if (!isFn(pattern) &&
           !(arg?.type === "list" && genericFunctions.has(arg.values[0]?.value))) {
         invalidateAfterArgument(arg, env);
       }
@@ -4163,7 +4168,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       }
     }
     for (let index = 0; index < args.length; index++) {
-      if (!Array.isArray(signature.params[index].expected?.inputs)) continue;
+      if (!isFn(signature.params[index].expected)) continue;
       const argument = args[index];
       const callback = argument?.values?.[0]?.value === "do" ? argument.values.at(-1) : argument;
       if (callback?.values?.[0]?.value === "fn") {
@@ -4206,16 +4211,16 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         parametricError("application", `recursive call to '${signature.name}' changes '${slot.name}'`);
       }
     }
-    if (Array.isArray(signature.returnType?.inputs) && [...subst.values()].some((fact) =>
+    if (isFn(signature.returnType) && [...subst.values()].some((fact) =>
       !["number", "string", "boolean"].includes(fact) && !(rigidFunction && fact?.owner === rigidFunction && Number.isInteger(fact.index)))) {
       parametricError("application", `returned closure of '${signature.name}' requires stable scalar capture evidence`);
     }
     signature.params.forEach((parameter, index) => {
       const context = substituteField(parameter.expected, subst);
       const actual = (actuals[index]?.owner && Array.isArray(actuals[index].args)) ||
-          (Array.isArray(parameter.expected?.inputs) && !deferred.has(index) && args[index]?.type === "list")
+          (isFn(parameter.expected) && !deferred.has(index) && args[index]?.type === "list")
         ? inferExpression(args[index], context, snapshots[index], true,
-          Array.isArray(parameter.expected?.inputs)) : actuals[index];
+          isFn(parameter.expected)) : actuals[index];
       if (!sameFact(context, actual)) parametricError("application", `argument ${index + 1} to '${signature.name}' has incompatible type`);
     });
     if (signature.returnParameter >= 0 && actuals[signature.returnParameter]?.owner &&
@@ -4249,7 +4254,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   }
   function installLocalFact(env, nameNode, fact, initializer, binding) {
     if (!binding?.exact && ["any", "function"].includes(binding?.typeKw?.value) &&
-        (fact?.callable || Array.isArray(fact?.inputs))) fact = null;
+        (fact?.callable || isFn(fact))) fact = null;
     const single = isSymbol(nameNode);
     const finite = fact === "number" && initializer?.type === "number" && Number.isFinite(Number(initializer.value));
     const sites = bindingNamesInPattern(nameNode);
@@ -4271,7 +4276,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
 
   function substituteField(field, subst) {
     if (field?.owner && Number.isInteger(field.index)) return subst.get(field) ?? null;
-    if (Array.isArray(field?.inputs)) {
+    if (isFn(field)) {
       const inputs = field.inputs.map((input) => substituteField(input, subst));
       const result = substituteField(field.result, subst);
       return inputs.some((input) => input == null) || result == null ? null : { inputs, result };
@@ -4435,7 +4440,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       const fields = owner && node.binding !== "ref" && !env.has(member.base) &&
         !shadowedOwners.has(member.base) ? caseFact(owner, member.property) : null;
       if (fields?.length && (expected === "function" || expected === "any")) return expected;
-      if (fields?.length && (!owner.generic || Array.isArray(expected?.inputs))) {
+      if (fields?.length && (!owner.generic || isFn(expected))) {
         let result = owner;
         let inputs = fields;
         if (owner.generic) {
@@ -4451,7 +4456,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         }
         const signature = { inputs, result };
         if (expected && !sameFact(signature, expected)) {
-          parametricError("construction", "constructor reference does not match the exact function type");
+          parametricError("construction", `${node.value} ${sourceLocation(node) ?? ""} has type ${describeType(signature)}, expected ${describeType(expected)}`);
         }
         return signature;
       }
@@ -4498,7 +4503,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
               parametricError("application", `conflicting stage '${named.name}'`);
             }
             subst.set(type, evidence);
-          } else if (Array.isArray(type?.inputs) && Array.isArray(evidence?.inputs) &&
+          } else if (isFn(type) && isFn(evidence) &&
               type.inputs.length === evidence.inputs.length) {
             type.inputs.forEach((part, i) => match(part, evidence.inputs[i]));
             match(type.result, evidence.result);
@@ -4544,7 +4549,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         }
       }
       const first = stageFact(args[0], expected?.inputs?.[0], firstResultHint);
-      if (!Array.isArray(first?.inputs) || first.inputs.length !== 1 || !provedFpFact(first)) {
+      if (!isFn(first) || first.inputs.length !== 1 || !provedFpFact(first)) {
         parametricError("application", "composition requires a proved unary first stage");
       }
       const implementation = operation === ">=>" && implementations.get(first.result?.owner);
@@ -4553,7 +4558,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       }
       const input = implementation ? first.result.args[implementation.index] : first.result;
       const second = stageFact(args[1], input, expected?.result);
-      if (!Array.isArray(second?.inputs) || second.inputs.length !== 1 || !provedFpFact(second) ||
+      if (!isFn(second) || second.inputs.length !== 1 || !provedFpFact(second) ||
           !sameFact(second.inputs[0], input)) {
         parametricError("application", "composition has incompatible stage inputs");
       }
@@ -4584,7 +4589,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     const headNode = node.values[0];
     const head = isSymbol(headNode) ? headNode.value : null;
-    if (head === "fn" && (callbackPosition || Array.isArray(expected?.inputs) || containsFpCall(node, env)) &&
+    if (head === "fn" && (callbackPosition || isFn(expected) || containsFpCall(node, env)) &&
         headNode.binding !== "ref" && !env.has(head) && !shadowedNames.has(head)) {
       const raw = node.values[1];
       if (!isArray(raw) || node.values.length < 3) {
@@ -4604,7 +4609,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         local.set(name.value, input);
         markBinding(finiteNumberBindings, local, name.value, false);
       }
-      if (expected && !Array.isArray(expected.inputs)) {
+      if (expected && !isFn(expected)) {
         parametricError("application", "callback requires a function type");
       }
       let result;
@@ -4629,11 +4634,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     let localCallable = head && env.get(head);
     const computedHead = headNode?.type === "list" ? headNode.values[0] : null;
     if (computedHead?.type === "atom" && computedHead.binding !== "ref" && !env.has(computedHead.value) &&
-        (Array.isArray(genericFunctions.get(computedHead.value)?.returnType?.inputs) ||
-         Array.isArray(callableSignatures.get(computedHead.value)?.returnType?.inputs))) {
+        (isFn(genericFunctions.get(computedHead.value)?.returnType) ||
+         isFn(callableSignatures.get(computedHead.value)?.returnType))) {
       localCallable = inferExpression(headNode, null, env, true);
     }
-    if (Array.isArray(localCallable?.inputs) && headNode.binding !== "ref") {
+    if (isFn(localCallable) && headNode.binding !== "ref") {
       checkedGuardCalls?.add(node);
       const args = node.values.slice(1);
       const display = head ?? "returned function";
@@ -4723,7 +4728,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         category: "application",
         allowPartial,
       });
-      return Array.isArray(signature.returnType?.inputs) || scalarLocalOwner(signature.returnType)
+      return isFn(signature.returnType) || scalarLocalOwner(signature.returnType)
         ? signature.returnType : null;
     }
     const primitiveConsumer = head && !env.has(head) && primitiveConsumers.get(head);
@@ -5061,9 +5066,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     const annotations = new Map();
     for (let index = 0; index < items.length;) {
       const annotation = items[index];
-      const owner = annotation?.type === "list" && annotation.values[0]?.type === "keyword"
+      const owner = isArray(annotation) && isKeyword(annotation.values[0])
         ? annotation.values[0].value : null;
-      const kind = owner === "function" ? "exact" : owners.get(owner)?.generic ? "applied" : null;
+      const kind = isExactFunctionHead(owner) ? "exact" : owners.get(owner)?.generic ? "applied" : null;
       if (kind) {
         normalized[index] = { type: "keyword", value: kind === "exact" ? "function" : "any" };
         annotations.set(items[index + 1], { annotation, [kind]: parseType(annotation) });
@@ -5749,7 +5754,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         // A checked local call can invalidate payload evidence without changing
         // an independently proved, unwritten lexical function binding. Keep
         // only those signatures when clearing the local environment.
-        const parameterFact = (name, fact) => Array.isArray(fact?.inputs) &&
+        const parameterFact = (name, fact) => isFn(fact) &&
           rigidFunction?.params.some((parameter) => parameter.name === name && parameter.expected === fact);
         const localCall = head?.type === "atom" && head.binding !== "ref" &&
           parameterFact(head.value, env.get(head.value));
@@ -5852,7 +5857,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         if (current?.type === "list" && current.values[0]?.type === "keyword" &&
             rawParams.values[index + 1]?.type === "atom") {
           const expected = parseType(current);
-          if (!expected?.owner?.generic) parametricError("application", "callable parameter needs a generic owner application");
+          if (!expected?.owner?.generic && !isFn(expected)) parametricError("application", "callable parameter needs a generic owner application");
           params.push({ name: rawParams.values[index + 1].value, expected });
           lowered.push({ type: "keyword", value: "any" }, { ...rawParams.values[index + 1] });
           hasApplied = true;
@@ -5883,7 +5888,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         ? rawReturn.value
         : null;
     if (returnType) {
-      if (typeof returnType !== "string" && !returnType.owner?.generic && !Array.isArray(returnType.inputs)) parametricError("application", "callable return needs a generic owner application");
+      if (typeof returnType !== "string" && !returnType.owner?.generic && !isFn(returnType)) parametricError("application", "callable return needs a generic owner application");
       hasApplied = true;
     }
     if (!hasApplied) return null;
@@ -5900,7 +5905,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     for (let index = 2; index < rewritten.length - 1; index++) {
       if (rewritten[index]?.type !== "keyword") continue;
       if (rewritten[index].value === "args" && loweredParams) rewritten[index + 1] = loweredParams;
-      if (rewritten[index].value === "returns" && (returnType?.owner || Array.isArray(returnType?.inputs))) rewritten[index + 1] = { type: "keyword", value: "any" };
+      if (rewritten[index].value === "returns" && (returnType?.owner || isFn(returnType))) rewritten[index + 1] = { type: "keyword", value: "any" };
     }
     return {
       name,
@@ -5936,6 +5941,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       parametricError("construction", `'${owner.name}:${parts.property}' expects ${fields.length} field(s), got ${argumentsList.length}`);
     }
     if (expected && (expected.owner ?? expected) !== owner) {
+      if (isFn(expected)) {
+        parametricError("construction", `${sourceLocation(head) ?? ""} expected ${describeType(expected)}, found ${owner.name}`);
+      }
       parametricError("construction", `expected '${expected.owner?.name ?? expected.name ?? expected}', found '${owner.name}'`);
     }
     const inferred = new Array(owner.slots.size);
@@ -5982,7 +5990,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   function localStoredAlias(node, env) {
     if (!isSymbol(node)) return null;
     const fact = env.get(node.value);
-    if (fact?.callable || Array.isArray(fact?.inputs)) return fact;
+    if (fact?.callable || isFn(fact)) return fact;
     const callable = !env.has(node.value) && instanceFunctions.get(node.value);
     return callable ? { callable } : null;
   }
@@ -6097,7 +6105,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         const type = params[index];
         let fact = null;
         if (type?.type === "keyword") {
-          fact = builtinFacts.has(type.value) ? type.value : null;
+          fact = isBuiltinTypeName(type.value) ? type.value : null;
           index++;
         }
         for (const site of bindingNamesInPattern(params[index])) local.set(site.name, fact);
@@ -6105,10 +6113,10 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       for (const body of node.values.slice(2)) checkStoredUses(body, local);
       return null;
     }
-    const signature = head?.binding !== "ref" && (Array.isArray(local?.inputs) ? local : local?.callable);
+    const signature = head?.binding !== "ref" && (isFn(local) ? local : local?.callable);
     const returned = !env.has(name) && (callableSignatures.get(name) ?? genericFunctions.get(name));
-    if (Array.isArray(signature?.inputs) || signature?.params || fixed ||
-        Array.isArray(returned?.returnType?.inputs)) {
+    if (isFn(signature) || signature?.params || fixed ||
+        isFn(returned?.returnType)) {
       if (checkedGuardCalls?.has(node)) return null;
       checkingStoredUses++;
       try {
@@ -6227,7 +6235,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       checkValueTree(list(atom("do"), ...node.values.slice(2)), local, returnType, tail);
       return;
     }
-    const slotCall = env.get(formName)?.callable || Array.isArray(env.get(formName)?.inputs) ||
+    const slotCall = env.get(formName)?.callable || isFn(env.get(formName)) ||
       instanceFunctions.has(formName) && !env.has(formName);
     if (slotCall && node.values[0]?.binding !== "ref") {
       const result = inferExpression(node, null, env);
@@ -6250,8 +6258,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     const signature = formName && !env.has(formName) && callableSignatures.get(formName);
     if (signature && !shadowedNames.has(formName)) {
       checkDirectAppliedCall(formName, signature, node.values.slice(1), env,
-        Array.isArray(signature.returnType?.inputs) ? { category: "application" } : {});
-      if (tail && returnType && Array.isArray(signature.returnType?.inputs) &&
+        isFn(signature.returnType) ? { category: "application" } : {});
+      if (tail && returnType && isFn(signature.returnType) &&
           !sameFact(signature.returnType, returnType)) {
         parametricError("application", "returned function does not match ordinary return");
       }
@@ -6277,7 +6285,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
           const type = args.values[index];
           let fact = null;
           if (type?.type === "keyword" || type?.type === "list" && type.values[0]?.type === "keyword") {
-            if (type.type === "keyword" && builtinFacts.has(type.value) && type.value !== "void" ||
+            if (type.type === "keyword" && isBuiltinTypeName(type.value) && type.value !== "void" ||
                 type.type === "list" && owners.get(type.values[0].value)?.generic) fact = parseType(type);
             index++;
           }
@@ -6360,7 +6368,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         for (const child of tail) verifyForms(child, false);
         return;
       }
-      if (name === "fn" && tailPosition && Array.isArray(signature.returnType?.inputs)) {
+      if (name === "fn" && tailPosition && isFn(signature.returnType)) {
         const params = tail[0]?.values;
         if (!params || params.length % 2 || tail.length !== 2) {
           parametricError("construction", "returned closure requires fixed typed parameters");
@@ -6385,7 +6393,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       }
       if (localNames.has(name)) {
         const parameter = signature.params.find((item) => item.name === name);
-        if (Array.isArray(parameter?.expected?.inputs)) {
+        if (isFn(parameter?.expected)) {
           for (const child of tail) verifyForms(child, false);
           return;
         }
@@ -6441,11 +6449,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     verifyForms(signature.body);
     const env = new Map(signature.params.map(({ name, expected }) => [name, expected]));
     let result;
-    if (Array.isArray(signature.returnType?.inputs)) checkingReturnedClosure++;
+    if (isFn(signature.returnType)) checkingReturnedClosure++;
     try {
       result = inferExpression(signature.body, signature.returnType, env);
     } finally {
-      if (Array.isArray(signature.returnType?.inputs)) checkingReturnedClosure--;
+      if (isFn(signature.returnType)) checkingReturnedClosure--;
     }
     if (result !== abruptFact && !sameFact(result, signature.returnType)) {
       parametricError("construction", `body of '${signature.name}' does not prove its rigid result`);
@@ -6489,21 +6497,21 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       if (!callable.returnType) {
         for (const body of callable.body) checkValueTree(body, bodyEnv);
       } else {
-        if (callable.body.length !== 1 && !Array.isArray(callable.returnType?.inputs)) {
+        if (callable.body.length !== 1 && !isFn(callable.returnType)) {
           parametricError("construction", `applied return for '${callable.name}' requires one expression body in C3`);
         }
         const body = callable.body.length === 1 ? callable.body[0] : {
           type: "list", values: [{ type: "atom", value: "do" }, ...callable.body],
         };
         let result;
-        if (Array.isArray(callable.returnType?.inputs)) {
+        if (isFn(callable.returnType)) {
           checkingCallback++;
           checkingReturnedClosure++;
         }
         try {
           result = inferExpression(body, callable.returnType, bodyEnv);
         } finally {
-          if (Array.isArray(callable.returnType?.inputs)) {
+          if (isFn(callable.returnType)) {
             checkingCallback--;
             checkingReturnedClosure--;
           }
@@ -6519,7 +6527,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
           parametricError("construction", `return body of '${callable.name}' has no matching constructor instance`);
         }
         if (result?.owner) requireComplete(result);
-        if (Array.isArray(callable.returnType?.inputs)
+        if (isFn(callable.returnType)
           ? callable.body.some((part) => hasOpaqueClosureConstruction(part, safeFrozenTargets))
           : hasOpaqueCall(callable.body[0], safeFrozenTargets, false, null, true)) {
           parametricError("construction", `applied return of '${callable.name}' crosses an opaque call`);
@@ -6570,8 +6578,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       registerFixedFunction(values[1].value, { ...source, composition: false });
       return form;
     }
-    if (annotation?.type === "list" && annotation.values[0]?.type === "keyword" &&
-        annotation.values[0].value === "function" && values[2]?.type === "atom" &&
+    if (isArray(annotation) && isKeyword(annotation.values[0]) &&
+        isExactFunctionHead(annotation.values[0].value) && isSymbol(values[2]) &&
         values.length === 4) {
       const expected = parseType(annotation);
       const initializer = values[3];
@@ -6601,8 +6609,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (annotation?.type === "keyword" && ["number", "string", "boolean"].includes(annotation.value) &&
         (trackedMatch || isArmPayload(values[3], valueFacts) || genericFunctions.has(values[3]?.values?.[0]?.value) ||
           instanceFunctions.has(values[3]?.values?.[0]?.value) ||
-          Array.isArray(valueFacts.get(values[3]?.values?.[0]?.value)?.inputs) ||
-          Array.isArray(callableSignatures.get(values[3]?.values?.[0]?.value)?.returnType?.inputs) ||
+          isFn(valueFacts.get(values[3]?.values?.[0]?.value)) ||
+          isFn(callableSignatures.get(values[3]?.values?.[0]?.value)?.returnType) ||
           genericFunctions.has(threadedInitializer?.values?.[0]?.value))) {
       primitiveExpected = annotation.value;
     }

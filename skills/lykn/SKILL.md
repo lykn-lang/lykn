@@ -309,8 +309,14 @@ setup, sends, and awaits separate when effects interleave, as in
 
 **Built-in type keywords**: `:number` (excludes NaN), `:string`, `:boolean`, `:function`, `:object`, `:array`, `:symbol`, `:bigint`, `:any`, `:void`, `:promise`.
 
+Prefer `(:-> (input-types...) result-type)` for an exact function type.
+`(:function (input-types...) result-type)` is an equal spelling and
+existing annotations need no migration. Bare `:function` promises only
+callability. The threading form `->` and named declaration's `:returns`
+retain their meanings.
+
 For a locally stored callback, use a complete signature such as
-`(:function (:number) :number)` when its input and result must agree
+`(:-> (:number) :number)` when its input and result must agree
 with that type. An unannotated alias retains proved signature facts.
 An alias of a broad `:function` or `:any` cannot restore that proof. A known finite
 immutable offset can support arithmetic proof; arbitrary numbers can be
@@ -319,7 +325,7 @@ signature. See [Guide 06](../../docs/guides/06-functions-closures.md#store-one-e
 and [the runnable lesson](../../examples/surface/stored-functions.lykn).
 
 For a local factory that proves its returned closure, use an exact
-`:returns (:function (:number) :number)` signature. Each generic factory
+`:returns (:-> (:number) :number)` signature. Each generic factory
 call fixes one instance, with stable scalar capture evidence for number,
 string and boolean values. Aliases to mutable objects cannot establish capture lifetime.
 See [returned closures](../../examples/surface/returned-closures.lykn) and

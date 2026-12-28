@@ -407,6 +407,8 @@ pub fn validate_nested_fn_params(forms: &[SExpr]) -> Vec<Diagnostic> {
 /// Validate nested value-position `:void` annotations after source expansion
 /// and lexical name resolution, including binders, function parameters, and
 /// generator yields.
+/// Retain errors for value-only annotations and malformed exact function
+/// types when nested forms would otherwise fall back to raw emission.
 pub fn validate_nested_void_annotations(forms: &[SExpr]) -> Vec<Diagnostic> {
     let mut out = Vec::new();
     for form in forms {
@@ -430,7 +432,9 @@ fn walk_nested_void_annotations(expr: &SExpr, out: &mut Vec<Diagnostic>) {
             }) {
                 match classify_form(expr) {
                     Err(diagnostic)
-                        if diagnostic.message == ":void is only supported in :returns" =>
+                        if diagnostic.message == ":void is only supported in :returns"
+                            || is_type_reference_diagnostic(&diagnostic)
+                            || diagnostic.message == RETURNS_REQUIRES_KEYWORD =>
                     {
                         out.push(diagnostic);
                         return;
@@ -2139,7 +2143,7 @@ fn classify_let(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> {
             args[0].span(),
         ));
     };
-    let slots = bind_binding_arg_slots(binding_values);
+    let slots = checked_bind_binding_arg_slots(binding_values)?;
     if slots
         .last()
         .map_or(0, |(_, value_index, _)| value_index + 1)
@@ -2293,7 +2297,7 @@ fn classify_cond(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> 
 
 fn parse_bind_group(args: &[SExpr], span: Span) -> Result<Vec<BindBinding>, Diagnostic> {
     let mut bindings = Vec::new();
-    for (name_index, value_index, type_ann) in bind_binding_arg_slots(args) {
+    for (name_index, value_index, type_ann) in checked_bind_binding_arg_slots(args)? {
         let name = args
             .get(name_index)
             .ok_or_else(|| err("bind group is missing a binding name", span))?;
@@ -2563,14 +2567,21 @@ fn valid_discard_object_members(members: &[SExpr]) -> bool {
 pub(super) fn bind_binding_arg_slots(
     args: &[SExpr],
 ) -> Vec<(usize, usize, Option<TypeAnnotation>)> {
+    checked_bind_binding_arg_slots(args).unwrap_or_default()
+}
+
+fn checked_bind_binding_arg_slots(
+    args: &[SExpr],
+) -> Result<Vec<(usize, usize, Option<TypeAnnotation>)>, Diagnostic> {
     let mut slots = Vec::new();
     match args.len() {
         2 => {
             slots.push((0, 1, None));
-            return slots;
+            return Ok(slots);
         }
         3 => {
-            if let Ok(type_ref) = parse_type_reference(&args[0]) {
+            if matches!(args[0], SExpr::Keyword { .. } | SExpr::List { .. }) {
+                let type_ref = parse_type_reference(&args[0])?;
                 let occurrence = match &args[0] {
                     SExpr::Keyword {
                         annotation_occurrence,
@@ -2589,16 +2600,23 @@ pub(super) fn bind_binding_arg_slots(
                     }),
                 ));
             }
-            return slots;
+            return Ok(slots);
         }
         _ => {}
     }
 
     let mut i = 0;
     while i < args.len() {
-        if let Some(expr) = args.get(i)
-            && let Ok(type_ref) = parse_type_reference(expr)
+        let expr = &args[i];
+        let reference = parse_type_reference(expr);
+        if let Err(diagnostic) = &reference
+            && (matches!(expr, SExpr::Keyword { .. })
+                || matches!(expr, SExpr::List { values, .. }
+                    if matches!(values.first(), Some(SExpr::Keyword { .. }))))
         {
+            return Err(diagnostic.clone());
+        }
+        if let Ok(type_ref) = reference {
             if i + 2 >= args.len() {
                 break;
             }
@@ -2628,7 +2646,7 @@ pub(super) fn bind_binding_arg_slots(
             i += 2;
         }
     }
-    slots
+    Ok(slots)
 }
 
 fn validate_bind_group_duplicates(bindings: &[BindBinding]) -> Result<(), Diagnostic> {
@@ -3100,6 +3118,23 @@ fn classify_type<'tree>(
     })
 }
 
+const BARE_ARROW_TYPE: &str = ":-> requires an input list and result";
+const INVALID_FUNCTION_TYPE: &str = "function type requires an input list and result";
+const TYPE_SYNTAX_LIST: &str = "type application requires a syntax list";
+const TYPE_KEYWORD_HEAD: &str = "parametric type application: expected a keyword owner head";
+const TYPE_EXPRESSION: &str = "parametric type field: expected a keyword type or type application";
+
+fn is_type_reference_diagnostic(diagnostic: &Diagnostic) -> bool {
+    matches!(
+        diagnostic.message.as_str(),
+        BARE_ARROW_TYPE
+            | INVALID_FUNCTION_TYPE
+            | TYPE_SYNTAX_LIST
+            | TYPE_KEYWORD_HEAD
+            | TYPE_EXPRESSION
+    )
+}
+
 fn parse_type_reference(expr: &SExpr) -> Result<TypeReference, Diagnostic> {
     if matches!(
         expr,
@@ -3108,9 +3143,10 @@ fn parse_type_reference(expr: &SExpr) -> Result<TypeReference, Diagnostic> {
             ..
         }
     ) {
-        return Err(err("type application requires a syntax list", expr.span()));
+        return Err(err(TYPE_SYNTAX_LIST, expr.span()));
     }
     match expr {
+        SExpr::Keyword { value, span, .. } if value == "->" => Err(err(BARE_ARROW_TYPE, *span)),
         SExpr::Keyword { value, span, .. } => Ok(TypeReference {
             name: value.clone(),
             name_span: *span,
@@ -3120,10 +3156,7 @@ fn parse_type_reference(expr: &SExpr) -> Result<TypeReference, Diagnostic> {
         }),
         SExpr::List { values, span, .. } => {
             let Some(head) = values.first() else {
-                return Err(err(
-                    "parametric type application: expected a keyword owner head",
-                    *span,
-                ));
+                return Err(err(TYPE_KEYWORD_HEAD, *span));
             };
             let SExpr::Keyword {
                 value,
@@ -3131,22 +3164,23 @@ fn parse_type_reference(expr: &SExpr) -> Result<TypeReference, Diagnostic> {
                 ..
             } = head
             else {
-                return Err(err(
-                    "parametric type application: expected a keyword owner head",
-                    head.span(),
-                ));
+                return Err(err(TYPE_KEYWORD_HEAD, head.span()));
             };
-            if value == "function"
-                && values.len() == 3
-                && let Some(arguments) = values[1].as_syntax_list()
-            {
+            if matches!(value.as_str(), "function" | "->") {
+                let Some(arguments) = values
+                    .get(1)
+                    .and_then(SExpr::as_syntax_list)
+                    .filter(|_| values.len() == 3)
+                else {
+                    return Err(err(INVALID_FUNCTION_TYPE, *span));
+                };
                 let inputs = arguments
                     .iter()
                     .map(parse_type_reference)
                     .collect::<Result<Vec<_>, _>>()?;
                 let output = parse_type_reference(&values[2])?;
                 return Ok(TypeReference {
-                    name: value.clone(),
+                    name: "function".into(),
                     name_span: *name_span,
                     span: *span,
                     is_application: true,
@@ -3174,10 +3208,7 @@ fn parse_type_reference(expr: &SExpr) -> Result<TypeReference, Diagnostic> {
                 arguments,
             })
         }
-        _ => Err(err(
-            "parametric type field: expected a keyword type or type application",
-            expr.span(),
-        )),
+        _ => Err(err(TYPE_EXPRESSION, expr.span())),
     }
 }
 
@@ -3488,6 +3519,11 @@ fn validate_return_annotation_shape(
     clauses: &HashMap<&str, Vec<&SExpr>>,
     allow_application: bool,
 ) -> Result<(), Diagnostic> {
+    if let Some(value) = clauses.get("returns").and_then(|values| values.first())
+        && value.as_keyword() == Some("->")
+    {
+        return Err(err(BARE_ARROW_TYPE, value.span()));
+    }
     if let Some(SExpr::List { values, span, .. }) =
         clauses.get("returns").and_then(|values| values.first())
     {
@@ -4455,6 +4491,9 @@ fn parse_typed_params_with_capture<'tree>(
                 span: kspan,
                 annotation_occurrence,
             } => {
+                if type_name == "->" {
+                    return Err(err(BARE_ARROW_TYPE, *kspan));
+                }
                 if i + 1 >= values.len() {
                     return Err(err(
                         format!("type keyword :{type_name} has no parameter name"),

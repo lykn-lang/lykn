@@ -20,6 +20,7 @@ import { atOccurrencePath, classRegionLayout, functionRegionLayout } from "./lex
 import { KERNEL_FORMS, KERNEL_ONLY_FORMS } from "./kernel-forms.js";
 import { constructorClause } from "./type-constructors.js";
 import { isSyntaxList } from "./reader.js";
+import { isExactFunctionHead } from "./surface-type-context.js";
 
 /** @typedef {'param'|'bind'|'loop-binding'|'class-method-param'} BindingKind */
 /**
@@ -63,7 +64,7 @@ function bindingSlots(items, out = null, singleBind = false) {
   for (let index = 0; index < items.length;) {
     const annotation = items[index];
     const exact = annotation?.type === "list" && annotation.values[0]?.type === "keyword" &&
-      annotation.values[0].value === "function";
+      isExactFunctionHead(annotation.values[0].value);
     const typed = annotation?.type === "keyword" || exact ||
       out?.[exactBindObservation] && annotation?.type === "list" && annotation.values[0]?.type === "keyword" ||
       singleBind && items.length === 3;

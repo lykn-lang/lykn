@@ -152,6 +152,7 @@ export function read(source) {
   }
 
   function readAtomOrNumber() {
+    const start = pos;
     let value = "";
     while (pos < source.length) {
       const ch = peek();
@@ -173,7 +174,9 @@ export function read(source) {
       return { type: "keyword", value: value.slice(1) };
     }
 
-    return { type: "atom", value };
+    const node = { type: "atom", value };
+    if (value.includes(":")) atomLocations.set(node, { source, pos: start });
+    return node;
   }
 
   function readList() {
@@ -413,4 +416,16 @@ export function read(source) {
     skipWhitespaceAndComments();
   }
   return exprs;
+}
+const atomLocations = new WeakMap();
+export function copySourceLocation(source, target) {
+  const location = atomLocations.get(source);
+  if (location) atomLocations.set(target, location);
+}
+export function sourceLocation(node) {
+  const location = atomLocations.get(node);
+  if (!location) return null;
+  const prefix = location.source.slice(0, location.pos);
+  const lines = prefix.split("\n");
+  return `${lines.length}:${lines[lines.length - 1].length + 1}`;
 }

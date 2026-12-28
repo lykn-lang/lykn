@@ -15,6 +15,9 @@ import {
 
 /** Reject `:void` when a parsed keyword occupies a value-type position. */
 export function assertVoidOnlyReturns(typeKw) {
+	if (typeKw?.type === "keyword" && typeKw.value === "->") {
+		throw new Error(":-> requires an input list and result");
+	}
 	if (typeKw?.type === "keyword" && typeKw.value === "void") {
 		throw new Error(":void is only supported in :returns");
 	}

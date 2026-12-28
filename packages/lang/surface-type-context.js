@@ -1852,3 +1852,5 @@ function createTypeContext({
     },
   };
 }
+// Exact function heads are meaningful only in type expressions.
+export const isExactFunctionHead = (name) => name === "function" || name === "->";

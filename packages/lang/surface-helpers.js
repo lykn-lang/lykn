@@ -2100,6 +2100,7 @@ export function parseTypedParams(paramList) {
     }
   }
   for (const param of params) {
+    if (param.typeKw?.value === "->") assertVoidOnlyReturns(param.typeKw);
     const typeKw = valuePositionVoidAnnotation(param);
     if (typeKw) assertVoidOnlyReturns(typeKw);
   }

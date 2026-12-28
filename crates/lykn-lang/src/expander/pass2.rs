@@ -352,7 +352,10 @@ fn validate_type_groups(
         return Err(reject(node, "type application"));
     }
     if let Some(items) = node.as_list() {
-        if items.first().and_then(SExpr::as_keyword) == Some("function") {
+        if matches!(
+            items.first().and_then(SExpr::as_keyword),
+            Some("function" | "->")
+        ) {
             if let Some(inputs) = items.get(1) {
                 if matches!(
                     inputs,

@@ -150,8 +150,8 @@ pub fn validate_nested_fn_params(forms: &[SExpr]) -> Vec<Diagnostic> {
     forms::validate_nested_fn_params(forms)
 }
 
-/// Validate nested source value annotations which cannot be checked by
-/// top-level form classification alone.
+/// Validate nested value annotations and exact function type shapes which
+/// cannot be checked by top-level form classification alone.
 pub fn validate_nested_void_annotations(forms: &[SExpr]) -> Vec<Diagnostic> {
     forms::validate_nested_void_annotations(forms)
 }

@@ -81,6 +81,24 @@ fn formatter_cli_stdout_check_and_repeat_write_preserve_source() {
 }
 
 #[test]
+fn formatter_preserves_both_exact_function_heads_at_a_fixed_point() {
+    let temp = tempfile::tempdir().unwrap();
+    let path = write_source(
+        temp.path(),
+        "signatures.lykn",
+        "( bind  (:-> (:number) :number) f (fn (:number n) n))\n(bind (:function (:number) :number) g f)\n",
+    );
+    let arg = path.to_str().unwrap();
+    assert!(run(&["fmt", "--write", arg]).status.success());
+    let once = fs::read_to_string(&path).unwrap();
+    assert!(once.contains("(:-> (:number) :number)"));
+    assert!(once.contains("(:function (:number) :number)"));
+    assert!(run(&["fmt", "--write", arg]).status.success());
+    assert_eq!(fs::read_to_string(&path).unwrap(), once);
+    assert!(run(&["fmt", "--check", arg]).status.success());
+}
+
+#[test]
 fn formatter_cli_multi_file_and_unsupported_marker_are_safe() {
     let temp = tempfile::tempdir().expect("create formatter fixture");
     let first = write_source(temp.path(), "first.lykn", "(  first   value )\n");
