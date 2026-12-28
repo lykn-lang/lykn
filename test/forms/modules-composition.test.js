@@ -63,6 +63,42 @@ const direct = `(import "@lykn/fp" (>>= >=>))
 (import "./result.js" (Result and-then))
 `;
 
+Deno.test("imported concrete owners survive composition through a re-export", () => {
+  const fault = `(type Fault :constructors ((Missing :string path)))
+    (exports (type Fault))`;
+  const units = [
+    unit("result", result), unit("fault", fault), unit("twin-fault", fault),
+    unit("fault-barrel", `(import "./fault.js" ((alias Fault Problem)))
+      (exports Problem)`, [edge("./fault.js", "fault")]),
+  ];
+  const products = buildModules({ currentModuleId: "fault-barrel", units });
+  const options = { moduleId: "app", modules: { units, products, imports: [
+    edge("./result.js", "result"), edge("./fault-barrel.js", "fault-barrel"),
+    edge("./twin-fault.js", "twin-fault"),
+  ] } };
+  const source = `(import "@lykn/fp" (>>= >=> >>>))
+    (import "./result.js" (Result and-then))
+    (import "./fault-barrel.js" ((alias Problem ErrorAlias)))
+    (import "./twin-fault.js" ((alias Fault Peer)))
+    (bind (:-> (:string) (:Result :number :ErrorAlias)) lookup
+      (fn (:string key) (Result:Ok 0)))
+    (bind (:-> (:number) (:Result :string :ErrorAlias)) step
+      (fn (:number n) (Result:Ok (String n))))
+    (bind (:-> (:number) (:Result :string :Peer)) peer
+      (fn (:number n) (Result:Ok (String n))))
+    (bind saved (>=> lookup step))
+    (bind (:-> ((:Result :number :ErrorAlias)) (:Result :number :ErrorAlias)) identity
+      (fn ((:Result :number :ErrorAlias) r) r))
+    (bind ordinary (>>> lookup identity))
+    (bind direct (>>= (lookup "x") step))`;
+  const js = compile(source, options);
+  if (js.includes("@lykn/fp") || !js.includes("andThen")) throw new Error(js);
+  rejects(() => compile(source.replace("(>=> lookup step)", "(>=> lookup peer)"), options),
+    "fixed slots");
+  rejects(() => compile(source.replace("(>>= (lookup \"x\") step)", "(>>= (lookup \"x\") peer)"), options),
+    "conflicting evidence");
+});
+
 Deno.test("checked mixed producers retain ordinary generic callable exports", () => {
   const options = fixture();
   const { products } = options.modules;

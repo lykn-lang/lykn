@@ -4037,6 +4037,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (typeof fact === "string") return fact !== "any" && fact !== "function";
     if (Number.isInteger(fact?.index) && fact.owner?.slots instanceof Map) return true;
     if (isFn(fact)) return fact.inputs.every(provedFpFact) && provedFpFact(fact.result);
+    if (fact?.generic === false && owners.get(fact.name) === fact) return true;
     return Boolean(fact?.owner && Array.isArray(fact.args) && fact.args.every(provedFpFact));
   }
   function aliasOperation(form, env) {
