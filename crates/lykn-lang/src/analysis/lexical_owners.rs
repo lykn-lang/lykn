@@ -1066,21 +1066,15 @@ impl LexicalOwners {
         let Some(values) = expression.as_list() else {
             return;
         };
-        let slots = if let Some(slots) = resolver::grouped_bind_slots(values) {
-            slots
-        } else if values.len() == 3 {
-            vec![resolver::BindGroupSlot {
-                name_index: 1,
-                value_index: 2,
-            }]
-        } else if values.len() == 4 && values[1].is_keyword() {
-            vec![resolver::BindGroupSlot {
-                name_index: 2,
-                value_index: 3,
-            }]
-        } else {
-            return;
-        };
+        // The shared source binding grammar also recognizes list annotations,
+        // including complete function types and applied types.
+        let slots = crate::binding::source_binding_slots(&values[1..])
+            .into_iter()
+            .map(|(name_index, value_index)| resolver::BindGroupSlot {
+                name_index: name_index + 1,
+                value_index: value_index + 1,
+            })
+            .collect::<Vec<_>>();
         for (pair, slot) in slots.iter().enumerate() {
             let (Some(pattern), Some(value)) =
                 (values.get(slot.name_index), values.get(slot.value_index))

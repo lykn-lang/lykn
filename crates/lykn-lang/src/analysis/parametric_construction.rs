@@ -176,23 +176,8 @@ pub(super) fn check(
                     );
                 }
             }
-            SurfaceForm::Let { bindings, body, .. }
-                if !checker.imported_names.is_empty()
-                    || bindings
-                        .iter()
-                        .any(|binding| contains_intrinsic(&binding.value))
-                    || body.iter().any(contains_intrinsic)
-                    || bindings
-                        .iter()
-                        .any(|binding| checker.contains_generic_match(&binding.value))
-                    || body
-                        .iter()
-                        .any(|expression| checker.contains_generic_match(expression)) =>
-            {
+            SurfaceForm::Let { bindings, body, .. } => {
                 let _ = checker.infer_let(bindings, body, None);
-            }
-            SurfaceForm::Let { .. } => {
-                // Local construction is intentionally a later checkpoint.
             }
             SurfaceForm::Express { target, .. } => {
                 checker.check_expr(target, None);
@@ -396,6 +381,7 @@ struct CallbackResultOrigin {
 #[derive(Clone)]
 struct FlowFacts {
     facts: std::collections::HashMap<String, TypeTerm>,
+    function_slots: std::collections::HashMap<String, TypeTerm>,
     helper_results: std::collections::HashSet<String>,
     finite_number_bindings: std::collections::HashSet<String>,
     unproved: std::collections::HashSet<String>,
@@ -410,6 +396,8 @@ impl FlowFacts {
     fn intersect(&mut self, other: &Self) {
         self.facts
             .retain(|name, term| other.facts.get(name) == Some(term));
+        self.function_slots
+            .retain(|name, term| other.function_slots.get(name) == Some(term));
         self.finite_number_bindings
             .retain(|name| other.finite_number_bindings.contains(name));
         self.unproved.extend(other.unproved.iter().cloned());
@@ -1316,6 +1304,7 @@ impl Checker<'_> {
     fn flow_facts(&self) -> FlowFacts {
         FlowFacts {
             facts: self.facts.clone(),
+            function_slots: self.function_slots.clone(),
             helper_results: self.helper_results.clone(),
             finite_number_bindings: self.finite_number_bindings.clone(),
             unproved: self.unproved_formals.clone(),
@@ -1329,6 +1318,7 @@ impl Checker<'_> {
 
     fn restore_flow_facts(&mut self, flow: FlowFacts) {
         self.facts = flow.facts;
+        self.function_slots = flow.function_slots;
         self.helper_results = flow.helper_results;
         self.finite_number_bindings = flow.finite_number_bindings;
         self.unproved_formals = flow.unproved;
@@ -1364,6 +1354,7 @@ impl Checker<'_> {
             }
         }
         restore_map(&mut self.facts, &before.facts, name);
+        restore_map(&mut self.function_slots, &before.function_slots, name);
         restore_set(
             &mut self.finite_number_bindings,
             &before.finite_number_bindings,
@@ -2142,11 +2133,19 @@ impl Checker<'_> {
         ) {
             let exact =
                 annotation.is_some_and(|ann| ann.name == "function" && ann.application.is_some());
+            // A selected generic constructor must prove its declared payloads
+            // even in a local binding inside a callable. Its arguments may
+            // refer to ordinary lexical values shadowing a type owner.
+            let applied_constructor = annotation
+                .and_then(|ann| checker.resolve_annotation(ann))
+                .is_some_and(|term| matches!(term, TypeTerm::Application { .. }))
+                && checker.is_generic_call(value);
             let alias = value
                 .as_atom()
                 .and_then(|name| checker.facts.get(name))
                 .is_some_and(|term| matches!(term, TypeTerm::Function { .. }));
             if exact
+                || applied_constructor
                 || alias
                 || checker.is_returned_function_call(value)
                 || matches!(value, SExpr::Number { .. })
@@ -3094,19 +3093,17 @@ impl Checker<'_> {
             effectful |= self.has_opaque_call(&binding.value);
         }
         for (index, expression) in body.iter().enumerate() {
-            if (self.checking_callable_flow() || expected.is_some_and(is_stable_scalar))
+            let tail_context = expected.filter(|term| {
+                is_stable_scalar(term)
+                    || matches!(term, TypeTerm::Function { .. } | TypeTerm::Nominal(_))
+            });
+            if (self.checking_callable_flow() || tail_context.is_some())
                 && reachable
                 && index + 1 == body.len()
             {
-                let function_context =
-                    expected.filter(|term| matches!(term, TypeTerm::Function { .. }));
                 result = self
-                    .infer_expr(expression, function_context)
-                    .filter(|term| {
-                        is_stable_scalar(term)
-                            || function_context.is_some()
-                                && matches!(term, TypeTerm::Function { .. })
-                    });
+                    .infer_expr(expression, tail_context)
+                    .filter(|term| tail_context.is_some() || is_stable_scalar(term));
             } else {
                 self.check_expr(expression, None);
             }
@@ -3436,32 +3433,6 @@ impl Checker<'_> {
         self.diagnostics[count..]
             .iter()
             .all(|diagnostic| diagnostic.message == UNPROVED_GENERIC_FALLBACK)
-    }
-
-    fn contains_generic_match(&self, expression: &SExpr) -> bool {
-        if let Some(SurfaceForm::Match { clauses, .. }) =
-            crate::classifier::classify_nested_statement(expression)
-            && self.has_generic_pattern(&clauses)
-        {
-            return true;
-        }
-        match expression {
-            SExpr::List { values, .. } => {
-                if matches!(
-                    values.first().and_then(SExpr::as_form_head),
-                    Some("quote" | "quasiquote" | "syntax-quote")
-                ) {
-                    return false;
-                }
-                values
-                    .iter()
-                    .any(|value| self.contains_generic_match(value))
-            }
-            SExpr::Cons { car, cdr, .. } => {
-                self.contains_generic_match(car) || self.contains_generic_match(cdr)
-            }
-            _ => false,
-        }
     }
 
     /// Generic patterns identify the policy to check, never the subject's
@@ -9692,8 +9663,7 @@ mod tests {
             "{later_write}"
         );
 
-        let callable_later_write = analyze(
-            "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
+        let callable_source = "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))\n\
              (func read :args ((:Result :number :string) item :any ignored) :returns :number :body\n\
                (match item ((Result:Ok amount) amount) ((Result:Err reason) 0)))\n\
              (func wrapper :args ((:Result :number :string) source) :returns :number :body\n\
@@ -9704,14 +9674,44 @@ mod tests {
              (bind (:Result :number :string) safe-item (Result:Ok 3))\n\
              (bind safe (read safe-item 0))\n\
              (bind (:Result :number :string) caller-input (Result:Ok 0))\n\
-             (bind answer (wrapper caller-input))",
-        )
-        .expect_err("call-entry invalidation is enforced inside callable bodies too");
+             (bind answer (wrapper caller-input))";
+        let callable_later_write = analyze(callable_source)
+            .expect_err("call-entry invalidation is enforced inside callable bodies too");
         assert!(
             callable_later_write
                 .to_string()
-                .contains("argument to `read` has no checked construction evidence"),
+                .contains("argument to `read` is mutated by a later argument before callee entry"),
             "{callable_later_write}"
+        );
+        assert!(
+            callable_later_write.to_string().contains(
+                "non-exhaustive match: an unproved generic subject requires an unguarded fallback"
+            ),
+            "{callable_later_write}"
+        );
+        let later_call = "(read local (Reflect:set local \"value\" \"changed\"))";
+        assert_eq!(callable_source.matches(later_call).count(), 1);
+        let clean_source = callable_source.replace(later_call, "(read local 0)");
+        let clean_unproved = analyze(&clean_source)
+            .expect_err("the mutable profile still requires an unguarded fallback");
+        assert!(
+            clean_unproved.to_string().contains(
+                "non-exhaustive match: an unproved generic subject requires an unguarded fallback"
+            ),
+            "{clean_unproved}"
+        );
+        let match_body = "(match item ((Result:Ok amount) amount) ((Result:Err reason) 0))";
+        assert_eq!(callable_source.matches(match_body).count(), 1);
+        let total_match = "(match item ((Result:Ok amount) amount) ((Result:Err reason) 0) (_ 0))";
+        analyze(&clean_source.replace(match_body, total_match))
+            .expect("the matched clean wrapper admits a total fallback");
+        let total_write = analyze(&callable_source.replace(match_body, total_match))
+            .expect_err("a total fallback cannot repair a later argument write");
+        assert!(
+            total_write
+                .to_string()
+                .contains("argument to `read` is mutated by a later argument before callee entry"),
+            "{total_write}"
         );
 
         analyze(

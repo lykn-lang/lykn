@@ -1490,3 +1490,191 @@ fn nested_fresh_constructor_match_requires_the_full_owner_family() {
         String::from_utf8_lossy(&compiled.stderr)
     );
 }
+
+#[test]
+fn let_body_checked_bindings_preserve_execution_and_scope() {
+    const OWNER: &str = "(type Marker :constructors ((Count :number value) Empty))";
+    for (body, expected) in [
+        (
+            "(let (n 0) (bind (:function (:number) :Marker) make Marker:Count)
+               (bind alias make) (bind m (alias 7)) (console:log m:tag m:value))",
+            "Count 7\n",
+        ),
+        (
+            "(bind factory (let (n 0) (bind (:function (:number) :Marker) make Marker:Count)
+               (fn (:number x) (make x)))) (bind m (factory 9)) (console:log m:tag m:value)",
+            "Count 9\n",
+        ),
+        (
+            "(bind :Marker m (let (n 9) (bind (:function (:number) :Marker) make Marker:Count)
+               (make n))) (console:log m:value)",
+            "9\n",
+        ),
+        (
+            "(bind x 41) (let (x (do (console:log 1) 5)
+               y (do (console:log 2) x))
+               (bind (:function (:number) :Marker) make Marker:Count)
+               (bind m (make y)) (console:log x y m:value)) (console:log x)",
+            "1\n2\n5 5 5\n41\n",
+        ),
+        (
+            "(bind (:function (:string) :string) make (fn (:string text) text))
+             (let (tmp 0) (bind (:function (:number) :Marker) make Marker:Count)
+               (bind m (make 7)) (console:log m:value))
+             (func show :args (:string text) :returns :string :body (make text))
+             (console:log (show \"life\"))",
+            "7\nlife\n",
+        ),
+        (
+            "(bind :function make (let (n 9)
+               (bind (:function (:number) :Marker) chosen Marker:Count) chosen))
+             (bind m (make 3)) (console:log m:value)",
+            "3\n",
+        ),
+        (
+            "(let (Marker (obj :Count (fn (:number n) n)))
+               (bind m (Marker:Count 8)) (console:log m))",
+            "8\n",
+        ),
+        (
+            "(bind (:function (:string) :string) make (fn (:string text) text))
+             (let (make Marker:Count) (bind m (make 42)) (console:log m:value))
+             (func (apply-one A B) :args (:A arg (:function (:A) :B) convert)
+               :returns :B :body (convert arg))
+             (func show :args (:string text) :returns :string :body (apply-one text make))
+             (console:log (show \"life\"))",
+            "42\nlife\n",
+        ),
+    ] {
+        let source = format!("{OWNER}\n{body}");
+        for stripped in [false, true] {
+            let run = compile_and_run_statement_let(&source, stripped);
+            assert!(run.status.success(), "{body}: {run:?}");
+            assert_eq!(String::from_utf8_lossy(&run.stdout), expected, "{body}");
+            assert!(run.stderr.is_empty(), "{body}: {run:?}");
+        }
+    }
+}
+
+#[test]
+fn let_body_checked_bindings_reject_before_emission() {
+    const OWNER: &str = "(type Marker :constructors ((Count :number value) Empty))";
+    for body in [
+        "(let (n 0) (bind (:function (:number) :Marker) make (fn (:number x) x)))",
+        "(let (n 0) (bind (:function (:string) :Marker) make Marker:Count))",
+        "(let (n 0) (let (k n) (bind (:function (:number) :Marker) make (fn (:number x) x))))",
+        "(let (Marker (obj :Count (fn (:number n) n)))
+           (bind (:function (:number) :Marker) make Marker:Count))",
+        "(let ((:function (:number) :Marker) make (fn (:number x) x)) 0)",
+        "(let (n 0) (bind :function raw Marker:Count)
+           (bind (:function (:number) :Marker) make raw))",
+        "(bind (:function (:number) :Marker) make
+           (let (n 0) (bind (:function (:number) :number) chosen (fn (:number x) x)) chosen))",
+        "(bind (:function (:number) :Marker) make Marker:Count)
+         (let (n 0) (bind (:function (:string) :Marker) wrong make))",
+        "(let (n 0) (bind (:function (:number) :Marker) make Marker:Count) (make \"bad\"))",
+        "(bind (:function (:string) :string) make (fn (:string text) text))
+         (let (n 0) (bind (:function (:number) :Marker) make Marker:Count))
+         (bind (:function (:number) :Marker) other make)",
+    ] {
+        let temp = TempDir::new().unwrap();
+        let source = write_source(&temp, "let.lykn", &format!("{OWNER}\n{body}"));
+        let checked = execute(cli().current_dir(temp.path()).arg("check").arg(&source));
+        assert!(!checked.status.success(), "check accepted {body}");
+        for stripped in [false, true] {
+            let output = temp.path().join("let.js");
+            let mut compile = cli();
+            compile.current_dir(temp.path()).arg("compile").arg(&source);
+            if stripped {
+                compile.arg("--strip-assertions");
+            }
+            let compiled = execute(compile.arg("-o").arg(&output));
+            assert!(!compiled.status.success(), "compile accepted {body}");
+            assert!(!output.exists(), "compile wrote output for {body}");
+            assert!(compiled.stdout.is_empty());
+            assert!(!compiled.stderr.is_empty());
+        }
+    }
+}
+
+#[test]
+fn let_body_does_not_restore_mutated_nested_evidence() {
+    let source = r#"
+      (type (Container T) :constructors ((Hold :T value :any metadata)))
+      (func (keep A) :args (:A value :any ignored) :returns :A :body value)
+      (func erase :args (:any input) :returns :any
+        :body (Reflect:set input:metadata "n" "changed"))
+      (let (unused 0)
+        (bind (:Container :number) saved (Container:Hold 0 (obj :n 1)))
+        (bind (:Container :number) result (keep saved (erase saved)))
+        (console:log result:value result:metadata:n))
+    "#;
+    for stripped in [false, true] {
+        let (checked, compiled) = check_and_compile_named_match(source, stripped);
+        assert!(!checked.status.success(), "check accepted stale evidence");
+        assert!(
+            !compiled.status.success(),
+            "compile accepted stale evidence"
+        );
+        assert!(compiled.stdout.is_empty());
+    }
+}
+
+#[test]
+fn local_applied_constructors_require_the_lexical_payload_owner() {
+    const TYPES: &str = "
+      (type Parcel :constructors ((Box :number mass) Unsent))
+      (type Decoy :constructors ((FakeBox :number mass) NotSent))
+      (type (Pocket T) :constructors ((Packed :T item) Empty))";
+    for nested in [false, true] {
+        for (parameter, payload) in [
+            ("Parcel", "(Parcel:Box 7)"),
+            ("library", "(library:Box 7)"),
+            ("library", "(Decoy:FakeBox 7)"),
+        ] {
+            let binding = format!("(bind (:Pocket :Parcel) wrapped (Pocket:Packed {payload}))");
+            let body = if nested {
+                format!("(let (k 0) {binding} (console:log wrapped:item:mass))")
+            } else {
+                format!("{binding} (console:log wrapped:item:mass)")
+            };
+            let source = format!(
+                "{TYPES} (func build :args (:object {parameter}) :returns :any :body {body})
+                 (build (obj :Box (fn (:number n) (obj :mass n))))"
+            );
+            for stripped in [false, true] {
+                let (checked, compiled) = check_and_compile_named_match(&source, stripped);
+                assert!(!checked.status.success(), "check accepted {source}");
+                assert!(!compiled.status.success(), "compile accepted {source}");
+                assert!(compiled.stdout.is_empty());
+            }
+        }
+        let binding = "(bind (:Pocket :Parcel) wrapped (Pocket:Packed (Parcel:Box 7)))";
+        let body = if nested {
+            format!("(let (k 0) {binding} (console:log wrapped:item:mass))")
+        } else {
+            format!("{binding} (console:log wrapped:item:mass)")
+        };
+        let source = format!(
+            "{TYPES} (func build :args (:object library) :returns :any :body {body})
+             (build (obj))"
+        );
+        for stripped in [false, true] {
+            let run = compile_and_run_statement_let(&source, stripped);
+            assert!(run.status.success(), "{source}: {run:?}");
+            assert_eq!(String::from_utf8_lossy(&run.stdout), "7\n");
+        }
+    }
+    let source = format!(
+        "{TYPES}
+         (func build :args (:Parcel input :object Parcel) :returns :any
+           :body (bind (:Pocket :Parcel) wrapped (Pocket:Packed input))
+           (console:log wrapped:item:mass))
+         (build (Parcel:Box 7) (obj))"
+    );
+    for stripped in [false, true] {
+        let run = compile_and_run_statement_let(&source, stripped);
+        assert!(run.status.success(), "{source}: {run:?}");
+        assert_eq!(String::from_utf8_lossy(&run.stdout), "7\n");
+    }
+}
