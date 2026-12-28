@@ -5,6 +5,64 @@ import { compileLykn } from "../../packages/browser/compiler.js";
 const option = "(type (Option T) :constructors ((Some :T value) None))";
 const result = "(type (Result T E) :constructors ((Ok :T value) (Err :E error)))";
 
+Deno.test("checked applied returns allow unshadowed primitive comparisons", async () => {
+  for (const [op, expected] of [
+    ["=", [2, 1, 2]], ["!=", [1, 2, 1]], ["<", [1, 2, 2]],
+    [">", [2, 2, 1]], ["<=", [1, 1, 2]], [">=", [2, 1, 1]],
+  ]) {
+    const source = `${option}
+      (func check :args (:number n) RETURN :body
+        (if (${op} n 41) (Option:Some 1) (Option:Some 2)))
+      (console:log (JSON:stringify (check 40)) (JSON:stringify (check 41))
+        (JSON:stringify (check 42)))`;
+    for (const compile of [lykn, compileLykn]) {
+      const original = await runCompiled(compile, source.replace("RETURN", ""));
+      const annotated = await runCompiled(compile, source.replace("RETURN", ":returns (:Option :number)"));
+      assertEquals(annotated, original, op);
+      assertEquals(annotated, expected.map((n) => `{"tag":"Some","value":${n}}`).join(" ") + "\n");
+    }
+  }
+});
+
+Deno.test("checked comparison guards retain opaque and mutation boundaries", () => {
+  for (const test of [
+    "(= (unknown) 1)",
+    "(= (do (set! n 2) n) 1)",
+    "(= (console:log n) 1)",
+  ]) {
+    const source = `${option}
+      (func check :args (:number n) :returns (:Option :number) :body
+        (if ${test} (Option:Some 1) (Option:Some 2)))`;
+    for (const compile of [lykn, compileLykn]) assertThrows(() => compile(source), Error, "parametric type");
+  }
+  for (const op of ["=", ">"]) {
+    const shadowed = `${option}
+      (func check :args (:function ${op}) :returns (:Option :number) :body
+        (if (${op} 1 2) (Option:Some 1) (Option:Some 2)))`;
+    for (const compile of [lykn, compileLykn]) assertThrows(() => compile(shadowed), Error, "parametric type");
+  }
+  for (const op of ["<", ">"]) {
+    for (const type of ["object", "any"]) {
+      const coercion = `${option}
+        (func choose :args (:${type} input) :returns (:Option :number) :body
+          (if (${op} input 1) (Option:Some 0) (Option:Some 42)))`;
+      for (const compile of [lykn, compileLykn]) assertThrows(() => compile(coercion), Error, "parametric type");
+    }
+  }
+});
+
+Deno.test("portable optional return examples retain both branch outcomes", async () => {
+  const source = `${option}
+    (func lookup-limit :args (:boolean fast) RETURN
+      :body (if fast (Option:Some 0) Option:None))
+    (console:log (JSON:stringify (lookup-limit true)) (JSON:stringify (lookup-limit false)))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertThrows(() => compile(source.replace("RETURN", "")), Error, "cannot infer 'Option.T'");
+    const annotated = await runCompiled(compile, source.replace("RETURN", ":returns (:Option :number)"));
+    assertEquals(annotated, '{"tag":"Some","value":0} {"tag":"None"}\n');
+  }
+});
+
 function assertCallableError(source, expected) {
   assertThrows(() => lykn(source), Error, expected);
   assertThrows(() => compileLykn(source), Error, expected);
