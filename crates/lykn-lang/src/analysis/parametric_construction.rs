@@ -6026,10 +6026,7 @@ impl Checker<'_> {
                 .local_types
                 .external_field_owner(ordinal, case.constructor_index, index)
                 .map(|owner| TypeTerm::Nominal(owner.declaration.clone()))
-                .or_else(|| self.resolve_type_reference(field));
-            let Some(expected_field) = expected_field else {
-                return None;
-            };
+                .or_else(|| self.resolve_type_reference(field))?;
             // The declaration deliberately admits any field value. The outer
             // constructor still identifies its owner without narrowing it.
             if expected_field == TypeTerm::Builtin(BuiltinDtsType::Any) {
