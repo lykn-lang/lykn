@@ -6025,7 +6025,9 @@ impl Checker<'_> {
                         generic.name
                     ),
                     expr.span(),
-                    Some("provide an exact function type with a complete result application".into()),
+                    Some(
+                        "provide an exact function type with a complete result application".into(),
+                    ),
                 ));
                 return None;
             };
