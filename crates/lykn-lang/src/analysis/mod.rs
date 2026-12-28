@@ -77,6 +77,19 @@ pub struct AnalyzedUnit {
 }
 
 impl AnalyzedUnit {
+    /// Return optional, definition-local contract spellings keyed by clause span.
+    /// This query does not change inference or the analyzed unit.
+    pub fn return_annotations(&self) -> Vec<(crate::reader::source_loc::Span, String)> {
+        let collected = collect_analysis_inputs_with_graph(
+            &self.forms,
+            true,
+            None,
+            false,
+            InterfaceMode::Ordinary,
+        );
+        parametric_construction::return_annotations(&self.forms, &collected)
+    }
+
     pub(crate) fn fp_calls(&self) -> &parametric_construction::FpCalls {
         &self.fp_calls
     }

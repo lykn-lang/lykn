@@ -184,3 +184,159 @@ fn adding_annotations_does_not_change_the_checked_result_or_reject_nan() {
     assert_eq!(before.stdout, after.stdout);
     assert_eq!(f.source().matches(":returns :number").count(), 2);
 }
+
+#[test]
+fn composite_results_preview_write_repeat_and_execute() {
+    let source = r#";; Keep the authored key and both branches.
+(type (Option T) :constructors ((Some :T value) None))
+(type (Box A) :constructors ((Put :A value)))
+(type Signal :constructors (Ready))
+(func lookup-limit :args (:string key)
+  :body (if (= key "fast") (Option:Some 0) Option:None))
+(func nested :args (:number n) :body (Box:Put (Option:Some n)))
+(func signal :args () :body Signal:Ready)
+(func factory :args () :body (fn (:number n) (+ n 1)))
+(console:log (JSON:stringify (lookup-limit "fast"))
+  (JSON:stringify (lookup-limit "slow")) (JSON:stringify (nested 42))
+  (JSON:stringify (signal)) ((factory) 41))
+"#;
+    let f = Fixture::new(source);
+    fs::write(f.0.path().join("project.json"), "{}").unwrap();
+    let plain = f.ok(&["compile"]);
+    let report = f.ok(&["compile", FLAG]);
+    assert_eq!(plain.stdout, report.stdout);
+    let stderr = String::from_utf8(report.stderr).unwrap();
+    for ty in [
+        "(:Option :number)",
+        "(:Box (:Option :number))",
+        ":Signal",
+        "(:-> (:number) :number)",
+    ] {
+        assert!(stderr.contains(ty), "{stderr}");
+    }
+    let before = f.ok(&["run", "--no-prompt", "--cached-only"]).stdout;
+    let stripped = f.ok(&["compile", "--strip-assertions"]).stdout;
+    let preview = f.ok(&["fmt", FLAG]).stdout;
+    assert_eq!(
+        f.run(&["fmt", FLAG, "--check", "--write"]).status.code(),
+        Some(1)
+    );
+    assert_eq!(f.source(), source);
+    f.ok(&["fmt", FLAG, "--write"]);
+    let saved = f.source();
+    assert_eq!(saved.as_bytes(), preview);
+    assert!(saved.contains(";; Keep the authored key"));
+    assert!(saved.contains(":args (:string key)"));
+    assert_eq!(saved.matches(":returns").count(), 4, "{saved}");
+    f.ok(&["fmt", FLAG, "--check"]);
+    f.ok(&["fmt", FLAG, "--write"]);
+    assert_eq!(f.source(), saved);
+    assert_eq!(
+        f.ok(&["run", "--no-prompt", "--cached-only"]).stdout,
+        before
+    );
+    assert_eq!(f.ok(&["compile", "--strip-assertions"]).stdout, stripped);
+}
+
+#[test]
+fn local_scopes_and_negative_evidence() {
+    let source = r#"
+(type (Option T) :constructors ((Some :T value) None))
+(type (Other T) :constructors ((Some :T value) None))
+(func local :args (:number n) :body (let (a (+ n 1) b a) b))
+(func sequence :args (:boolean flag) :body (do (bind n 42) (if flag n 1)))
+(func shadow :args (:number n) :body (let (n "text") n))
+(func risk :args (:number n) :body (Option:Some (* n 0)))
+(func difference :args (:number n) :body (Option:Some (- n n)))
+(func mixed :args (:boolean b) :body (if b (Option:Some 1) (Other:Some 1)))
+(func mixed-slot :args (:boolean b) :body (if b (Option:Some 1) (Option:Some "x")))
+(func broad :args (:any x) :body x)
+(func effect :args () :body (console:log 1) 42)
+(func mutation :args (:object n) :body (set! n:value 1) 42)
+(func call :args () :body (unknown))
+(func opaque-test :args () :body (if (unknown) 1 2))
+(func missing :args (:boolean b) :body (if b 1))
+(func quoted :args () :body '(func fake 1))
+(func shorthand :body (fn (:number n) (+ n 1)))
+(func explicit :args () :returns :any :body 1)
+(func arrow :args () :returns (:-> (:number) :number) :body (fn (:number n) n))
+(func alias :args () :returns (:function (:number) :number) :body (fn (:number n) n))
+"#;
+    let f = Fixture::new(source);
+    let preview = String::from_utf8(f.ok(&["fmt", FLAG]).stdout).unwrap();
+    assert_eq!(preview.matches(":returns :number").count(), 2, "{preview}");
+    assert!(preview.contains(":returns :string"), "{preview}");
+    assert_eq!(preview.matches(":returns").count(), 6, "{preview}");
+    assert!(preview.contains(":returns (:function (:number) :number)"));
+    assert!(preview.contains("(func shorthand :body"));
+}
+
+#[test]
+fn genuine_callable_escape_drops_only_the_unusable_proposal() {
+    let source = r#"(func adder :args (:number by) :body (fn (:number n) by))
+(func safe :body 42)
+(bind factory adder)
+(bind add-two (factory 2))
+(console:log (add-two 40) (safe))
+"#;
+    let f = Fixture::new(source);
+    let preview = String::from_utf8(f.ok(&["fmt", FLAG]).stdout).unwrap();
+    assert!(
+        preview.contains("(func adder :args (:number by) :body"),
+        "{preview}"
+    );
+    assert!(
+        preview.contains("(func safe :returns :number :body 42)"),
+        "{preview}"
+    );
+    f.ok(&["fmt", FLAG, "--write"]);
+    f.ok(&["fmt", FLAG, "--check"]);
+    assert_eq!(f.source(), preview);
+}
+
+#[test]
+fn applied_conditions_use_portable_direct_operands() {
+    let source = r#"(type (Option T) :constructors ((Some :T value) None))
+(type Signal :constructors (Ready))
+(func direct :args (:number n) :body (if (= n 41) (Option:Some n) (Option:Some 42)))
+(func computed :args (:number n) :body (if (= (+ n 1) 42) (Option:Some n) (Option:Some 42)))
+(func negated :args (:boolean b) :body (if (not b) (Option:Some 1) (Option:Some 2)))
+(func scalar :args (:number n) :body (= (+ n 1) 42))
+(func nominal :body Signal:Ready)
+"#;
+    let f = Fixture::new(source);
+    let preview = String::from_utf8(f.ok(&["fmt", FLAG]).stdout).unwrap();
+    let report = String::from_utf8(f.ok(&["compile", FLAG]).stderr).unwrap();
+    assert!(
+        report.contains("direct: add :returns (:Option :number)"),
+        "{report}"
+    );
+    assert!(!report.contains("computed: add"), "{report}");
+    assert!(!report.contains("negated: add"), "{report}");
+    assert!(report.contains("scalar: add :returns :boolean"), "{report}");
+    assert!(
+        preview.contains("nominal :returns :Signal :body"),
+        "{preview}"
+    );
+}
+
+#[test]
+fn infinities_do_not_create_contracts() {
+    let source = r#"(type (Option T) :constructors ((Some :T value) None))
+(func zero :args (:number n) :body (Option:Some (* n 0)))
+(func difference :args (:number n) :body (Option:Some (- n n)))
+(console:log (Number:isNaN (get (zero Infinity) "value"))
+  (Number:isNaN (get (zero (- 0 Infinity)) "value"))
+  (Number:isNaN (get (difference Infinity) "value")))
+"#;
+    let f = Fixture::new(source);
+    fs::write(f.0.path().join("project.json"), "{}").unwrap();
+    let before = f.ok(&["run", "--no-prompt", "--cached-only"]).stdout;
+    assert_eq!(String::from_utf8_lossy(&before).trim(), "true true true");
+    assert!(!String::from_utf8_lossy(&f.ok(&["compile", FLAG]).stderr).contains("add :returns"));
+    f.ok(&["fmt", FLAG, "--write"]);
+    assert_eq!(
+        f.ok(&["run", "--no-prompt", "--cached-only"]).stdout,
+        before
+    );
+}

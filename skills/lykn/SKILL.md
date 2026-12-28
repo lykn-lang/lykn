@@ -833,6 +833,12 @@ lykn publish --npm
 lykn publish --npm --dry-run
 ```
 
+The opt-in return suggestion uses definition-local evidence, including
+immutable bindings, agreeing constructor branches and simple typed closures.
+It leaves uncertain arithmetic, effects and later-use specialization alone.
+For applied types and exact function results, write `:args ()` on zero-argument
+functions to keep the suggested source portable. See Guide 15 for limits.
+
 ### Project-local executable commands
 
 Projects may explicitly register executable commands in `project.json`:

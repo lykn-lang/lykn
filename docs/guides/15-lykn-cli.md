@@ -369,13 +369,29 @@ before `:body`. The parameter list stays as written. A zero-argument
 shorthand such as `(func limit 10)` gains the required `:body` marker
 along with its return annotation. It still has no `:args` clause.
 
-The first implementation checks single-expression clauses of ordinary
-top-level `func` declarations with simple parameters. It recognises
-scalar literals, checked number, string and boolean parameters, comparisons,
-some arithmetic with finite literals, string concatenation and agreeing
-branches. It leaves explicit annotations, calls, uncertain results and
-complex signatures alone. For example, `(Number "absent")` can yield
-`NaN`, which fails Lykn's number contract.
+The compiler checks ordinary top-level `func` clauses with simple parameters.
+It follows immutable sequential bindings in `let` and `do`, scalar literals,
+checked parameters, safe scalar operations and agreeing branches. A local
+constructor can establish a nominal or applied result. For example,
+`(if flag (Option:Some 0) Option:None)` establishes `(:Option :number)`.
+The singleton alone cannot determine the type argument. A simple typed
+closure can establish an exact function result.
+For applied results, conditions use direct operands in comparisons or a
+direct scalar value. Computed comparison operands and compound conditions
+remain unannotated. Exact function suggestions require a directly returned
+simple closure.
+
+Use an explicit `:args ()` for a zero-argument function returning an
+applied type or exact function signature. Public and browser compilation require an authored
+`:args` for these annotations, so shorthand remains unchanged in that case.
+Scalar and nominal shorthand remain supported. Existing annotations, including
+`:any` and both exact function spellings, remain as written.
+
+The proof excludes unknown calls, effects, mutations and uncertain results.
+Arithmetic must rule out `NaN`: a checked number can be infinite, so
+`(* n 0)` is unsafe. The compiler also checks and emits the proposed module.
+If a proposal makes a checked use invalid, it can omit that proposal while
+retaining other valid suggestions.
 
 Use ordinary strict source for this feature. Kernel files and files with
 user macro declarations or macro imports receive no suggestions. The

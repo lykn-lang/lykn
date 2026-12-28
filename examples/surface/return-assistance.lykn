@@ -1,0 +1,7 @@
+;; Both branches supply a number payload.
+(type (Option T) :constructors ((Some :T value) None))
+(func lookup-limit :args (:boolean fast)
+  :body (if fast (Option:Some 0) (Option:Some 42)))
+(func factory :args () :body (fn (:number n) (+ n 1)))
+(console:log (JSON:stringify (lookup-limit true))
+  (JSON:stringify (lookup-limit false)) ((factory) 41))

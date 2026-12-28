@@ -47,8 +47,10 @@ declare a type parameter called `raw`. Value parameters go in `:args`.
   #a(key (val:trim)))
 ```
 
-For simple scalar results you can ask the compiler to suggest an omitted
-`:returns` contract. See [the CLI guide](15-lykn-cli.md#fill-in-a-missing-return-annotation).
+For a missing `:returns` contract, the compiler can suggest a type proved
+from the definition. See [the CLI guide](15-lykn-cli.md#fill-in-a-missing-return-annotation).
+It can follow immutable local bindings and agreeing branches, including
+local constructors with concrete type arguments and simple typed closures.
 The tool never derives parameter names or types from later calls.
 
 ### Preserve a type across a call

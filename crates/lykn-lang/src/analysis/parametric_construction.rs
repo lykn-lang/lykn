@@ -23,6 +23,9 @@ use super::{
 const UNPROVED_GENERIC_FALLBACK: &str =
     "non-exhaustive match: an unproved generic subject requires an unguarded fallback";
 
+mod return_evidence;
+pub(super) use return_evidence::return_annotations;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum TypeTerm {
     Builtin(BuiltinDtsType),
