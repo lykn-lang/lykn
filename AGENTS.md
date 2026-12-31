@@ -101,13 +101,18 @@ a required skill is missing, disclose that and resolve a supported substitute;
 do not point to personal absolute paths, recreate host paths, create replacement
 external symlinks, or claim automatic installation/discovery.
 
-- Rust work: load `rust-guidelines`.
-- JavaScript or Deno work: load `javascript-deno-guidelines`.
-- Tests, coverage, validation gates or failure triage: load `testing`.
-- Sustained planning, evidence, delegation, ledgered work or audits: load
-  `collaboration-framework` and the relevant routed component, such as
-  `work-verification`, `agent-coordination` or `code-auditing`.
-- Lykn work: consult `skills/lykn/SKILL.md` and the relevant source guide.
+- For ongoing work, start with `collaboration-framework`. For planning,
+  evidence, delegation, ledgered work or audits, also load the relevant
+  component, such as `work-verification`, `agent-coordination` or `code-auditing`.
+- For Rust work, load `rust-guidelines`.
+- For JavaScript or Deno work, load `javascript-deno-guidelines`.
+- For tests, coverage, validation gates or failure triage, load `testing`.
+- For Lykn work, consult `skills/lykn/SKILL.md` and the relevant guide
+  under `docs/guides/` in the assigned source worktree.
+- For Book work, including updates prompted by language changes, read
+  `book/AGENTS.md` and `book-writers-guide/authoring-guide.md` from the
+  Lykn workspace root. The separate `lykn-writers-guide` repository covers
+  voice, chapter structure and example verification.
 
 Research tooling authored for Lykn must use Lykn for all helper, script,
 orchestration, validator, evidence-processing, JSON, and command-construction
