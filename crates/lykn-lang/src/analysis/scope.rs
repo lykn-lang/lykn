@@ -19,6 +19,7 @@ pub struct Binding {
 
 #[derive(Debug)]
 struct ScopeLevel {
+    reference_mask: HashSet<String>,
     bindings: HashMap<String, Binding>,
     js_names: HashMap<String, String>,
 }
@@ -42,6 +43,7 @@ impl ScopeTracker {
     pub fn new() -> Self {
         Self {
             stack: vec![ScopeLevel {
+                reference_mask: HashSet::new(),
                 bindings: HashMap::new(),
                 js_names: HashMap::new(),
             }],
@@ -53,9 +55,25 @@ impl ScopeTracker {
     /// Push a new lexical scope onto the stack.
     pub fn enter_scope(&mut self) {
         self.stack.push(ScopeLevel {
+            reference_mask: HashSet::new(),
             bindings: HashMap::new(),
             js_names: HashMap::new(),
         });
+    }
+
+    /// Enter a scope that masks source names for reads without registering
+    /// bindings for diagnostics or collision checks.
+    pub(crate) fn enter_reference_scope(&mut self, names: impl IntoIterator<Item = String>) {
+        self.enter_scope();
+        if let Some(level) = self.stack.last_mut() {
+            level.reference_mask.extend(names);
+        }
+    }
+
+    pub(crate) fn extend_reference_scope(&mut self, names: impl IntoIterator<Item = String>) {
+        if let Some(level) = self.stack.last_mut() {
+            level.reference_mask.extend(names);
+        }
     }
 
     /// Pop the innermost scope, emitting warnings for unused bindings.
@@ -162,6 +180,9 @@ impl ScopeTracker {
     /// to outermost, marking the first match as used.
     pub fn reference(&mut self, name: &str, _span: Span) {
         for level in self.stack.iter_mut().rev() {
+            if level.reference_mask.contains(name) {
+                return;
+            }
             if let Some(binding) = level.bindings.get_mut(name) {
                 binding.used = true;
                 return;

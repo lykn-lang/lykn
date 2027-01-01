@@ -1571,9 +1571,7 @@ impl Analyze for SurfaceForm {
                         scope.introduce(&site.name, site.span, false, false);
                     }
                 }
-                for expr in body {
-                    track_references_in_expr(expr, scope);
-                }
+                track_existing_body(body, scope);
                 scope.exit_scope();
             }
             SurfaceForm::Exports { names, .. } => {
@@ -1601,9 +1599,7 @@ impl Analyze for SurfaceForm {
                     }
                     // Walk the body so references to params (and outer
                     // bindings) are recorded inside this scope.
-                    for expr in &clause.body {
-                        track_references_in_expr(expr, scope);
-                    }
+                    track_existing_body(&clause.body, scope);
                     if let Some(pre) = &clause.pre {
                         track_references_in_expr(pre, scope);
                     }
@@ -1623,9 +1619,7 @@ impl Analyze for SurfaceForm {
                     if let Some(guard) = &clause.guard {
                         track_references_in_expr(guard, scope);
                     }
-                    for expr in &clause.body {
-                        track_references_in_expr(expr, scope);
-                    }
+                    track_existing_body(&clause.body, scope);
                     scope.exit_scope();
                 }
             }
@@ -1653,9 +1647,7 @@ impl Analyze for SurfaceForm {
                             }
                         }
                     }
-                    for expr in &clause.body {
-                        track_references_in_expr(expr, scope);
-                    }
+                    track_existing_body(&clause.body, scope);
                     if let Some(pre) = &clause.pre {
                         track_references_in_expr(pre, scope);
                     }
@@ -1674,9 +1666,7 @@ impl Analyze for SurfaceForm {
                         }
                     }
                 }
-                for expr in body {
-                    track_references_in_expr(expr, scope);
-                }
+                track_existing_body(body, scope);
                 scope.exit_scope();
             }
             SurfaceForm::Fn { params, body, .. } | SurfaceForm::Lambda { params, body, .. } => {
@@ -1688,18 +1678,20 @@ impl Analyze for SurfaceForm {
                         }
                     }
                 }
-                for expr in body {
-                    track_references_in_expr(expr, scope);
-                }
+                track_existing_body(body, scope);
                 scope.exit_scope();
             }
             SurfaceForm::FunctionCall { head, args, .. } => {
-                track_call_head(head, args, scope);
+                track_call_head(head, args, scope, track_references_in_expr);
                 for arg in args {
                     track_references_in_expr(arg, scope);
                 }
             }
             SurfaceForm::KernelPassthrough { raw, .. } => {
+                if contains_read_loop(raw) {
+                    track_scoped_reads(raw, scope);
+                    return;
+                }
                 // Standalone values and computed access have read operands. Other
                 // kernel forms contain binding and structural positions.
                 match raw {
@@ -1714,6 +1706,7 @@ impl Analyze for SurfaceForm {
                     _ => {}
                 }
             }
+            SurfaceForm::Async { inner, .. } => track_async_loop_scopes(inner, scope),
             SurfaceForm::IfLet {
                 expr,
                 pattern,
@@ -2043,7 +2036,12 @@ fn track_atom_read(atom: &SExpr, scope: &mut ScopeTracker) {
 /// The emitter rewrites these unresolved heads as syntax. Bound names and
 /// unknown JavaScript member calls remain ordinary calls. The non-atom
 /// js:bind fallback also retains its call head.
-fn track_call_head(head: &SExpr, args: &[SExpr], scope: &mut ScopeTracker) {
+fn track_call_head(
+    head: &SExpr,
+    args: &[SExpr],
+    scope: &mut ScopeTracker,
+    visit: fn(&SExpr, &mut ScopeTracker),
+) {
     if head.as_form_head().is_some_and(|name| {
         name.starts_with("kernel:")
             || matches!(name, "js:call" | "js:eval" | "js:eq" | "js:typeof")
@@ -2051,24 +2049,32 @@ fn track_call_head(head: &SExpr, args: &[SExpr], scope: &mut ScopeTracker) {
     }) {
         return;
     }
-    track_references_in_expr(head, scope);
+    visit(head, scope);
 }
 
 /// Walk read positions in an expression, treating list heads separately.
 fn track_references_in_expr(expr: &SExpr, scope: &mut ScopeTracker) {
+    if contains_read_loop(expr) {
+        track_scoped_reads(expr, scope);
+        return;
+    }
+    track_legacy_reads(expr, scope);
+}
+
+fn track_legacy_reads(expr: &SExpr, scope: &mut ScopeTracker) {
     match expr {
         SExpr::Atom { .. } => track_atom_read(expr, scope),
         SExpr::List { values, .. } => {
             if let Some((head, args)) = values.split_first() {
-                track_call_head(head, args, scope);
+                track_call_head(head, args, scope, track_legacy_reads);
                 for v in args {
-                    track_references_in_expr(v, scope);
+                    track_legacy_reads(v, scope);
                 }
             }
         }
         SExpr::Cons { car, cdr, .. } => {
-            track_references_in_expr(car, scope);
-            track_references_in_expr(cdr, scope);
+            track_legacy_reads(car, scope);
+            track_legacy_reads(cdr, scope);
         }
         // Keywords, strings, numbers, bools, null — no references.
         _ => {}
@@ -2089,7 +2095,7 @@ mod tests {
         Span::default()
     }
 
-    fn member_diagnostics(source: &str) -> Vec<(String, u32, u32)> {
+    pub(super) fn member_diagnostics(source: &str) -> Vec<(String, u32, u32)> {
         let parsed = crate::reader::read(source).expect("source reads");
         let resolved = crate::resolver::resolve(&parsed);
         let forms = crate::classifier::classify(&resolved).expect("source classifies");
@@ -3758,5 +3764,359 @@ mod tests {
         let resolved = crate::resolver::resolve(&parsed);
         let forms = crate::classifier::classify(&resolved).expect("lax source classifies");
         analyze(forms).expect("legacy analysis behavior is preserved");
+    }
+}
+
+#[cfg(test)]
+mod loop_role_tests {
+    use super::tests::member_diagnostics;
+
+    #[test]
+    fn loop_reference_roles() {
+        for (source, expected) in [
+            (
+                "(bind rows #a(41))\n(bind extra 1)\n(bind stale 99)\n(func add :args (:number n :number delta) :returns :number :body (+ n delta))\n(for-of item rows (console:log (add item extra)))",
+                vec![("unused binding 'stale'".into(), 3, 1)],
+            ),
+            (
+                "(bind item 99)\n(func test-loop :args () :body\n  (for-of item #a(42) (console:log item)))\n(test-loop)",
+                vec![("unused binding 'item'".into(), 1, 1)],
+            ),
+            (
+                "(bind item 99)\n(for-of item #a(42) (console:log item))",
+                vec![("unused binding 'item'".into(), 1, 1)],
+            ),
+            (
+                "(bind rows #a(#a(5 37)))\n(bind x 99)\n(bind y 99)\n(for-of (array x y) rows\n (console:log (+ x y)))",
+                vec![
+                    ("unused binding 'x'".into(), 2, 1),
+                    ("unused binding 'y'".into(), 3, 1),
+                ],
+            ),
+            (
+                "(bind sample #a(20 22))\n(for-of sample sample (console:log sample))",
+                vec![("unused binding 'sample'".into(), 1, 1)],
+            ),
+            (
+                "(bind item 99)\n(for-of item #a(42) (console:log item))\n(console:log item)",
+                vec![],
+            ),
+        ] {
+            assert_eq!(member_diagnostics(source), expected, "{source}");
+        }
+    }
+}
+
+fn is_read_loop(head: &str) -> bool {
+    matches!(
+        head,
+        "for-of"
+            | "for-in"
+            | "for-await-of"
+            | "kernel:for-of"
+            | "kernel:for-in"
+            | "kernel:for-await-of"
+    )
+}
+
+fn contains_read_loop(expr: &SExpr) -> bool {
+    match expr {
+        SExpr::List { values, .. } => match values.first().and_then(SExpr::as_form_head) {
+            Some("quote" | "quasiquote") => false,
+            Some(head) if is_read_loop(head) => true,
+            _ => values.iter().any(contains_read_loop),
+        },
+        SExpr::Cons { car, cdr, .. } => contains_read_loop(car) || contains_read_loop(cdr),
+        _ => false,
+    }
+}
+
+fn body_read_names<'a>(body: impl IntoIterator<Item = &'a SExpr>) -> Vec<String> {
+    let mut names = Vec::new();
+    for form in body {
+        let Some(head) = form
+            .as_list()
+            .and_then(|v| v.first())
+            .and_then(SExpr::as_form_head)
+        else {
+            continue;
+        };
+        match head {
+            "bind" | "func" | "genfunc" | "type" | "class" | "import" => {
+                names.extend(
+                    crate::binding::bindings_introduced(form)
+                        .into_iter()
+                        .filter(|site| {
+                            site.kind == BindingKind::Bind || site.kind == BindingKind::ImportLocal
+                        })
+                        .map(|site| site.name),
+                );
+            }
+            "kernel:const" | "kernel:let" | "kernel:function" | "kernel:function*" => {
+                names.extend(
+                    crate::binding::bindings_introduced(form)
+                        .into_iter()
+                        .map(|site| site.name),
+                );
+            }
+            _ => {}
+        }
+    }
+    names
+}
+
+fn track_scoped_body(body: &[SExpr], scope: &mut ScopeTracker) {
+    scope.enter_reference_scope(body_read_names(body.iter()));
+    for expr in body {
+        track_scoped_reads(expr, scope);
+    }
+    scope.exit_scope();
+}
+
+fn track_loop_reads(form: &SExpr, args: &[SExpr], scope: &mut ScopeTracker) {
+    let Some(pattern) = args.first() else {
+        return;
+    };
+    let names = crate::binding::bindings_introduced(form)
+        .into_iter()
+        .map(|site| site.name);
+    scope.enter_reference_scope(names);
+    if let Some(iterable) = args.get(1) {
+        track_scoped_reads(iterable, scope);
+    }
+    for expr in crate::lexical_regions::pattern_expression_values(pattern) {
+        track_scoped_reads(expr, scope);
+    }
+    track_scoped_body(args.get(2..).unwrap_or_default(), scope);
+    scope.exit_scope();
+}
+
+fn track_scoped_function(form: &SExpr, scope: &mut ScopeTracker) {
+    use crate::lexical_regions::{at_path, function_regions};
+    let Some(regions) = function_regions(form) else {
+        return;
+    };
+    for clause in &regions.clauses {
+        let mut names = Vec::new();
+        if let Some(params) = clause
+            .params_path
+            .as_ref()
+            .and_then(|path| at_path(form, path))
+        {
+            let occurrences = if regions.grammar == crate::lexical_regions::FunctionGrammar::Kernel
+            {
+                crate::binding::kernel_param_names(params)
+            } else {
+                crate::binding::typed_param_names(params)
+            };
+            names.extend(
+                occurrences
+                    .iter()
+                    .filter(|site| site.kind.shadows_values())
+                    .filter_map(|site| site.atom.as_atom().map(str::to_string)),
+            );
+        }
+        if let Some(name) = regions
+            .name_path
+            .as_ref()
+            .and_then(|path| at_path(form, path))
+            .and_then(SExpr::as_atom)
+        {
+            names.push(name.to_string());
+        }
+        scope.enter_reference_scope(names);
+        for path in &clause.pattern_paths {
+            if let Some(expr) = at_path(form, path) {
+                track_scoped_reads(expr, scope);
+            }
+        }
+        for path in clause.pre_paths.iter().chain(&clause.post_paths) {
+            if let Some(expr) = at_path(form, path) {
+                track_scoped_reads(expr, scope);
+            }
+        }
+        let body: Vec<_> = clause
+            .body_paths
+            .iter()
+            .filter_map(|path| at_path(form, path))
+            .collect();
+        scope.enter_reference_scope(body_read_names(body.iter().copied()));
+        for expr in body {
+            track_scoped_reads(expr, scope);
+        }
+        scope.exit_scope();
+        scope.exit_scope();
+    }
+}
+
+fn track_scoped_reads(expr: &SExpr, scope: &mut ScopeTracker) {
+    match expr {
+        SExpr::Atom { .. } => track_atom_read(expr, scope),
+        SExpr::List { values, .. } => {
+            let Some((head, args)) = values.split_first() else {
+                return;
+            };
+            match head.as_form_head() {
+                Some(name) if is_read_loop(name) => track_loop_reads(expr, args, scope),
+                Some(
+                    "func" | "genfunc" | "fn" | "genfn" | "lambda" | "kernel:lambda"
+                    | "kernel:function" | "kernel:function*" | "kernel:=>",
+                ) => {
+                    track_scoped_function(expr, scope);
+                }
+                Some("let") if args.first().and_then(SExpr::as_list).is_some() => {
+                    let items = args[0].as_list().unwrap_or_default();
+                    scope.enter_reference_scope(Vec::new());
+                    for (name, value) in crate::binding::source_binding_slots(items) {
+                        track_scoped_reads(&items[value], scope);
+                        for read in crate::lexical_regions::pattern_expression_values(&items[name])
+                        {
+                            track_scoped_reads(read, scope);
+                        }
+                        scope.extend_reference_scope(
+                            binding_names_in_pattern(&items[name], BindingKind::Bind)
+                                .into_iter()
+                                .map(|site| site.name),
+                        );
+                    }
+                    track_scoped_body(args.get(1..).unwrap_or_default(), scope);
+                    scope.exit_scope();
+                }
+                Some("bind") => {
+                    let slots = match args.len() {
+                        2 => vec![(0, 1)],
+                        3 => vec![(1, 2)],
+                        _ => crate::binding::source_binding_slots(args),
+                    };
+                    for (name, value) in slots {
+                        for read in crate::lexical_regions::pattern_expression_values(&args[name]) {
+                            track_scoped_reads(read, scope);
+                        }
+                        track_scoped_reads(&args[value], scope);
+                    }
+                }
+                Some("object" | "kernel:object") => {
+                    for property in args {
+                        use crate::semantic_roles::ObjectPropertyRole;
+                        match crate::semantic_roles::object_property_role(property) {
+                            ObjectPropertyRole::Shorthand | ObjectPropertyRole::Value => {
+                                track_scoped_reads(property, scope);
+                            }
+                            ObjectPropertyRole::Pair => {
+                                if let Some(parts) = property.as_list() {
+                                    for value in parts.iter().skip(1) {
+                                        track_scoped_reads(value, scope);
+                                    }
+                                }
+                            }
+                            ObjectPropertyRole::Computed | ObjectPropertyRole::Dynamic => {
+                                if let Some(parts) = property.as_list() {
+                                    if let Some(key) = parts.first() {
+                                        if let Some(marker) = key.as_list()
+                                            && marker.first().and_then(SExpr::as_atom)
+                                                == Some("computed")
+                                        {
+                                            for value in marker.iter().skip(1) {
+                                                track_scoped_reads(value, scope);
+                                            }
+                                        } else {
+                                            track_scoped_reads(key, scope);
+                                        }
+                                    }
+                                    for value in parts.iter().skip(1) {
+                                        track_scoped_reads(value, scope);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                _ => {
+                    track_call_head(head, args, scope, track_scoped_reads);
+                    for arg in args {
+                        track_scoped_reads(arg, scope);
+                    }
+                }
+            }
+        }
+        SExpr::Cons { car, cdr, .. } => {
+            track_scoped_reads(car, scope);
+            track_scoped_reads(cdr, scope);
+        }
+        _ => {}
+    }
+}
+
+fn track_async_body(
+    params: &[crate::ast::surface::ParamShape],
+    body: &[SExpr],
+    pre: Option<&SExpr>,
+    post: Option<&SExpr>,
+    scope: &mut ScopeTracker,
+) {
+    let names = params
+        .iter()
+        .flat_map(|param| param.typed_params())
+        .map(|param| param.name.clone());
+    scope.enter_reference_scope(names);
+    for expr in pre.into_iter().chain(post) {
+        if contains_read_loop(expr) {
+            track_scoped_reads(expr, scope);
+        }
+    }
+    try_track_loop_body(body, scope);
+    scope.exit_scope();
+}
+
+fn track_async_loop_scopes(form: &SurfaceForm, scope: &mut ScopeTracker) {
+    match form {
+        SurfaceForm::KernelPassthrough { raw, .. } if contains_read_loop(raw) => {
+            track_scoped_reads(raw, scope);
+        }
+        SurfaceForm::Func { clauses, .. } => {
+            for clause in clauses {
+                track_async_body(
+                    &clause.args,
+                    &clause.body,
+                    clause.pre.as_ref(),
+                    clause.post.as_ref(),
+                    scope,
+                );
+            }
+        }
+        SurfaceForm::Genfunc { clauses, .. } => {
+            for clause in clauses {
+                track_async_body(
+                    &clause.args,
+                    &clause.body,
+                    clause.pre.as_ref(),
+                    clause.post.as_ref(),
+                    scope,
+                );
+            }
+        }
+        SurfaceForm::Fn { params, body, .. }
+        | SurfaceForm::Lambda { params, body, .. }
+        | SurfaceForm::Genfn { params, body, .. } => {
+            track_async_body(params, body, None, None, scope);
+        }
+        SurfaceForm::Async { inner, .. } => track_async_loop_scopes(inner, scope),
+        _ => {}
+    }
+}
+
+fn try_track_loop_body(body: &[SExpr], scope: &mut ScopeTracker) -> bool {
+    if !body.iter().any(contains_read_loop) {
+        return false;
+    }
+    track_scoped_body(body, scope);
+    true
+}
+
+fn track_existing_body(body: &[SExpr], scope: &mut ScopeTracker) {
+    if !try_track_loop_body(body, scope) {
+        for expr in body {
+            track_legacy_reads(expr, scope);
+        }
     }
 }

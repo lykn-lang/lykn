@@ -1720,3 +1720,225 @@ fn local_applied_constructors_require_the_lexical_payload_owner() {
         assert_eq!(String::from_utf8_lossy(&run.stdout), "7\n");
     }
 }
+
+fn loop_compile_warnings(source: &str) -> Vec<String> {
+    let (_, compiled) = check_and_compile_named_match(source, false);
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let mut warnings: Vec<_> = String::from_utf8_lossy(&compiled.stderr)
+        .lines()
+        .filter(|line| line.contains(": warning:"))
+        .map(str::to_string)
+        .collect();
+    warnings.sort();
+    warnings
+}
+
+#[test]
+fn loop_reference_roles_compile_and_run() {
+    let cases = [
+        (
+            "(bind rows #a(41))\n(bind extra 1)\n(bind stale 99)\n(func add :args (:number n :number delta) :returns :number :body (+ n delta))\n(for-of item rows (console:log (add item extra)))",
+            vec!["3:1: warning: unused binding 'stale'"],
+        ),
+        (
+            "(bind item 99)\n(func test-loop :args () :body\n  (for-of item #a(42) (console:log item)))\n(test-loop)",
+            vec!["1:1: warning: unused binding 'item'"],
+        ),
+        (
+            "(bind item 99)\n(for-of item #a(42) (console:log item))",
+            vec!["1:1: warning: unused binding 'item'"],
+        ),
+        (
+            "(bind mark 100)\n(bind amount 200)\n(bind records #a(41))\n(func execute :args (:number unused-argument) :body\n  (for-of n records\n    (bind mark 1)\n    (bind add (fn (:number amount) (+ amount mark)))\n    (console:log (add n))))\n(execute 0)",
+            vec![
+                "1:1: warning: unused binding 'mark'",
+                "2:1: warning: unused binding 'amount'",
+                "4:30: warning: unused binding 'unused-argument'",
+            ],
+        ),
+        (
+            "(bind rows #a(#a(5 37)))\n(bind x 99)\n(bind y 99)\n(for-of (array x y) rows\n  (console:log (+ x y)))",
+            vec![
+                "2:1: warning: unused binding 'x'",
+                "3:1: warning: unused binding 'y'",
+            ],
+        ),
+    ];
+    for (source, expected) in cases {
+        assert_eq!(loop_compile_warnings(source), expected, "{source}");
+        let runtime = compile_and_run_named_match(source, false);
+        assert!(
+            runtime.status.success(),
+            "{}",
+            String::from_utf8_lossy(&runtime.stderr)
+        );
+        assert_eq!(runtime.stdout, b"42\n", "{source}");
+    }
+}
+
+#[test]
+fn loop_reference_roles_preserve_same_name_tdz() {
+    let source = "(bind sample #a(20 22))\n(for-of sample sample\n  (console:log sample))";
+    assert_eq!(
+        loop_compile_warnings(source),
+        ["1:1: warning: unused binding 'sample'"]
+    );
+    let runtime = compile_and_run_named_match(source, false);
+    assert!(!runtime.status.success());
+    assert!(String::from_utf8_lossy(&runtime.stderr).contains("before initialization"));
+}
+
+#[test]
+fn loop_reference_roles_families_and_local_scopes() {
+    let families = "(bind first-rows #a(40))\n(bind second-rows #a(41))\n(bind first-object (obj :third 42))\n(bind second-object (obj :fourth 43))\n(bind first-stream #a(44))\n(bind second-stream #a(45))\n(bind unused 46)\n(for-of n first-rows (console:log n))\n(kernel:for-of n second-rows (console:log n))\n(for-in label first-object (console:log label))\n(kernel:for-in label second-object (console:log label))\n(async (func finish :args () :returns :void :body\n  (for-await-of n first-stream (console:log n))\n  (kernel:for-await-of n second-stream (console:log n))))\n(await (finish))";
+    assert_eq!(
+        loop_compile_warnings(families),
+        ["7:1: warning: unused binding 'unused'"]
+    );
+    let runtime = compile_and_run_named_match(families, false);
+    assert!(
+        runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"40\n41\nthird\nfourth\n44\n45\n");
+
+    let clauses = "(bind addend 1)\n(bind number 100)\n(bind choose 200)\n(for-of current #a(41)\n  (func choose\n    (:args (:number number)\n     :body (+ number addend))\n    (:args (:number number :number addend)\n     :body (+ number addend)))\n  (console:log (choose current)))";
+    assert_eq!(
+        loop_compile_warnings(clauses),
+        [
+            "2:1: warning: unused binding 'number'",
+            "3:1: warning: unused binding 'choose'"
+        ]
+    );
+    let runtime = compile_and_run_named_match(clauses, false);
+    assert!(
+        runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"42\n");
+
+    let object = "(bind key 99)\n(bind rows #a(42))\n(for-of item rows\n  (bind record (kernel:object (key item)))\n  (console:log record:key))";
+    assert_eq!(
+        loop_compile_warnings(object),
+        ["1:1: warning: unused binding 'key'"]
+    );
+    let runtime = compile_and_run_named_match(object, false);
+    assert!(
+        runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"42\n");
+}
+
+#[test]
+fn loop_reference_roles_patterns_and_bound_heads() {
+    let pattern = "(bind key :value)\n(bind fallback 42)\n(bind source-key 1)\n(bind value 99)\n(bind rows #a((obj :value undefined)))\n(for-of (object (alias (computed key) value fallback) (alias source-key other)) rows\n  (console:log value))";
+    assert_eq!(
+        loop_compile_warnings(pattern),
+        [
+            "3:1: warning: unused binding 'source-key'",
+            "4:1: warning: unused binding 'value'"
+        ]
+    );
+    let runtime = compile_and_run_named_match(pattern, false);
+    assert!(
+        runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"42\n");
+
+    let bound = "(bind for-of (fn (:number x) (+ x 1)))\n(console:log (for-of 41))";
+    assert!(loop_compile_warnings(bound).is_empty());
+    let runtime = compile_and_run_named_match(bound, false);
+    assert!(
+        runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"42\n");
+
+    let names = "(bind a-b 99)\n(bind _ignored 1)\n(bind exported 2)\n(exports exported)\n(for-of aB #a(42) (console:log aB))";
+    assert_eq!(
+        loop_compile_warnings(names),
+        ["1:1: warning: unused binding 'a-b'"]
+    );
+    let runtime = compile_and_run_named_match(names, false);
+    assert!(
+        runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"42\n");
+}
+
+#[test]
+fn loop_reference_roles_enclosing_body_shadow() {
+    let source = "(bind amount 99)\n(bind rows #a(41))\n(func show :args () :body\n  (bind amount 1)\n  (for-of item rows (console:log (+ item amount))))\n(show)";
+    assert_eq!(
+        loop_compile_warnings(source),
+        ["1:1: warning: unused binding 'amount'"]
+    );
+    let runtime = compile_and_run_named_match(source, false);
+    assert!(
+        runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"42\n");
+}
+
+#[test]
+fn loop_reference_roles_sibling_function_scope() {
+    let source = "(bind amount 99)\n(bind rows #a(41))\n(func show :args () :body\n  (bind add (fn (:number amount) (+ amount 1)))\n  (for-of item rows (console:log (add item))))\n(show)";
+    assert_eq!(
+        loop_compile_warnings(source),
+        ["1:1: warning: unused binding 'amount'"]
+    );
+    let runtime = compile_and_run_named_match(source, false);
+    assert!(
+        runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"42\n");
+}
+
+#[test]
+fn loop_reference_roles_generator_body_shadow() {
+    let source = "(bind amount 99)\n(bind rows #a(41))\n(genfunc show :args () :yields :number :body\n  (bind amount 1)\n  (for-of item rows (yield (+ item amount))))\n(for-of number (show) (console:log number))";
+    assert_eq!(
+        loop_compile_warnings(source),
+        ["1:1: warning: unused binding 'amount'"]
+    );
+    let runtime = compile_and_run_named_match(source, false);
+    assert!(
+        runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"42\n");
+}
+
+#[test]
+fn loop_reference_roles_compound_call_head() {
+    let source = "(bind amount 99)\n(for-of item #a(41) (console:log ((fn (:number amount) (+ amount 1)) item)))";
+    assert_eq!(
+        loop_compile_warnings(source),
+        ["1:1: warning: unused binding 'amount'"]
+    );
+    let runtime = compile_and_run_named_match(source, false);
+    assert!(
+        runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"42\n");
+}
