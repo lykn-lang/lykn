@@ -4093,6 +4093,24 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     return fact?.name ? `:${fact.name}` : "unknown";
   }
 
+  function matchNamedInstance(owner, subst, conflict, incompatible) {
+    function match(type, evidence) {
+      if (evidence == null) return;
+      if (type?.owner === owner && Number.isInteger(type.index)) {
+        if (subst.has(type) && !sameFact(subst.get(type), evidence)) {
+          applicationError(`${conflict} '${owner.name}'`);
+        }
+        subst.set(type, evidence);
+      } else if (isFn(type) && isFn(evidence) && type.inputs.length === evidence.inputs.length) {
+        type.inputs.forEach((part, i) => match(part, evidence.inputs[i]));
+        match(type.result, evidence.result);
+      } else if (type?.owner && Array.isArray(type.args) && type.owner === evidence?.owner) {
+        type.args.forEach((part, i) => match(part, evidence.args[i]));
+      } else if (!sameFact(type, evidence)) applicationError(`${incompatible} '${owner.name}'`);
+    }
+    return match;
+  }
+
   function instantiateCall(signature, args, expected, env) {
     if (args.length !== signature.params.length) {
       applicationError(`direct call to '${signature.name}' expects ${signature.params.length} argument(s), got ${args.length}`);
@@ -4194,19 +4212,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     for (const [index, named] of deferred) {
       const pattern = signature.params[index].expected;
       const inner = new Map();
-      function matchInstance(type, evidence) {
-        if (evidence == null) return;
-        if (type?.owner === named && Number.isInteger(type.index)) {
-          if (inner.has(type) && !sameFact(inner.get(type), evidence)) {
-            applicationError(`conflicting callback instance for '${named.name}'`);
-          }
-          inner.set(type, evidence);
-        } else if (type?.owner && Array.isArray(type.args) && type.owner === evidence?.owner) {
-          type.args.forEach((part, i) => matchInstance(part, evidence.args[i]));
-        } else if (!sameFact(type, evidence)) {
-          applicationError(`incompatible callback '${named.name}'`);
-        }
-      }
+      const matchInstance = matchNamedInstance(named, inner, "conflicting callback instance for", "incompatible callback");
       const inputs = pattern.inputs.map((input) => substituteField(input, subst));
       if (named.params.length !== inputs.length) applicationError(`callback '${named.name}' has wrong arity`);
       named.params.forEach((param, i) => matchInstance(param.expected, inputs[i]));
@@ -4509,21 +4515,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
           !shadowedNames.has(stage.value) && genericFunctions.get(stage.value);
         if (!named) return inferExpression(stage, null, env, true, true);
         const subst = new Map();
-        function match(type, evidence) {
-          if (evidence == null) return;
-          if (type?.owner === named && Number.isInteger(type.index)) {
-            if (subst.has(type) && !sameFact(subst.get(type), evidence)) {
-              applicationError(`conflicting stage '${named.name}'`);
-            }
-            subst.set(type, evidence);
-          } else if (isFn(type) && isFn(evidence) &&
-              type.inputs.length === evidence.inputs.length) {
-            type.inputs.forEach((part, i) => match(part, evidence.inputs[i]));
-            match(type.result, evidence.result);
-          } else if (type?.owner && Array.isArray(type.args) && type.owner === evidence?.owner) {
-            type.args.forEach((part, i) => match(part, evidence.args[i]));
-          } else if (!sameFact(type, evidence)) applicationError(`incompatible stage '${named.name}'`);
-        }
+        const match = matchNamedInstance(named, subst, "conflicting stage", "incompatible stage");
         if (named.params.length !== 1) applicationError("composition requires unary stages");
         match(named.params[0].expected, inputHint);
         match(named.returnType, resultHint);

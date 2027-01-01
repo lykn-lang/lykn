@@ -177,3 +177,70 @@ Deno.test("opaque callbacks invalidate held abstract facts along normal paths", 
     assertEquals((0, eval)(compile(`${prefix} ${signature} held) (tap 4 (fn (:string x) x) "ok")`)), 4);
   }
 });
+
+Deno.test("named callbacks specialize nested input functions", () => {
+  const input = `
+    (func (invoke T) :args (:T x (:-> (:T) :T) op) :returns :T :body (op x))
+    (func (via A) :args (:A x (:-> (:A) :A) op (:-> (:A (:-> (:A) :A)) :A) f)
+      :returns :A :body (f x op))
+    (bind (:-> (:number) :number) inc (fn (:number n) (+ n 1)))
+    (via 41 inc invoke)`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals((0, eval)(compile(input)), 42);
+  }
+});
+
+Deno.test("named callbacks specialize nested result functions", () => {
+  const result = `
+    (func (make-id T) :args (:number ignored) :returns (:-> (:T) :T)
+      :body (fn (:T value) value))
+    (func (via A) :args (:A item (:-> (:number) (:-> (:A) :A)) f)
+      :returns (:-> (:A) :A) :body (f 0))
+    (bind (:-> (:number) :number) number-id (via 42 make-id))
+    (bind (:-> (:string) :string) string-id (via "tea" make-id))
+    (array (number-id 42) (string-id "tea"))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals((0, eval)(compile(result)), [42, "tea"]);
+  }
+});
+
+Deno.test("nested named callback matching rejects incompatible evidence", () => {
+  const prefix = `
+    (type (Parcel T) :constructors ((Wrap :T item)))
+    (type (Other T) :constructors ((Wrap :T item)))
+    (func (invoke T) :args (:T x (:-> (:T) :T) op) :returns :T :body (op x))
+    (func (via A) :args (:A x (:-> (:A) :A) op (:-> (:A (:-> (:A) :A)) :A) f)
+      :returns :A :body (f x op))
+    (bind (:-> (:number) :number) inc (fn (:number n) (+ n 1)))`;
+  const nominal = `
+    (func (consume T) :args ((:Parcel :T) p) :returns :T :body (match p ((Parcel:Wrap x) x)))
+    (func (use A) :args ((:Other :A) p (:-> ((:Other :A)) :A) f) :returns :A :body (f p))
+    (use (Other:Wrap 42) consume)`;
+  const missing = `
+    (func (make-id T) :args (:number ignored) :returns (:-> (:T) :T) :body (fn (:T value) value))
+    (func (use A B) :args (:A x (:-> (:number) :B) f) :returns :A :body x)
+    (use 0 make-id)`;
+  const returnedConflict = `
+    (func (make-id T) :args (:number ignored) :returns (:-> (:T) :T) :body (fn (:T value) value))
+    (func (via A B) :args (:A item (:-> (:number) (:-> (:A) :B)) f)
+      :returns (:-> (:A) :B) :body (f 0))
+    (bind (:-> (:number) :string) incompatible (via 42 make-id))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals((0, eval)(compile(`${prefix} (via 41 inc invoke)`)), 42);
+    assertThrows(() => compile(`${prefix.replace(
+      "(:-> (:T) :T) op) :returns :T :body (op x)",
+      "(:-> (:T :T) :T) op) :returns :T :body (op x x)",
+    )} (via 41 inc invoke)`), Error, "incompatible callback 'invoke'");
+    assertThrows(() => compile(`${prefix.replace(
+      "(:-> (:T) :T) op) :returns :T :body (op x)",
+      "(:-> (:T) :string) op) :returns :string :body (op x)",
+    )} (via 41 inc invoke)`), Error, "incompatible callback 'invoke'");
+    assertThrows(() => compile(`${prefix.replace(
+      "(:-> (:A) :A) op (:-> (:A (:-> (:A) :A)) :A) f",
+      "(:-> (:string) :A) op (:-> (:A (:-> (:string) :A)) :A) f",
+    )} (via 41 (fn (:string s) 42) invoke)`), Error, "conflicting callback instance for 'invoke'");
+    assertThrows(() => compile(`${prefix} ${nominal}`), Error, "incompatible callback 'consume'");
+    assertThrows(() => compile(`${prefix} ${missing}`), Error, "cannot infer callback instance for 'make-id'");
+    assertThrows(() => compile(returnedConflict), Error, "conflicting callback instance for 'make-id'");
+  }
+});
