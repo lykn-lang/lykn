@@ -112,6 +112,48 @@ fn semantic_errors() -> [(&'static str, &'static str); 2] {
 }
 
 #[test]
+fn nested_exact_callable_type_positions_compile_and_run() {
+    for spelling in ["function", "->"] {
+        for (types, params, call) in [
+            (
+                "(:number (:Box :number))",
+                ":number amount (:Box :number) _box",
+                "42 wrapped",
+            ),
+            (
+                "((:Box :number) :number)",
+                "(:Box :number) _box :number amount",
+                "wrapped 42",
+            ),
+            (
+                "(:number (:-> (:number) :number))",
+                ":number amount (:-> (:number) :number) _op",
+                "42 (fn (:number n) (+ n 1))",
+            ),
+            (
+                "((:-> (:number) :number) :number)",
+                "(:-> (:number) :number) _op :number amount",
+                "(fn (:number n) (+ n 1)) 42",
+            ),
+        ] {
+            let source = format!(
+                "(type (Box A) :constructors ((Wrap :A value)))\n\
+                 (bind (:{spelling} {types} :number) second (fn ({params}) amount))\n\
+                 (bind (:Box :number) wrapped (Box:Wrap 41))\n\
+                 (console:log (second {call}))\n"
+            );
+            let result = compile_and_run_named_match(&source, false);
+            assert!(
+                result.status.success(),
+                "runtime failed: {}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            assert_eq!(result.stdout, b"42\n", "{source}");
+        }
+    }
+}
+
+#[test]
 fn check_and_compile_routes_share_semantic_rejections_without_output() {
     for (name, source_text) in semantic_errors() {
         let temp = TempDir::new().expect("create semantic error fixture");

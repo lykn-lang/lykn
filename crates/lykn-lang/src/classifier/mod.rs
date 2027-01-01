@@ -186,6 +186,16 @@ pub fn method_on_expression_diagnostic(node: &SExpr) -> Option<Diagnostic> {
     forms::method_on_expression_diagnostic(node)
 }
 
+/// Check the DD-64 shape in source context. Ancestors are ordered from the
+/// outermost form to the immediate parent. Type and parameter syntax and
+/// guarded match clauses are excluded, while executable children are checked.
+pub fn method_on_expression_diagnostic_in_context(
+    node: &SExpr,
+    ancestors: &[&SExpr],
+) -> Option<Diagnostic> {
+    forms::method_on_expression_diagnostic_in_context(node, ancestors)
+}
+
 /// DD-64 (arc15 slice02 follow-up B): the shared structural exemption — is `node`
 /// a guarded `match` clause of `parent`? Both the compile walk and the lint rule
 /// consult this before flagging the shape. See [`forms::is_match_clause`].

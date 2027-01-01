@@ -791,6 +791,43 @@ mod tests {
     }
 
     #[test]
+    fn no_method_on_expression_exact_callable_input_types_are_syntax() {
+        for spelling in ["function", "->"] {
+            for inputs in ["(:number (:Box :number))", "((:Box :number) :number)"] {
+                let src = format!("(bind (:{spelling} {inputs} :number) second (fn () 42))");
+                assert!(method_findings(&src).is_empty(), "{src}");
+            }
+        }
+    }
+
+    #[test]
+    fn no_method_on_expression_annotation_positions_preserve_executable_checks() {
+        for spelling in ["function", "->"] {
+            let ty = format!("(:{spelling} ((:Box :number) :number) :number)");
+            for src in [
+                format!("(bind {ty} f (fn () 42))"),
+                format!("(let ({ty} f (fn () 42)) 42)"),
+                format!("(func f :args ({ty} g) :returns {ty} :body g)"),
+                format!("(fn ({ty} g) g)"),
+                format!("(type Task :constructors ((Run {ty} op)))"),
+            ] {
+                assert!(method_findings(&src).is_empty(), "{src}");
+            }
+            for src in [
+                format!("(func f :args ({ty} g) :returns :number :body ((array 1 2):join \"\"))"),
+                format!("(fn ({ty} g (default :number x ((array 1 2):join \"\"))) x)"),
+                format!("(-> value (:{spelling} ((array 1 2):join \"\") :number))"),
+                format!("(bind first (:{spelling} ((array 1 2):join \"\") :number) other 1)"),
+                "(match ((array 1 2):join \"\") ((Some x) :when true x))".into(),
+                "(match x ((Some v) :when ((array 1 2):join \"\") v))".into(),
+                "(match x ((Some v) :when true ((array 1 2):join \"\")))".into(),
+            ] {
+                assert_eq!(method_findings(&src).len(), 1, "{src}");
+            }
+        }
+    }
+
+    #[test]
     fn no_method_on_expression_match_clause_structural_exemption() {
         // follow-up B: the guarded match clause is exempt (structural, via
         // ctx.ancestors) — parity with the compile pass.

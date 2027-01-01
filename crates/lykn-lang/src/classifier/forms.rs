@@ -303,16 +303,20 @@ pub(crate) fn classify_kernel_escape(
 /// compound-head calls with a non-keyword first arg (IIFE `((fn (x) …) 5)`,
 /// curried `((make-adder 3) 4)`).
 ///
-/// This is **pure shape** — no keyword is special-cased. The one production that
-/// shares the shape but isn't a method call, a guarded `match` clause
-/// (`((Some v) :when (> v 0) body)`), is exempted *structurally* (by position)
-/// via [`is_match_clause`], applied by both walkers — not by carving out a
-/// keyword name here (which would reopen the trap for a method literally named
-/// `when`).
+/// This is pure shape. The context-aware check distinguishes type syntax and
+/// guarded match clauses by position without exempting keyword names.
+fn method_on_expression_parts(values: &[SExpr]) -> Option<(&SExpr, &str)> {
+    match (values.first(), values.get(1)) {
+        (
+            Some(head @ (SExpr::List { .. } | SExpr::Cons { .. })),
+            Some(SExpr::Keyword { value: method, .. }),
+        ) => Some((head, method)),
+        _ => None,
+    }
+}
+
 fn check_method_on_expression(values: &[SExpr]) -> Result<(), Diagnostic> {
-    if let Some(head @ (SExpr::List { .. } | SExpr::Cons { .. })) = values.first()
-        && let Some(SExpr::Keyword { value: method, .. }) = values.get(1)
-    {
+    if let Some((head, method)) = method_on_expression_parts(values) {
         return Err(Diagnostic {
             message: "method call on a parenthesized expression is not supported \
                       (the receiver is an expression, not a name)"
@@ -336,10 +340,8 @@ fn check_method_on_expression(values: &[SExpr]) -> Result<(), Diagnostic> {
 /// pass ([`validate_method_calls`]) and the `no-method-on-expression` lint rule
 /// both go through [`check_method_on_expression`] — no forked detection.
 ///
-/// Callers that have the node's `parent` should first consult [`is_match_clause`]
-/// and skip the check for a guarded `match` clause (the one non-call production
-/// with this shape). The lint rule does this via `ctx.ancestors`; the compile
-/// walk does it structurally while descending.
+/// Callers walking source syntax should use
+/// [`method_on_expression_diagnostic_in_context`] to account for grammar slots.
 pub fn method_on_expression_diagnostic(node: &SExpr) -> Option<Diagnostic> {
     match node {
         SExpr::List { values, .. } => check_method_on_expression(values).err(),
@@ -347,9 +349,122 @@ pub fn method_on_expression_diagnostic(node: &SExpr) -> Option<Diagnostic> {
     }
 }
 
+/// Check the same shape in its source position. Annotation subtrees and
+/// parameter/binding containers are grammar syntax; defaults, initializers,
+/// contracts and bodies remain executable and are checked independently.
+pub fn method_on_expression_diagnostic_in_context(
+    node: &SExpr,
+    ancestors: &[&SExpr],
+) -> Option<Diagnostic> {
+    method_on_expression_parts(node.as_list()?)?;
+    if ancestors
+        .last()
+        .is_some_and(|parent| is_match_clause(node, parent))
+    {
+        return None;
+    }
+    let within = |root: &SExpr| {
+        std::ptr::eq(root, node)
+            || ancestors
+                .iter()
+                .any(|ancestor| std::ptr::eq(root, *ancestor))
+    };
+    let type_headed = |expr: &SExpr| {
+        expr.as_list()
+            .and_then(|items| items.first())
+            .is_some_and(SExpr::is_keyword)
+    };
+    for &form in ancestors {
+        let Some(values) = form.as_list() else {
+            continue;
+        };
+        let Some(head) = values.first().and_then(SExpr::as_form_head) else {
+            continue;
+        };
+        if head == "bind" || head == "let" {
+            let items = if head == "bind" {
+                Some(&values[1..])
+            } else {
+                if values.get(1).is_some_and(|items| std::ptr::eq(items, node)) {
+                    return None;
+                }
+                values.get(1).and_then(SExpr::as_list)
+            };
+            if let Some(items) = items {
+                let mut start = 0;
+                for (name, value) in crate::binding::source_binding_slots(items) {
+                    if start < name && within(&items[start]) {
+                        return None;
+                    }
+                    start = value + 1;
+                }
+            }
+        }
+        if head == "type"
+            && values.get(2).and_then(SExpr::as_keyword) == Some("constructors")
+            && let Some(cases) = values.get(3).and_then(SExpr::as_list)
+        {
+            for case in cases.iter().filter_map(SExpr::as_list) {
+                if case.iter().skip(1).step_by(2).any(within) {
+                    return None;
+                }
+            }
+        }
+        if matches!(head, "func" | "genfunc" | "fn" | "genfn" | "lambda") {
+            if let Some(regions) = crate::lexical_regions::function_regions(form) {
+                for clause in &regions.clauses {
+                    if let Some(params) = clause
+                        .params_path
+                        .as_ref()
+                        .and_then(|path| crate::lexical_regions::at_path(form, path))
+                        && (std::ptr::eq(params, node)
+                            || params.as_list().is_some_and(|items| {
+                                items.iter().any(|item| type_headed(item) && within(item))
+                            }))
+                    {
+                        return None;
+                    }
+                }
+            }
+            if matches!(head, "func" | "genfunc") {
+                let rest = &values[2..];
+                let is_group = rest
+                    .first()
+                    .and_then(SExpr::as_list)
+                    .and_then(|items| items.first())
+                    .and_then(SExpr::as_keyword)
+                    .is_some();
+                let groups: Vec<&[SExpr]> = if is_group {
+                    rest.iter().filter_map(SExpr::as_list).collect()
+                } else {
+                    vec![rest]
+                };
+                for group in groups {
+                    for range in crate::lexical_regions::keyword_group_ranges(group) {
+                        if matches!(range.key, "returns" | "yields")
+                            && let Some(root) = group.get(range.value_start)
+                            && within(root)
+                        {
+                            return None;
+                        }
+                    }
+                }
+            } else if head == "genfn"
+                && let Some(layout) = crate::lexical_regions::genfn_body_layout(&values[1..])
+                && let Some(root) = layout
+                    .yields_payload_index
+                    .and_then(|index| values.get(index + 1))
+                && within(root)
+            {
+                return None;
+            }
+        }
+    }
+    method_on_expression_diagnostic(node)
+}
+
 /// DD-64 (arc15 slice02 follow-up B): is `node` a **guarded `match` clause** —
-/// the one production sharing the method-on-expression shape (`(<list> :kw …)`)
-/// that is *not* a method call?
+/// a clause sharing the method-on-expression shape (`(<list> :kw …)`)?
 ///
 /// True iff `parent` is a `match` form (its head resolves via [`as_form_head`]
 /// to `"match"`, so a **shadowed** `match` — a bound name — is *not* special,
@@ -378,8 +493,9 @@ pub fn is_match_clause(node: &SExpr, parent: &SExpr) -> bool {
 /// the same pipeline point. Returns one diagnostic per offending form.
 pub fn validate_method_calls(forms: &[SExpr]) -> Vec<Diagnostic> {
     let mut out = Vec::new();
+    let mut ancestors = Vec::new();
     for form in forms {
-        walk_method_calls(form, None, &mut out);
+        walk_method_calls(form, &mut ancestors, &mut out);
     }
     out
 }
@@ -1000,27 +1116,31 @@ fn validate_exports_args(
     }
 }
 
-/// `parent` is the enclosing node (if any), so a guarded `match` clause can be
-/// exempted structurally via [`is_match_clause`] — the same helper the lint rule
-/// uses. The clause is *not* shape-checked, but is still recursed into, so a trap
-/// in a clause body/guard (and the match subject) is still caught.
-fn walk_method_calls(expr: &SExpr, parent: Option<&SExpr>, out: &mut Vec<Diagnostic>) {
+/// The ancestor stack lets the shared context check distinguish annotation
+/// syntax and guarded clauses from executable expressions. Descend through
+/// those containers as well, so defaults, guards and bodies remain checked.
+fn walk_method_calls<'a>(
+    expr: &'a SExpr,
+    ancestors: &mut Vec<&'a SExpr>,
+    out: &mut Vec<Diagnostic>,
+) {
+    if let Some(diag) = method_on_expression_diagnostic_in_context(expr, ancestors) {
+        out.push(diag);
+    }
+    ancestors.push(expr);
     match expr {
         SExpr::List { values, .. } => {
-            let exempt = parent.is_some_and(|p| is_match_clause(expr, p));
-            if !exempt && let Err(diag) = check_method_on_expression(values) {
-                out.push(diag);
-            }
             for v in values {
-                walk_method_calls(v, Some(expr), out);
+                walk_method_calls(v, ancestors, out);
             }
         }
         SExpr::Cons { car, cdr, .. } => {
-            walk_method_calls(car, Some(expr), out);
-            walk_method_calls(cdr, Some(expr), out);
+            walk_method_calls(car, ancestors, out);
+            walk_method_calls(cdr, ancestors, out);
         }
         _ => {}
     }
+    ancestors.pop();
 }
 
 fn walk_no_else_if_expression(expr: &SExpr, position: ExprUse, out: &mut Vec<Diagnostic>) {
@@ -9971,6 +10091,48 @@ mod tests {
                     .map(|d| &d.message)
                     .collect::<Vec<_>>()
             );
+        }
+    }
+
+    #[test]
+    fn dd64_exact_callable_input_types_are_syntax() {
+        for spelling in ["function", "->"] {
+            for inputs in ["(:number (:Box :number))", "((:Box :number) :number)"] {
+                let src = format!("(bind (:{spelling} {inputs} :number) second (fn () 42))");
+                assert!(method_errs(&src).is_empty(), "{src}");
+            }
+        }
+    }
+
+    #[test]
+    fn dd64_annotation_positions_preserve_executable_checks() {
+        for spelling in ["function", "->"] {
+            let ty = format!("(:{spelling} ((:Box :number) :number) :number)");
+            for src in [
+                format!("(bind {ty} f (fn () 42))"),
+                format!("(let ({ty} f (fn () 42)) 42)"),
+                format!("(func f :args ({ty} g) :returns {ty} :body g)"),
+                format!("(fn ({ty} g) g)"),
+                format!("(type Task :constructors ((Run {ty} op)))"),
+            ] {
+                assert!(method_errs(&src).is_empty(), "{src}");
+            }
+            for src in [
+                format!("(func f :args ({ty} g) :returns :number :body ((array 1 2):join \"\"))"),
+                format!("(fn ({ty} g (default :number x ((array 1 2):join \"\"))) x)"),
+                format!("(-> value (:{spelling} ((array 1 2):join \"\") :number))"),
+                format!("(bind first (:{spelling} ((array 1 2):join \"\") :number) other 1)"),
+                "(match ((array 1 2):join \"\") ((Some x) :when true x))".into(),
+                "(match x ((Some v) :when ((array 1 2):join \"\") v))".into(),
+                "(match x ((Some v) :when true ((array 1 2):join \"\")))".into(),
+            ] {
+                let errors = method_errs(&src);
+                assert_eq!(errors.len(), 1, "{src}");
+                assert!(
+                    errors[0].message.contains("parenthesized expression"),
+                    "{src}"
+                );
+            }
         }
     }
 

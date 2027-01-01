@@ -469,8 +469,8 @@ impl LintRule for Shadowing {
 /// surfaces it earlier (CI/editor) with the same threading fix-it.
 ///
 /// The detection is **shared** with the compiler via
-/// [`lykn_lang::classifier::method_on_expression_diagnostic`] — one source of
-/// truth, so lint / check / compile never disagree (arc15 slice02 S-1). The lint
+/// [`lykn_lang::classifier::method_on_expression_diagnostic_in_context`] — one source of
+/// truth for lint, check and compile. The lint
 /// `walk` fires `enter` on every node, so nested traps are caught for free.
 pub struct NoMethodOnExpression;
 impl LintRule for NoMethodOnExpression {
@@ -478,16 +478,9 @@ impl LintRule for NoMethodOnExpression {
         "no-method-on-expression"
     }
     fn enter(&mut self, node: &SExpr, ctx: &LintContext, out: &mut Vec<Diagnostic>) {
-        // Structural exemption (shared with the compile walk): a guarded `match`
-        // clause `((pattern) :when …)` has the trap's shape but isn't a method
-        // call. The subject and clause bodies are still checked (they're not
-        // clause nodes). `ctx.ancestors.last()` is the immediate parent.
-        if let Some(parent) = ctx.ancestors.last()
-            && lykn_lang::classifier::is_match_clause(node, parent)
+        if let Some(diag) =
+            lykn_lang::classifier::method_on_expression_diagnostic_in_context(node, ctx.ancestors)
         {
-            return;
-        }
-        if let Some(diag) = lykn_lang::classifier::method_on_expression_diagnostic(node) {
             out.push(diag);
         }
     }
